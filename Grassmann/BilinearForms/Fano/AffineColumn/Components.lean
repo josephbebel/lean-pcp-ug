@@ -1,0 +1,152 @@
+import Grassmann.BilinearForms.Fano.Affine.PlaneTypeDichotomy
+
+/-!
+# Column components of the jointly selected affine Fano crosses
+
+The seven two-dimensional subspaces `fanoPlane n` of `F₂³` are indexed by their nonzero normals
+`n`. Two plane normals are joined when the planes share a point at which both selected crosses
+are inactive, both overlap sketches are nonconstant, and the two sketches are at Hamming distance
+below `1 / 2`. The stored
+column direction is constant along every finite path of such edges, and adjacent planes have
+equal overlap sketches. These components are used to assemble the affine Fano crosses into one
+global cross.
+-/
+
+noncomputable section
+
+namespace Grassmann.BilinearForms
+section
+
+attribute [local instance] Classical.propDecidable
+
+/-- Adjacency of two Fano-plane normals `n`, `m`: some common point `x` of the two planes is
+inactive for both selected crosses, both overlap sketches at `x` are nonconstant, and the two
+sketches are at Hamming distance below `1 / 2`. -/
+def FanoAffineJointColumnAdjacency {q : ℕ}
+    (g : MatrixSpace 3 q → Sign)
+    (localCross : NonzeroVector 3 → MatrixSpace 3 q → Cross 2 q)
+    (n m : NonzeroVector 3) : Prop :=
+  ∃ (x : NonzeroVector 3) (hn : x.1 ∈ fanoPlane n) (hm : x.1 ∈ fanoPlane m),
+    ¬(fanoAffineJointSelectedPlaneCross g localCross n).AffineRowLineActive
+        (fanoPlanePointCoordinate n ⟨x, hn⟩) ∧
+      ¬(fanoAffineJointSelectedPlaneCross g localCross m).AffineRowLineActive
+        (fanoPlanePointCoordinate m ⟨x, hm⟩) ∧
+      ¬IsConstantRowSketch
+        (fanoAffineJointSelectedPlaneOverlapSketch g localCross n ⟨x, hn⟩) ∧
+      ¬IsConstantRowSketch
+        (fanoAffineJointSelectedPlaneOverlapSketch g localCross m ⟨x, hm⟩) ∧
+      hammingDistance
+          (fanoAffineJointSelectedPlaneOverlapSketch g localCross n ⟨x, hn⟩)
+          (fanoAffineJointSelectedPlaneOverlapSketch g localCross m ⟨x, hm⟩) <
+        (1 : ℝ) / 2
+
+/-- Close column adjacency is symmetric. -/
+theorem FanoAffineJointColumnAdjacency.symm {q : ℕ}
+    (g : MatrixSpace 3 q → Sign)
+    (localCross : NonzeroVector 3 → MatrixSpace 3 q → Cross 2 q)
+    {n m : NonzeroVector 3}
+    (h : FanoAffineJointColumnAdjacency g localCross n m) :
+    FanoAffineJointColumnAdjacency g localCross m n := by
+  obtain ⟨x, hn, hm, hnInactive, hmInactive, hnNonconstant,
+    hmNonconstant, hclose⟩ := h
+  refine ⟨x, hm, hn, hmInactive, hnInactive, hmNonconstant, hnNonconstant, ?_⟩
+  rw [hammingDistance_symm]
+  exact hclose
+
+/-- Adjacent selected planes store exactly the same optional column
+direction. -/
+theorem columnDirection?_eq_of_FanoAffineJointColumnAdjacency {q : ℕ}
+    (g : MatrixSpace 3 q → Sign)
+    (localCross : NonzeroVector 3 → MatrixSpace 3 q → Cross 2 q)
+    {n m : NonzeroVector 3}
+    (h : FanoAffineJointColumnAdjacency g localCross n m) :
+    (fanoAffineJointSelectedPlaneCross g localCross n).columnDirection? =
+      (fanoAffineJointSelectedPlaneCross g localCross m).columnDirection? := by
+  obtain ⟨x, hn, hm, hnInactive, hmInactive, hnNonconstant,
+    hmNonconstant, hclose⟩ := h
+  obtain ⟨v, hnDirection, hmDirection⟩ :=
+    fanoAffineJointStoredColumnDirections_eq_of_inactive_close
+      g localCross x ⟨n, hn⟩ ⟨m, hm⟩ hnInactive hmInactive
+        hnNonconstant hmNonconstant hclose
+  exact hnDirection.trans hmDirection.symm
+
+/-- Adjacent affine column planes have exactly the same Boolean sketch on
+their common inactive overlap. -/
+theorem overlapSketch_eq_of_FanoAffineJointColumnAdjacency {q : ℕ}
+    (g : MatrixSpace 3 q → Sign)
+    (localCross : NonzeroVector 3 → MatrixSpace 3 q → Cross 2 q)
+    {n m : NonzeroVector 3}
+    (h : FanoAffineJointColumnAdjacency g localCross n m) :
+    ∃ (x : NonzeroVector 3) (hn : x.1 ∈ fanoPlane n) (hm : x.1 ∈ fanoPlane m),
+      fanoAffineJointSelectedPlaneOverlapSketch g localCross n ⟨x, hn⟩ =
+        fanoAffineJointSelectedPlaneOverlapSketch g localCross m ⟨x, hm⟩ := by
+  obtain ⟨x, hn, hm, hnInactive, hmInactive, hnNonconstant,
+    hmNonconstant, hclose⟩ := h
+  have hnParity := fanoAffineJointSelectedPlaneOverlap_inactiveClassification
+    g localCross n ⟨x, hn⟩ hnInactive
+  have hmParity := fanoAffineJointSelectedPlaneOverlap_inactiveClassification
+    g localCross m ⟨x, hm⟩ hmInactive
+  rcases hnParity with hnConstant | hnParity
+  · exact False.elim (hnNonconstant hnConstant)
+  rcases hmParity with hmConstant | hmParity
+  · exact False.elim (hmNonconstant hmConstant)
+  refine ⟨x, hn, hm, ?_⟩
+  exact storedColumnParityRowSketch_eq_of_distance_lt_half
+    (fanoAffineJointSelectedPlaneCross g localCross n)
+    (fanoAffineJointSelectedPlaneCross g localCross m)
+    (fanoAffineJointSelectedPlaneOverlapSketch g localCross n ⟨x, hn⟩)
+    (fanoAffineJointSelectedPlaneOverlapSketch g localCross m ⟨x, hm⟩)
+    hnParity hmParity hnNonconstant hmNonconstant hclose
+
+/-- The reflexive-transitive closure of `FanoAffineJointColumnAdjacency`: the connectivity
+relation of the graph on plane normals generated by close inactive nonconstant overlaps. -/
+def FanoAffineJointColumnConnected {q : ℕ}
+    (g : MatrixSpace 3 q → Sign)
+    (localCross : NonzeroVector 3 → MatrixSpace 3 q → Cross 2 q)
+    (n m : NonzeroVector 3) : Prop :=
+  Relation.ReflTransGen (FanoAffineJointColumnAdjacency g localCross) n m
+
+/-- Affine column connectivity is symmetric. -/
+theorem FanoAffineJointColumnConnected.symm {q : ℕ}
+    (g : MatrixSpace 3 q → Sign)
+    (localCross : NonzeroVector 3 → MatrixSpace 3 q → Cross 2 q)
+    {n m : NonzeroVector 3}
+    (h : FanoAffineJointColumnConnected g localCross n m) :
+    FanoAffineJointColumnConnected g localCross m n := by
+  induction h with
+  | refl => exact Relation.ReflTransGen.refl
+  | tail hpath hedge ih =>
+      exact Relation.ReflTransGen.head
+        (hedge.symm g localCross) ih
+
+/-- The stored optional column direction is constant on every affine column
+component. -/
+theorem columnDirection?_eq_of_FanoAffineJointColumnConnected {q : ℕ}
+    (g : MatrixSpace 3 q → Sign)
+    (localCross : NonzeroVector 3 → MatrixSpace 3 q → Cross 2 q)
+    {n m : NonzeroVector 3}
+    (h : FanoAffineJointColumnConnected g localCross n m) :
+    (fanoAffineJointSelectedPlaneCross g localCross n).columnDirection? =
+      (fanoAffineJointSelectedPlaneCross g localCross m).columnDirection? := by
+  induction h with
+  | refl => rfl
+  | tail hpath hedge ih =>
+      exact ih.trans
+        (columnDirection?_eq_of_FanoAffineJointColumnAdjacency g localCross hedge)
+
+/-- If one plane in an affine column component exposes a genuine stored
+direction, every plane in that component stores the same direction. -/
+theorem storedColumnDirection_eq_of_FanoAffineJointColumnConnected {q : ℕ}
+    (g : MatrixSpace 3 q → Sign)
+    (localCross : NonzeroVector 3 → MatrixSpace 3 q → Cross 2 q)
+    {n m : NonzeroVector 3} (v : NonzeroVector q)
+    (hconnected : FanoAffineJointColumnConnected g localCross n m)
+    (hnDirection :
+      (fanoAffineJointSelectedPlaneCross g localCross n).columnDirection? = some v) :
+    (fanoAffineJointSelectedPlaneCross g localCross m).columnDirection? = some v := by
+  rw [← hnDirection]
+  exact (columnDirection?_eq_of_FanoAffineJointColumnConnected
+    g localCross hconnected).symm
+
+end
+end Grassmann.BilinearForms

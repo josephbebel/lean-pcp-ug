@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, cite this project and the source papers for the
+  mathematical results you use. See the README for the included components and
+  the notes index for observations on source papers.
+type: software
+title: "PCPs, Unique Games, and Related Mathematics in Lean"
+authors:
+  - given-names: Joseph
+    family-names: Bebel
+version: 0.1.0
+license: Apache-2.0
+repository-code: "https://github.com/josephbebel/lean-pcp-ug"
+abstract: >-
+  Lean 4 formalizations of selected results on PCPs, Unique Games, and
+  hardness of approximation, with reusable libraries for Fourier analysis,
+  Grassmann geometry, Gaussian analysis, finite probability, codes, and
+  expanders. The README describes the included results and their assumptions.

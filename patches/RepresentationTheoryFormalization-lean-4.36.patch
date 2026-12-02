@@ -1,0 +1,1126 @@
+diff --git a/RepresentationTheory/Auxiliary/FDRepPartitions.lean b/RepresentationTheory/Auxiliary/FDRepPartitions.lean
+index edaf5e0..0375046 100644
+--- a/RepresentationTheory/Auxiliary/FDRepPartitions.lean
++++ b/RepresentationTheory/Auxiliary/FDRepPartitions.lean
+@@ -26,16 +26,16 @@ private theorem partitionSubspaceRepresentation_asModule_smul (n : ℕ) (la : Na
+       (show ↥(RepresentationTheory.PartitionAuxiliary.partitionSubmodule n la) from v)) := by
+   classical
+   induction a using MonoidAlgebra.induction_on with
+-  | hM g =>
++  | of g =>
+       change MonoidAlgebra.single g 1 • v = _
+       rw [Representation.single_smul]
+       simp only [one_smul, Representation.asModuleEquiv]
+       simp [RepresentationTheory.SymmetricGroup.PartitionCharacterPolynomial.SymmetricGroup.PartitionCharacter.partitionSubspaceRepresentation,
+         RepresentationTheory.SymmetricGroup.PartitionCharacterPolynomial.SymmetricGroup.PartitionCharacter.auxiliarySubtypePermutationEndomorphism]
+       rfl
+-  | hadd x y hx hy =>
++  | add x y hx hy =>
+       rw [add_smul, hx, hy, add_smul]
+-  | hsmul r x hx =>
++  | smul r x hx =>
+       rw [smul_assoc, hx, smul_assoc]
+ 
+ /-- For each natural number `n` and partition `la` of `n`, an auxiliary linear equivalence over the identity homomorphism of an auxiliary scalar ring, from an auxiliary representation’s underlying module to the subtype defined by the displayed auxiliary membership predicate. -/
+diff --git a/RepresentationTheory/Auxiliary/GeneralLinearGroupPolynomialEvaluation.lean b/RepresentationTheory/Auxiliary/GeneralLinearGroupPolynomialEvaluation.lean
+index 51d5e99..f03bd86 100644
+--- a/RepresentationTheory/Auxiliary/GeneralLinearGroupPolynomialEvaluation.lean
++++ b/RepresentationTheory/Auxiliary/GeneralLinearGroupPolynomialEvaluation.lean
+@@ -24,12 +24,14 @@ theorem evaluate_mul {k : Type*} [Field k] {N : ℕ}
+     RepresentationTheory.GeneralLinearGroup.Auxiliary.auxiliaryPolynomialEvaluation g (p * q) = RepresentationTheory.GeneralLinearGroup.Auxiliary.auxiliaryPolynomialEvaluation g p * RepresentationTheory.GeneralLinearGroup.Auxiliary.auxiliaryPolynomialEvaluation g q := by
+   simp only [RepresentationTheory.GeneralLinearGroup.Auxiliary.auxiliaryPolynomialEvaluation, map_mul]
+ 
++set_option backward.isDefEq.respectTransparency true in
+ /-- Evaluation at a general linear matrix commutes with a finite sum of polynomials. -/
+ theorem evaluate_sum {k : Type*} [Field k] {ι : Type*} {n : ℕ}
+     (g : Matrix.GeneralLinearGroup (Fin n) k)
+     (s : Finset ι) (f : ι → MvPolynomial (RepresentationTheory.GeneralLinearGroup.Auxiliary.AuxiliaryIndex n) k) :
+     RepresentationTheory.GeneralLinearGroup.Auxiliary.auxiliaryPolynomialEvaluation g (∑ i ∈ s, f i) = ∑ i ∈ s, RepresentationTheory.GeneralLinearGroup.Auxiliary.auxiliaryPolynomialEvaluation g (f i) := by
+-  simp only [RepresentationTheory.GeneralLinearGroup.Auxiliary.auxiliaryPolynomialEvaluation, map_sum]
++  unfold RepresentationTheory.GeneralLinearGroup.Auxiliary.auxiliaryPolynomialEvaluation
++  exact map_sum (MvPolynomial.eval _) f s
+ 
+ /-- Evaluation at a general linear matrix commutes with a finite product of polynomials. -/
+ theorem evaluate_prod {k : Type*} [Field k] {ι : Type*} {n : ℕ}
+diff --git a/RepresentationTheory/Auxiliary/PartitionIndexedAlgebra.lean b/RepresentationTheory/Auxiliary/PartitionIndexedAlgebra.lean
+index 27c43f6..a582a88 100644
+--- a/RepresentationTheory/Auxiliary/PartitionIndexedAlgebra.lean
++++ b/RepresentationTheory/Auxiliary/PartitionIndexedAlgebra.lean
+@@ -81,7 +81,7 @@ lemma auxiliaryElement_commutes (n : ℕ) (y : _root_.RepresentationTheory.Parti
+     auxiliaryElement n * y = y * auxiliaryElement n := by
+ 
+   induction y using MonoidAlgebra.induction_on with
+-  | hM g =>
++  | of g =>
+ 
+     have e1 : auxiliaryElement n * MonoidAlgebra.of ℂ (Equiv.Perm (Fin n)) g
+         = ∑ p ∈ Finset.univ.filter (fun p : Fin n × Fin n => p.1 < p.2),
+@@ -99,8 +99,8 @@ lemma auxiliaryElement_commutes (n : ℕ) (y : _root_.RepresentationTheory.Parti
+       refine Finset.sum_congr rfl (fun p _ => ?_)
+       rw [map_mul]
+     rw [e1, e2, sumTranspositions_reindex n g⁻¹]
+-  | hadd f₁ f₂ h₁ h₂ => rw [mul_add, add_mul, h₁, h₂]
+-  | hsmul r f h => rw [mul_smul_comm, smul_mul_assoc, h]
++  | add f₁ f₂ h₁ h₂ => rw [mul_add, add_mul, h₁, h₂]
++  | smul r f h => rw [mul_smul_comm, smul_mul_assoc, h]
+ 
+ /-- For distinct finite indices, the coefficient of an auxiliary partition-indexed element at their swap equals the first equality indicator minus the second, where the indicators compare the values of two auxiliary maps on the corresponding sorted parts. -/
+ lemma coeff_auxiliaryPartitionElement_swap_eq_indicator_sub (n : ℕ) (la : Nat.Partition n) {i j : Fin n} (hij : i ≠ j) :
+diff --git a/RepresentationTheory/Auxiliary/PartitionPermutationRelations.lean b/RepresentationTheory/Auxiliary/PartitionPermutationRelations.lean
+index a190b82..a71e782 100644
+--- a/RepresentationTheory/Auxiliary/PartitionPermutationRelations.lean
++++ b/RepresentationTheory/Auxiliary/PartitionPermutationRelations.lean
+@@ -5,6 +5,7 @@ Authors: mathlib-initiative
+ -/
+ 
+ import Mathlib
++import RepresentationTheory.MvPolynomial.CoefficientCompat
+ import RepresentationTheory.SymmetricGroup.PartitionCharacterPolynomial
+ import RepresentationTheory.GeneralLinearGroup.WeightCharacter
+ import RepresentationTheory.YoungDiagram.PartitionFormulas
+diff --git a/RepresentationTheory/AuxiliaryCharacter.lean b/RepresentationTheory/AuxiliaryCharacter.lean
+index 774dd40..75b3817 100644
+--- a/RepresentationTheory/AuxiliaryCharacter.lean
++++ b/RepresentationTheory/AuxiliaryCharacter.lean
+@@ -5,6 +5,7 @@ Authors: mathlib-initiative
+ -/
+ 
+ import Mathlib
++import RepresentationTheory.MvPolynomial.CoefficientCompat
+ import RepresentationTheory.GeneralLinearGroup.WeightCharacter
+ import RepresentationTheory.Combinatorics.PartitionPolynomialAuxiliary
+ import RepresentationTheory.TensorPower
+@@ -180,7 +181,7 @@ theorem auxiliaryPolynomial_isHomogeneous (N : ℕ) (lam : Fin N → ℕ) :
+ 
+   have h_coeff_zero :
+       MvPolynomial.coeff d (MvPolynomial.homogeneousComponent d.degree (RepresentationTheory.SymmetricPolynomials.Alternant.partitionPolynomial N lam)) = 0 := by
+-    rw [h_eq_zero]; exact MvPolynomial.coeff_zero d
++    rw [h_eq_zero, MvPolynomial.coeff_zero, Finsupp.zero_apply]
+   rw [MvPolynomial.coeff_homogeneousComponent, if_pos rfl] at h_coeff_zero
+   exact hd h_coeff_zero
+ 
+diff --git a/RepresentationTheory/AuxiliaryGeneralLinearTrace.lean b/RepresentationTheory/AuxiliaryGeneralLinearTrace.lean
+index fd3e90e..0459526 100644
+--- a/RepresentationTheory/AuxiliaryGeneralLinearTrace.lean
++++ b/RepresentationTheory/AuxiliaryGeneralLinearTrace.lean
+@@ -7,12 +7,14 @@ Authors: mathlib-initiative
+ import Mathlib
+ import RepresentationTheory.GeneralLinearGroup.Auxiliary
+ import RepresentationTheory.Auxiliary.GeneralLinearCoordinateLocalization
++import RepresentationTheory.Auxiliary.GeneralLinearGroupPolynomialEvaluation
+ import RepresentationTheory.Matrix.CharpolyDiscriminant
+ import RepresentationTheory.LinearAlgebra.GeneralLinearGroup.Auxiliary
+ import RepresentationTheory.UnitTupleActions
+ 
+ open Matrix MvPolynomial
+ open RepresentationTheory.Auxiliary.GeneralLinearCoordinateLocalization
++open RepresentationTheory.Auxiliary.GeneralLinearGroupPolynomialEvaluation
+ open RepresentationTheory.LinearAlgebra.GeneralLinearGroup.Auxiliary
+ open RepresentationTheory.Matrix.CharpolyDiscriminant
+ 
+@@ -39,8 +41,7 @@ theorem auxiliary_exists_trace_formula
+           (∑ a, P a a) =
+         ∑ a, RepresentationTheory.GeneralLinearGroup.Auxiliary.auxiliaryPolynomialEvaluation g
+           (P a a) := by
+-    simp only [RepresentationTheory.GeneralLinearGroup.Auxiliary.auxiliaryPolynomialEvaluation,
+-      map_sum]
++    exact evaluate_sum g Finset.univ (fun a => P a a)
+   rw [hsum, Matrix.trace]
+   refine Finset.sum_congr rfl (fun a _ => ?_)
+   rw [Matrix.diag_apply, LinearMap.toMatrix_apply, hP g a a]
+@@ -88,12 +89,9 @@ theorem auxiliary_trace_sum_eq_zero_of_unit_tuple
+         RepresentationTheory.GeneralLinearGroup.Auxiliary.auxiliaryPolynomialEvaluation
+           gg Tsum := by
+     intro gg
+-    simp only [hχdef, hTsum,
+-      RepresentationTheory.GeneralLinearGroup.Auxiliary.auxiliaryPolynomialEvaluation, map_sum]
++    simp only [hχdef, hTsum, evaluate_sum]
+     refine Finset.sum_congr rfl (fun i _ => ?_)
+-    rw [MvPolynomial.smul_eq_C_mul, map_mul, MvPolynomial.eval_C, smul_eq_mul,
+-      ← RepresentationTheory.GeneralLinearGroup.Auxiliary.auxiliaryPolynomialEvaluation,
+-      ← hT i gg]
++    rw [MvPolynomial.smul_eq_C_mul, evaluate_mul, evaluate_C, smul_eq_mul, ← hT i gg]
+   set F : Localization.Away (auxiliary_matrix_polynomial k N) :=
+     auxiliary_localization_ringHom Tsum with hF
+   have hχF : ∀ gg, χ gg = localization_evaluation_ringHom F gg := by
+diff --git a/RepresentationTheory/AuxiliaryPartitionPermutationAverages.lean b/RepresentationTheory/AuxiliaryPartitionPermutationAverages.lean
+index bf23ada..ee50ac9 100644
+--- a/RepresentationTheory/AuxiliaryPartitionPermutationAverages.lean
++++ b/RepresentationTheory/AuxiliaryPartitionPermutationAverages.lean
+@@ -71,6 +71,7 @@ theorem auxiliary_eq_inv_card_smul_sum {n : ℕ}
+ 
+ 
+ 
++set_option backward.isDefEq.respectTransparency true in
+ /-- Pointwise evaluation of the displayed auxiliary function equals an inverse-cardinality multiple of a finite sum. -/
+ theorem auxiliary_apply_eq_inv_card_mul_sum {n : ℕ}
+     {mu nu : Nat.Partition n} (T : RepresentationTheory.AuxiliaryPartitionCardinality.auxiliaryFamily n nu mu) (t : RepresentationTheory.Permutation.PartitionIndexedAuxiliary.partitionIndexedAuxiliaryType n nu) :
+@@ -85,7 +86,7 @@ theorem auxiliary_apply_eq_inv_card_mul_sum {n : ℕ}
+   classical
+   rw [auxiliary_eq_inv_card_smul_sum T]
+   simp only [Finsupp.smul_apply, smul_eq_mul, Finsupp.finsetSum_apply]
+-  congr 1
++  apply congrArg ((Nat.card (↥(RepresentationTheory.SymmetricGroup.PartitionAuxiliaryConstructions.auxiliaryPartitionPermutationSubgroupB n mu)) : ℂ)⁻¹ * ·)
+   apply Finset.sum_congr
+   · ext
+     simp
+@@ -100,7 +101,7 @@ theorem auxiliary_apply_eq_inv_card_mul_sum {n : ℕ}
+             (RepresentationTheory.Permutation.PartitionIndexedAuxiliary.objectToAuxiliaryType2 T.toAuxiliaryObject)
+               (RepresentationTheory.Permutation.PartitionIndexedAuxiliary.permutationAuxiliaryTypeMap (la := nu) p.val⁻¹ a) := by rw [ha]
+       _ = RepresentationTheory.Permutation.PartitionIndexedAuxiliary.objectToAuxiliaryType2 T.toAuxiliaryObject a :=
+-        Finsupp.mapDomain_apply
++        Finsupp.mapDomain_apply_of_injective
+           (auxiliaryPermutationMap_injective (nu := nu) p.val⁻¹)
+           (RepresentationTheory.Permutation.PartitionIndexedAuxiliary.objectToAuxiliaryType2 T.toAuxiliaryObject) a
+ 
+diff --git a/RepresentationTheory/AuxiliaryPartitionSubmodules.lean b/RepresentationTheory/AuxiliaryPartitionSubmodules.lean
+index f19f509..2ea0629 100644
+--- a/RepresentationTheory/AuxiliaryPartitionSubmodules.lean
++++ b/RepresentationTheory/AuxiliaryPartitionSubmodules.lean
+@@ -167,7 +167,7 @@ noncomputable def auxiliaryLinearMap (n : ℕ) (mu nu : Nat.Partition n)
+   map_smul' a x := by
+     change rowInvariantHomC n mu nu v (a • x) = a • rowInvariantHomC n mu nu v x
+     induction a using MonoidAlgebra.induction_on with
+-    | hM σ =>
++    | of σ =>
+         let P : (Q n mu →₀ ℂ) → Prop := fun y =>
+           rowInvariantHomC n mu nu v
+               ((MonoidAlgebra.of ℂ _ σ : RepresentationTheory.PartitionAuxiliary.natIndexedType n) • MonoidAlgebra.ofCoeff y) =
+@@ -197,8 +197,8 @@ noncomputable def auxiliaryLinearMap (n : ℕ) (mu nu : Nat.Partition n)
+             congr 1
+             simpa only [mul_assoc] using cosetRep_equivariance n mu nu v σ q
+         simpa [P] using hx
+-    | hadd a b ha hb => rw [add_smul, map_add, ha, hb, add_smul]
+-    | hsmul r a ha => rw [permMod_smul_assoc, map_smul, ha, smul_assoc]
++    | add a b ha hb => rw [add_smul, map_add, ha, hb, add_smul]
++    | smul r a ha => rw [permMod_smul_assoc, map_smul, ha, smul_assoc]
+ 
+ private theorem rowInvariantHom_apply_identity (n : ℕ) (mu nu : Nat.Partition n)
+     (v : ↥(auxiliarySubmodule n mu nu)) :
+diff --git a/RepresentationTheory/CentralizerDecomposition.lean b/RepresentationTheory/CentralizerDecomposition.lean
+index e86e5dc..0db49a0 100644
+--- a/RepresentationTheory/CentralizerDecomposition.lean
++++ b/RepresentationTheory/CentralizerDecomposition.lean
+@@ -874,6 +874,7 @@ noncomputable def centralizerActionOnTensorDirectSum
+   DirectSum.lmap fun i => TensorProduct.map LinearMap.id
+     (centralizerActionMonoidHom k E A (↥(V i)) b)
+ 
++set_option backward.isDefEq.respectTransparency true in
+ omit [Module.Finite k E] in
+ /-- The algebra action on a pure tensor acts on its first factor. -/
+ @[simp]
+@@ -890,6 +891,7 @@ theorem algebraActionOnTensorDirectSum_apply_tmul
+     TensorProduct.map_tmul, LinearMap.id_apply]
+   rfl
+ 
++set_option backward.isDefEq.respectTransparency true in
+ omit [Module.Finite k E] in
+ /-- The centralizer action on a pure tensor composes its linear-map factor with the commuting endomorphism. -/
+ @[simp]
+@@ -1013,9 +1015,3 @@ theorem exists_auxiliary_decomposition_data
+     AuxiliaryDecompositionData.ofEquiv (k := k) (E := E) (A := A) V e he, he⟩
+ 
+ end RepresentationTheory.CentralizerDecomposition
+-
+-/--
+-The linear equivalence from the ambient module to the direct sum of tensor products carried by
+-the data.
+--/
+-add_decl_doc _root_.RepresentationTheory.CentralizerDecomposition.AuxiliaryDecompositionData.equiv
+diff --git a/RepresentationTheory/Combinatorics/PermutationPowerSeries.lean b/RepresentationTheory/Combinatorics/PermutationPowerSeries.lean
+index 74c1386..df13dae 100644
+--- a/RepresentationTheory/Combinatorics/PermutationPowerSeries.lean
++++ b/RepresentationTheory/Combinatorics/PermutationPowerSeries.lean
+@@ -5,6 +5,7 @@ Authors: mathlib-initiative
+ -/
+ 
+ import Mathlib
++import RepresentationTheory.MvPolynomial.CoefficientCompat
+ import RepresentationTheory.MvPowerSeries.AuxiliaryExponentCoefficients
+ import RepresentationTheory.PermutationPolynomialAuxiliary
+ import RepresentationTheory.SymmetricPolynomials.Alternant
+@@ -1138,7 +1139,7 @@ private theorem esp_eq_sum_signedEsp (N : ℕ) (j : Fin N) :
+         Finset.sum_range_succ' (fun n => signedEsp N (s + 1 - n) * yVar N j ^ n)]
+     simp only [Nat.sub_zero, pow_zero, mul_one]
+     rw [add_comm (∑ _ ∈ _, _)]
+-    congr 1
++    apply congrArg (signedEsp N (s + 1) + ·)
+     exact Finset.sum_congr rfl fun n hn => by
+       rw [show s + 1 - (n + 1) = s - n from by omega]; ring
+ 
+diff --git a/RepresentationTheory/FDRep/GroupAlgebraDecomposition.lean b/RepresentationTheory/FDRep/GroupAlgebraDecomposition.lean
+index 40915f0..68636d3 100644
+--- a/RepresentationTheory/FDRep/GroupAlgebraDecomposition.lean
++++ b/RepresentationTheory/FDRep/GroupAlgebraDecomposition.lean
+@@ -234,12 +234,12 @@ private lemma DecompositionData.asModule_smul_eq_mulVec [NeZero (Nat.card G : k)
+       (D.matrixBlockHom i a).mulVec ((D.coordinateRepresentation i).asModuleEquiv v) := by
+   simp only [Representation.asModuleEquiv_map_smul]
+   induction a using MonoidAlgebra.induction_on with
+-  | hM g =>
++  | of g =>
+     simp [Representation.asAlgebraHom, MonoidAlgebra.lift_apply,
+           Finsupp.sum_single_index, DecompositionData.coordinateRepresentation]
+-  | hadd a b ha hb =>
++  | add a b ha hb =>
+     simp only [map_add, LinearMap.add_apply, Matrix.add_mulVec, ha, hb]
+-  | hsmul r a ha =>
++  | smul r a ha =>
+     simp only [map_smul, LinearMap.smul_apply, ha]
+     rw [D.projRingHom_smul i r a, Matrix.smul_mulVec r]
+ 
+@@ -319,10 +319,10 @@ private lemma equivariant_ext [NeZero (Nat.card G : k)] (D : DecompositionData k
+     (a : MonoidAlgebra k G) (v : Fin (D.dimension i) → k) :
+     f ((D.matrixBlockHom i a).mulVec v) = (D.matrixBlockHom j a).mulVec (f v) := by
+   induction a using MonoidAlgebra.induction_on with
+-  | hM g => exact hf g v
+-  | hadd a b ha hb =>
++  | of g => exact hf g v
++  | add a b ha hb =>
+     simp only [map_add, Matrix.add_mulVec, f.map_add, ha, hb]
+-  | hsmul r a ha =>
++  | smul r a ha =>
+     rw [D.projRingHom_smul i, D.projRingHom_smul j,
+         Matrix.smul_mulVec r, f.map_smul, ha, Matrix.smul_mulVec r]
+ 
+diff --git a/RepresentationTheory/FiniteGroups/CharacterRigidity.lean b/RepresentationTheory/FiniteGroups/CharacterRigidity.lean
+index 89e4c9e..dab9ca7 100644
+--- a/RepresentationTheory/FiniteGroups/CharacterRigidity.lean
++++ b/RepresentationTheory/FiniteGroups/CharacterRigidity.lean
+@@ -65,7 +65,7 @@ instance isArtinianObject (V : FDRep ℂ G) : IsArtinianObject V := by
+   have wf : WellFounded ((· < ·) : Subobject V → Subobject V → Prop) :=
+     Subrelation.wf (fun {a b} hab => hlt a b hab) (InvImage.wf len wellFounded_lt)
+   exact (isArtinianObject_iff_not_strictAnti V).mpr (fun f hf => by
+-    haveI : WellFoundedLT (Subobject V) := ⟨wf⟩
++    have : WellFoundedLT (Subobject V) := wf
+     exact not_strictAnti_of_wellFoundedLT f hf)
+ 
+ omit [Finite G] in
+diff --git a/RepresentationTheory/GeneralLinearGroup/WeightCharacter.lean b/RepresentationTheory/GeneralLinearGroup/WeightCharacter.lean
+index 60b0342..4feeb9f 100644
+--- a/RepresentationTheory/GeneralLinearGroup/WeightCharacter.lean
++++ b/RepresentationTheory/GeneralLinearGroup/WeightCharacter.lean
+@@ -5,6 +5,7 @@ Authors: mathlib-initiative
+ -/
+ 
+ import Mathlib
++import RepresentationTheory.MvPolynomial.CoefficientCompat
+ import RepresentationTheory.Alignment.Attribute
+ import RepresentationTheory.SymmetricPolynomials.Alternant
+ import RepresentationTheory.SymmetricGroup.PartitionAuxiliaryConstructions
+@@ -582,6 +583,8 @@ private theorem alternant_det_associated_prod' (N : ℕ) :
+       Matrix.submatrix_apply, id, Fin.revPerm_apply]
+     congr 2
+     simp only [Fin.rev, Fin.val_mk]
++    congr 1
++    rw [Nat.sub_sub]
+     omega
+   rw [h1, Matrix.det_permute', Matrix.det_vandermonde]
+   have hu : IsUnit (↑↑(@Fin.revPerm N).sign : MvPolynomial (Fin N) ℚ) :=
+@@ -602,12 +605,7 @@ theorem Auxiliary.det_ne_zero (N : ℕ) :
+     apply Finset.prod_ne_zero_iff.mpr
+     intro j hj
+     have hij : j ≠ i := (Finset.mem_Ioi.mp hj).ne'
+-    intro heq
+-
+-    have : (MvPolynomial.eval (fun k : Fin N => if k = j then (1 : ℚ) else 0))
+-        (MvPolynomial.X j - MvPolynomial.X i) = 0 :=
+-      congr_arg _ heq |>.trans (map_zero _)
+-    simp [hij.symm] at this
++    exact sub_ne_zero.mpr (fun he => hij (MvPolynomial.X_injective he))
+   exact hprod (by rw [← hu, h, zero_mul])
+ 
+ 
+@@ -1390,9 +1388,11 @@ lemma tensorPowerRepresentation_apply_basis (N n : ℕ) (i : Fin N) (t : kˣ)
+       piTensorProductBasis k N n f
+   simp only [piTensorProductBasis, _root_.Basis.piTensorProduct_apply, PiTensorProduct.map_tprod,
+     diagUnit_mulVecLin_basisFun k N i t]
+-  rw [(PiTensorProduct.tprod k).map_smul_univ
++  have hs := (PiTensorProduct.tprod k).map_smul_univ
+     (fun j => (Function.update (1 : Fin N → k) i (t : k)) (f j))
+-    (fun j => Pi.basisFun k (Fin N) (f j))]
++    (fun j => Pi.basisFun k (Fin N) (f j))
++  simp only [RingHom.id_apply] at hs
++  rw [hs]
+   congr 1
+ 
+   simp only [Function.update_apply, Pi.one_apply]
+@@ -2525,6 +2525,8 @@ private theorem alternantDet_eq_sign_mul_vandermondeProd' (N : ℕ) :
+       Matrix.submatrix_apply, id, Fin.revPerm_apply]
+     congr 2
+     simp only [Fin.rev, Fin.val_mk]
++    congr 1
++    rw [Nat.sub_sub]
+     omega
+   rw [h1, Matrix.det_permute', Matrix.det_vandermonde]
+ 
+@@ -2549,17 +2551,18 @@ private lemma shiftedExps_eq_toFinsupp_add_rhoShift
+   exact (sortedParts_getD_eq_of_antitone n bp.parts bp.parts_antitone i).symm
+ 
+ 
++set_option backward.isDefEq.respectTransparency true in
+ private lemma map_psumPart (n : ℕ) (μ : Nat.Partition n) :
+     MvPolynomial.map (algebraMap ℚ ℂ) (MvPolynomial.psumPart (Fin n) ℚ μ) =
+       MvPolynomial.psumPart (Fin n) ℂ μ := by
+-  simp only [MvPolynomial.psumPart, MvPolynomial.psum]
+-  rw [map_multiset_prod]
+-  congr 1
+-  rw [Multiset.map_map]
+-  congr 1; ext m
+-  rw [Function.comp_apply, map_sum]
+-  congr 1; ext i
+-  simp [map_pow, MvPolynomial.map_X]
++  let f : MvPolynomial (Fin n) ℚ →+* MvPolynomial (Fin n) ℂ :=
++    MvPolynomial.map (algebraMap ℚ ℂ)
++  change f (MvPolynomial.psumPart (Fin n) ℚ μ) = _
++  simp only [MvPolynomial.psumPart, MvPolynomial.psum, map_multiset_prod f, Multiset.map_map]
++  apply congrArg (Multiset.prod : Multiset (MvPolynomial (Fin n) ℂ) → _)
++  apply Multiset.map_congr rfl
++  intro m _
++  simp only [Function.comp_apply, MvPolynomial.psum, map_sum f, map_pow f, f, MvPolynomial.map_X]
+ 
+ 
+ private lemma psumPart_fullCycleType_eq_cycleTypePsumProduct
+@@ -2570,12 +2573,17 @@ private lemma psumPart_fullCycleType_eq_cycleTypePsumProduct
+   simp only [MvPolynomial.psumPart, cycleType]
+ 
+ 
++set_option backward.isDefEq.respectTransparency true in
+ private lemma map_vandermondeProd (n : ℕ) :
+     MvPolynomial.map (algebraMap ℚ ℂ)
+       (∏ i : Fin n, ∏ j ∈ Finset.Ioi i,
+         (MvPolynomial.X j - MvPolynomial.X i : MvPolynomial (Fin n) ℚ)) =
+       RepresentationTheory.SymmetricGroup.PartitionCharacterPolynomial.SymmetricGroup.PartitionCharacter.auxiliaryPolynomial n := by
+-  simp only [RepresentationTheory.SymmetricGroup.PartitionCharacterPolynomial.SymmetricGroup.PartitionCharacter.auxiliaryPolynomial, map_prod, map_sub, MvPolynomial.map_X]
++  let f : MvPolynomial (Fin n) ℚ →+* MvPolynomial (Fin n) ℂ :=
++    MvPolynomial.map (algebraMap ℚ ℂ)
++  change f _ = _
++  simp only [RepresentationTheory.SymmetricGroup.PartitionCharacterPolynomial.SymmetricGroup.PartitionCharacter.auxiliaryPolynomial,
++    map_prod f, map_sub f, f, MvPolynomial.map_X]
+ 
+ set_option linter.style.maxHeartbeats false in
+ set_option maxHeartbeats 800000 in
+@@ -3558,6 +3566,7 @@ noncomputable def schurDimension (N : ℕ) (lam : Fin N → ℕ) : ℚ :=
+       ((((j : ℕ) : ℚ) - ((i : ℕ) : ℚ)))
+ 
+ 
++set_option backward.isDefEq.respectTransparency true in
+ /-- Evaluating a weight character at all variables equal to one sums the dimensions of its nonzero weight spaces. -/
+ theorem Auxiliary.eval_one_eq_weightMultiplicitySum (N : ℕ)
+     (M : FDRep k (Matrix.GeneralLinearGroup (Fin N) k)) :
+@@ -3565,7 +3574,7 @@ theorem Auxiliary.eval_one_eq_weightMultiplicitySum (N : ℕ)
+       (finite_support_weightSpace k N M).toFinset.sum
+         (fun μ => (Module.finrank k (weightSpace k N M (fun i => μ i)) : ℚ)) := by
+   unfold weightCharacter
+-  rw [map_sum]
++  rw [map_sum (MvPolynomial.eval (fun _ : Fin N => (1 : ℚ)))]
+   apply Finset.sum_congr rfl
+   intro μ _
+   rw [MvPolynomial.smul_monomial, smul_eq_mul, mul_one, MvPolynomial.eval_monomial]
+@@ -3831,12 +3840,17 @@ private lemma eval_one_aeval_pow (N : ℕ) (p : MvPolynomial (Fin N) ℚ) :
+     Polynomial.eval 1 (MvPolynomial.aeval
+         (fun i : Fin N => (Polynomial.X : Polynomial ℚ) ^ (i : ℕ)) p)
+       = MvPolynomial.eval (fun _ => (1 : ℚ)) p := by
+-  induction p using MvPolynomial.induction_on with
+-  | C a => simp
+-  | add p q hp hq => simp [hp, hq]
+-  | mul_X p i hp =>
+-    simp only [map_mul, MvPolynomial.aeval_X, MvPolynomial.eval_X, Polynomial.eval_mul,
+-      Polynomial.eval_pow, Polynomial.eval_X, one_pow, mul_one, hp]
++  let f : MvPolynomial (Fin N) ℚ →+* ℚ :=
++    (Polynomial.evalRingHom (1 : ℚ)).comp
++      (MvPolynomial.aeval (fun i : Fin N => (Polynomial.X : Polynomial ℚ) ^ (i : ℕ))).toRingHom
++  change f p = _
++  have h : f = MvPolynomial.eval (fun _ : Fin N => (1 : ℚ)) := by
++    apply MvPolynomial.ringHom_ext
++    · intro a
++      simp [f]
++    · intro i
++      simp [f]
++  exact DFunLike.congr_fun h p
+ 
+ 
+ /-- Evaluating the symmetric polynomial of a decreasing tuple at one gives its rational dimension expression. -/
+diff --git a/RepresentationTheory/Group/SimpleRepresentations.lean b/RepresentationTheory/Group/SimpleRepresentations.lean
+index b1b6bbe..6dab34a 100644
+--- a/RepresentationTheory/Group/SimpleRepresentations.lean
++++ b/RepresentationTheory/Group/SimpleRepresentations.lean
+@@ -33,16 +33,16 @@ private lemma mem_center_of_conj_invariant (a : MonoidAlgebra k G)
+   rw [Subalgebra.mem_center_iff]
+   intro b
+   induction b using MonoidAlgebra.induction_on with
+-  | hM g =>
++  | of g =>
+     ext x
+     simp only [MonoidAlgebra.of_apply, MonoidAlgebra.coeff_single_mul_apply,
+       MonoidAlgebra.coeff_mul_single_apply, one_mul, mul_one]
+     have h1 := ha g⁻¹ (x * g⁻¹)
+     simp only [inv_inv, mul_assoc, inv_mul_cancel, mul_one] at h1
+     exact h1
+-  | hadd b₁ b₂ hb₁ hb₂ =>
++  | add b₁ b₂ hb₁ hb₂ =>
+     rw [mul_add, add_mul, hb₁, hb₂]
+-  | hsmul r b hb =>
++  | smul r b hb =>
+     rw [Algebra.mul_smul_comm, Algebra.smul_mul_assoc, hb]
+ 
+ omit [IsAlgClosed k] [NeZero (Nat.card G : k)] in
+diff --git a/RepresentationTheory/Module/PartitionComponentsAndTraces.lean b/RepresentationTheory/Module/PartitionComponentsAndTraces.lean
+index 882478f..07f0889 100644
+--- a/RepresentationTheory/Module/PartitionComponentsAndTraces.lean
++++ b/RepresentationTheory/Module/PartitionComponentsAndTraces.lean
+@@ -76,51 +76,16 @@ theorem iSup_isotypicComponents_eq_top :
+   exact le_iSup
+     (fun ν => isotypicComponent (natIndexedType n) M (partitionSubmodule n ν)) ν
+ 
+-set_option maxHeartbeats 800000 in
+ omit [IsScalarTower ℂ (natIndexedType n) M] in
+ /-- The isotypic components indexed by partitions form an independent indexed supremum. -/
+ theorem iSupIndep_isotypicComponents [Module.Finite ℂ M] :
+     iSupIndep (fun ν : Nat.Partition n =>
+       isotypicComponent (natIndexedType n) M (partitionSubmodule n ν)) := by
+-  have mem_of_ne_bot : ∀ ν,
+-      isotypicComponent (natIndexedType n) M (partitionSubmodule n ν) ≠ ⊥ →
+-      isotypicComponent (natIndexedType n) M (partitionSubmodule n ν) ∈
+-        isotypicComponents (natIndexedType n) M := by
+-    intro ν hbot
+-    obtain ⟨S, hS_le, hS_simple⟩ :=
+-      (IsSemisimpleModule.eq_bot_or_exists_simple_le _).resolve_left hbot
+-    haveI := hS_simple
+-    haveI := partitionSubmodule_isSimpleModule n ν
+-    obtain ⟨e⟩ := isIsotypicOfType_submodule_iff.mp
+-      (IsIsotypicOfType.isotypicComponent (natIndexedType n) M (partitionSubmodule n ν)) S
+-        hS_le
+-    exact ⟨S, hS_simple, e.symm.isotypicComponent_eq⟩
+-  rw [iSupIndep_def]
+-  intro ν
+-  by_cases hbot : isotypicComponent (natIndexedType n) M (partitionSubmodule n ν) = ⊥
+-  · simp [hbot]
+-  · apply (sSupIndep_isotypicComponents (natIndexedType n) M
+-      (mem_of_ne_bot ν hbot)).mono_right
+-    apply iSup₂_le
+-    intro ν' hne
+-    by_cases hbot' : isotypicComponent (natIndexedType n) M (partitionSubmodule n ν') = ⊥
+-    · simp [hbot']
+-    · have hne_val : isotypicComponent (natIndexedType n) M (partitionSubmodule n ν') ≠
+-          isotypicComponent (natIndexedType n) M (partitionSubmodule n ν) := by
+-        intro heq
+-        obtain ⟨S, hS_le, hS_simple⟩ :=
+-          (IsSemisimpleModule.eq_bot_or_exists_simple_le _).resolve_left hbot
+-        haveI := hS_simple
+-        haveI := partitionSubmodule_isSimpleModule n ν
+-        haveI := partitionSubmodule_isSimpleModule n ν'
+-        obtain ⟨e₁⟩ := isIsotypicOfType_submodule_iff.mp
+-          (IsIsotypicOfType.isotypicComponent (natIndexedType n) M (partitionSubmodule n ν)) S
+-            hS_le
+-        obtain ⟨e₂⟩ := isIsotypicOfType_submodule_iff.mp
+-          (IsIsotypicOfType.isotypicComponent (natIndexedType n) M (partitionSubmodule n ν')) S
+-            (heq ▸ hS_le)
+-        exact (isEmpty_linearEquiv_of_ne n ν ν' hne.symm).false (e₁.symm.trans e₂)
+-      exact le_sSup ⟨mem_of_ne_bot ν' hbot', hne_val⟩
++  letI (ν : Nat.Partition n) : IsSimpleModule (natIndexedType n) (partitionSubmodule n ν) :=
++    partitionSubmodule_isSimpleModule n ν
++  exact iSupIndep_isotypicComponent_of_distinct
++    (fun ν : Nat.Partition n => ↥(partitionSubmodule n ν))
++    (fun i j hij => isEmpty_linearEquiv_of_ne n i j hij)
+ 
+ /-- The family of auxiliary partition submodules forms an internal direct sum. -/
+ theorem auxiliaryPartitionSubmodule_isInternal [Module.Finite ℂ M] :
+diff --git a/RepresentationTheory/MvPolynomial/CoefficientCompat.lean b/RepresentationTheory/MvPolynomial/CoefficientCompat.lean
+new file mode 100644
+index 0000000..98753fa
+--- /dev/null
++++ b/RepresentationTheory/MvPolynomial/CoefficientCompat.lean
+@@ -0,0 +1,16 @@
++import Mathlib.Algebra.MvPolynomial.Basic
++
++/-!
++Compatibility syntax for the former coefficient argument order. Expansion
++uses the current projection directly so coefficient rewrite rules still match.
++-/
++
++syntax (name := mvPolynomialCoeffCompat) "MvPolynomial.coeff " term:max term:max : term
++
++macro_rules
++  | `(MvPolynomial.coeff $s:term $p:term) => `(($p).coeff $s)
++
++syntax (name := mvPolynomialCoeffCompatPartial) "MvPolynomial.coeff " term:max : term
++
++macro_rules
++  | `(MvPolynomial.coeff $s:term) => `(fun p => p.coeff $s)
+diff --git a/RepresentationTheory/PartitionLinearEquivBoundsAndMonoidAlgebra.lean b/RepresentationTheory/PartitionLinearEquivBoundsAndMonoidAlgebra.lean
+index bf6714d..10573a8 100644
+--- a/RepresentationTheory/PartitionLinearEquivBoundsAndMonoidAlgebra.lean
++++ b/RepresentationTheory/PartitionLinearEquivBoundsAndMonoidAlgebra.lean
+@@ -75,8 +75,11 @@ theorem isEmpty_linearEquiv_of_ne_partition
+     congr 1
+     rw [← ψ.map_smul]; rfl
+   have h3 : (ψ ⟨c * c, hc_sq_mem⟩ : A' n) = 0 := h2 ▸ h1
+-  have h4 : (⟨c * c, hc_sq_mem⟩ : V') = 0 :=
+-    ψ.injective (Subtype.ext (by simp [h3, map_zero]))
++  have h4 : (⟨c * c, hc_sq_mem⟩ : V') = 0 := by
++    apply ψ.injective
++    apply Subtype.ext
++    rw [ψ.map_zero]
++    exact h3
+   exact hc_sq (congr_arg Subtype.val h4)
+ private def conjClassToPartition (n : ℕ) :
+     ConjClasses (Equiv.Perm (Fin n)) → Nat.Partition n :=
+diff --git a/RepresentationTheory/PartitionLinearMapVanishing.lean b/RepresentationTheory/PartitionLinearMapVanishing.lean
+index 1f0c79e..f32eff9 100644
+--- a/RepresentationTheory/PartitionLinearMapVanishing.lean
++++ b/RepresentationTheory/PartitionLinearMapVanishing.lean
+@@ -342,7 +342,7 @@ private noncomputable def canonicalHom (n : ℕ) (la : Nat.Partition n) :
+     simp only [RingHom.id_apply, SetLike.val_smul]
+     change canonicalHom_ℂ n la (a • x) = a • canonicalHom_ℂ n la x
+     induction a using MonoidAlgebra.induction_on with
+-    | hM σ =>
++    | of σ =>
+       induction x using MonoidAlgebra.induction_linear with
+       | zero => simp [smul_zero, map_zero]
+       | add x y hx hy =>
+@@ -360,9 +360,9 @@ private noncomputable def canonicalHom (n : ℕ) (la : Nat.Partition n) :
+         apply congrArg (c • ·)
+         simp only [canonicalHom_v]
+         rw [coset_rep_equivariance n la σ q, mul_assoc]
+-    | hadd a b ha hb =>
++    | add a b ha hb =>
+       rw [add_smul, map_add, ha, hb, add_smul]
+-    | hsmul r a ha =>
++    | smul r a ha =>
+       rw [permMod_smul_assoc, map_smul, ha, smul_assoc]
+ private lemma canonicalHom_apply_identity (n : ℕ) (la : Nat.Partition n) :
+     (canonicalHom n la (MonoidAlgebra.single (QuotientGroup.mk 1) 1) : natIndexedType n) =
+diff --git a/RepresentationTheory/PartitionMonoidAlgebra.lean b/RepresentationTheory/PartitionMonoidAlgebra.lean
+index 5476907..398ae6c 100644
+--- a/RepresentationTheory/PartitionMonoidAlgebra.lean
++++ b/RepresentationTheory/PartitionMonoidAlgebra.lean
+@@ -181,8 +181,11 @@ theorem isEmpty_linearEquiv_between_subtypes_of_ne (k : Type*) [Field k] [CharZe
+     congr 1
+     rw [← ψ.map_smul]; rfl
+   have h3 : (ψ ⟨c * c, hc_sq_mem⟩ : MonoidAlgebra k (G' n)) = 0 := h2 ▸ h1
+-  have h4 : (⟨c * c, hc_sq_mem⟩ : V') = 0 :=
+-    ψ.injective (Subtype.ext (by simp [h3, map_zero]))
++  have h4 : (⟨c * c, hc_sq_mem⟩ : V') = 0 := by
++    apply ψ.injective
++    apply Subtype.ext
++    rw [ψ.map_zero]
++    exact h3
+   exact hc_sq (congr_arg Subtype.val h4)
+ 
+ end
+diff --git a/RepresentationTheory/Permutation/PartitionIndexedAuxiliary.lean b/RepresentationTheory/Permutation/PartitionIndexedAuxiliary.lean
+index f9408ae..a004a71 100644
+--- a/RepresentationTheory/Permutation/PartitionIndexedAuxiliary.lean
++++ b/RepresentationTheory/Permutation/PartitionIndexedAuxiliary.lean
+@@ -1512,9 +1512,9 @@ theorem auxiliaryLinearMap_mul_eq_zero
+     (a : RepresentationTheory.PartitionAuxiliary.natIndexedType n) :
+     auxiliaryLinearMap (n := n) (la := la) (a * v) = 0 := by
+   induction a using MonoidAlgebra.induction_on with
+-  | hM τ => exact auxiliaryLinearMap_monomial_mul_eq_zero v hv τ
+-  | hadd a b ha hb => rw [add_mul, map_add, ha, hb, add_zero]
+-  | hsmul r a ha => rw [smul_mul_assoc, map_smul, ha, smul_zero]
++  | of τ => exact auxiliaryLinearMap_monomial_mul_eq_zero v hv τ
++  | add a b ha hb => rw [add_mul, map_add, ha, hb, add_zero]
++  | smul r a ha => rw [smul_mul_assoc, map_smul, ha, smul_zero]
+ 
+ 
+ 
+diff --git a/RepresentationTheory/PermutationPartitionActions.lean b/RepresentationTheory/PermutationPartitionActions.lean
+index 4888d90..36de183 100644
+--- a/RepresentationTheory/PermutationPartitionActions.lean
++++ b/RepresentationTheory/PermutationPartitionActions.lean
+@@ -429,12 +429,12 @@ lemma auxiliaryPartitionRepresentation_apply_eq_mul (n : ℕ) (la : Nat.Partitio
+       = a * (y : _root_.RepresentationTheory.PartitionAuxiliary.natIndexedType n) := by
+   obtain ⟨mm, hmm⟩ := y
+   induction a using MonoidAlgebra.induction_on with
+-  | hM σ =>
++  | of σ =>
+     rw [Representation.asAlgebraHom_of]
+     rfl
+-  | hadd f g hf hg =>
++  | add f g hf hg =>
+     rw [map_add, LinearMap.add_apply, Submodule.coe_add, hf, hg, add_mul]
+-  | hsmul r f hf =>
++  | smul r f hf =>
+     have hsm : (Representation.asAlgebraHom (_root_.RepresentationTheory.SymmetricGroup.PartitionCharacterPolynomial.SymmetricGroup.PartitionCharacter.partitionSubspaceRepresentation n la)) (r • f)
+         = r • (Representation.asAlgebraHom (_root_.RepresentationTheory.SymmetricGroup.PartitionCharacterPolynomial.SymmetricGroup.PartitionCharacter.partitionSubspaceRepresentation n la)) f := by
+       rw [Algebra.smul_def, map_mul, Algebra.smul_def, AlgHom.commutes]
+@@ -586,7 +586,7 @@ lemma auxiliaryDegreeElement_scalarAction_iff_integerPartitionValue_eq (m : ℕ)
+           _ = 0 := by rw [hact_Vnu, algebraMap_smul, hcν, sub_self]
+       have hq_wW : q • wW = 0 := by
+         apply e.injective
+-        rw [map_smul, map_zero, hq_eWW]
++        rw [e.map_smul, e.map_zero, hq_eWW]
+       have hcoe := congrArg (Subtype.val) hq_wW
+       rw [Submodule.coe_smul, Submodule.coe_zero] at hcoe
+       exact hcoe
+diff --git a/RepresentationTheory/PermutationPolynomialAuxiliary.lean b/RepresentationTheory/PermutationPolynomialAuxiliary.lean
+index b90a0b5..6dce4fb 100644
+--- a/RepresentationTheory/PermutationPolynomialAuxiliary.lean
++++ b/RepresentationTheory/PermutationPolynomialAuxiliary.lean
+@@ -5,6 +5,7 @@ Authors: mathlib-initiative
+ -/
+ 
+ import Mathlib
++import RepresentationTheory.MvPolynomial.CoefficientCompat
+ import RepresentationTheory.Alignment.Attribute
+ import RepresentationTheory.PartitionLinearMapVanishing
+ set_option backward.isDefEq.respectTransparency false
+diff --git a/RepresentationTheory/PiTensorProduct/Constructions.lean b/RepresentationTheory/PiTensorProduct/Constructions.lean
+index 937dde8..a324ba3 100644
+--- a/RepresentationTheory/PiTensorProduct/Constructions.lean
++++ b/RepresentationTheory/PiTensorProduct/Constructions.lean
+@@ -26,7 +26,7 @@ variable (k : Type) [Field k]
+   (n : ℕ)
+ 
+ /-- A designated subset of the symmetric power indexed by a finite type. -/
+-def symmetricPowerSubset : Set (Sym[k]^n U) :=
++noncomputable def symmetricPowerSubset : Set (Sym[k]^n U) :=
+   Set.range (fun u : U => SymmetricPower.tprod k (fun (_ : Fin n) => u))
+ 
+ private lemma sum_powerset_neg_one_pow_card_eq_zero
+@@ -391,7 +391,7 @@ private lemma diag_le_fullDiag [CharZero k] :
+       apply Finset.sum_congr rfl; intro S _
+       set base := S.piecewise (fun _ : Fin n => LinearMap.id) (fun _ => b)
+       have h2 := mm.map_piecewise_smul (fun _ => ((j : ℕ) : k)) base S
+-      simp only [Finset.prod_const] at h2
++      simp only [Finset.prod_const, RingHom.id_apply] at h2
+       rw [← h2]
+       congr 1; funext i
+       simp only [Finset.piecewise, base]
+@@ -671,7 +671,7 @@ private lemma tensor_diag_le_fullDiag [CharZero k] :
+     exact Subalgebra.zero_mem _
+   · have hn' : 0 < n := Nat.pos_of_ne_zero hn
+ 
+-    set mm := (tprod k : MultilinearMap k (fun _ : Fin n => A) (⨂[k] (_ : Fin n), A))
++    set mm := (tprod k : (Fin n → A) →ₘₗ[k] (⨂[k] (_ : Fin n), A))
+       with hmm
+ 
+     set a : Fin (n + 1) → ⨂[k] (_ : Fin n), A :=
+@@ -693,7 +693,7 @@ private lemma tensor_diag_le_fullDiag [CharZero k] :
+       apply Finset.sum_congr rfl; intro S _
+       set base := S.piecewise (fun _ : Fin n => (1 : A)) (fun _ => b)
+       have h2 := mm.map_piecewise_smul (fun _ => ((j : ℕ) : k)) base S
+-      simp only [Finset.prod_const] at h2
++      simp only [Finset.prod_const, RingHom.id_apply] at h2
+       rw [← h2]
+       congr 1; funext i
+       simp only [Finset.piecewise, base]
+diff --git a/RepresentationTheory/Representation/ModuleEquivAndTraceSeparation.lean b/RepresentationTheory/Representation/ModuleEquivAndTraceSeparation.lean
+index cb30dc4..c9bd440 100644
+--- a/RepresentationTheory/Representation/ModuleEquivAndTraceSeparation.lean
++++ b/RepresentationTheory/Representation/ModuleEquivAndTraceSeparation.lean
+@@ -126,13 +126,13 @@ theorem trace_coefficients_eq_zero_of_diagonal_sum_eq_zero
+         MonoidAlgebra k (Matrix.GeneralLinearGroup (Fin N) k) →ₗ[k] k)) a = 0 := by
+     intro a
+     induction a using MonoidAlgebra.induction_on with
+-    | hM g =>
++    | of g =>
+         have hg0 := auxiliary_trace_sum_eq_zero_of_unit_tuple N L hLalg
+           (fun i => (c i : k)) htorus g
+         rw [LinearMap.sum_apply]
+         simpa only [LinearMap.smul_apply, hbridge] using hg0
+-    | hadd x y hx hy => simp only [map_add, hx, hy, add_zero]
+-    | hsmul r x hx => simp only [map_smul, hx, smul_zero]
++    | add x y hx hy => simp only [map_add, hx, hy, add_zero]
++    | smul r x hx => simp only [map_smul, hx, smul_zero]
+   have hfun : (∑ i, (c i : k) •
+       (moduleTraceLinearMap (fun i => Representation.asModule (L i).ρ) i :
+         MonoidAlgebra k (Matrix.GeneralLinearGroup (Fin N) k) →ₗ[k] k)) = 0 :=
+diff --git a/RepresentationTheory/Representation/PermutationGroupSpectrum.lean b/RepresentationTheory/Representation/PermutationGroupSpectrum.lean
+index 9ead8ca..fe91e8a 100644
+--- a/RepresentationTheory/Representation/PermutationGroupSpectrum.lean
++++ b/RepresentationTheory/Representation/PermutationGroupSpectrum.lean
+@@ -135,7 +135,7 @@ theorem representationEndomorphism_isSemisimple_and_eigenvalues_eq_intCast
+         rw [Submodule.coe_smul, smul_eq_mul, h1, Submodule.coe_zero]
+       have h3 : q • z = 0 := by
+         apply φ.injective
+-        rw [map_zero, map_smul, h2]
++        rw [φ.map_zero, φ.map_smul, h2]
+       have h4 : (↑(q • z) : ρ.asModule) = ↑(0 : W) := by rw [h3]
+       rwa [Submodule.coe_smul, Submodule.coe_zero, show (↑z : ρ.asModule) = w from rfl] at h4
+     intro x
+diff --git a/RepresentationTheory/SimpleModule/SubtypeRepresentation.lean b/RepresentationTheory/SimpleModule/SubtypeRepresentation.lean
+index 6c13331..6e33b50 100644
+--- a/RepresentationTheory/SimpleModule/SubtypeRepresentation.lean
++++ b/RepresentationTheory/SimpleModule/SubtypeRepresentation.lean
+@@ -190,8 +190,25 @@ private def projImage (n : ℕ) (D : DecompositionData ℂ (G' n)) (j₀ : Fin D
+     exact ⟨a * l, L.smul_mem a hl, by
+       rw [map_mul, ha, he, smul_eq_mul]⟩
+ 
+-set_option maxHeartbeats 12800000 in
+-
++def ringHomSubmodulePreimage {R S : Type*} [Semiring R] [Semiring S]
++    (f : R →+* S) (L : Submodule R R) (N : Submodule S S) : Submodule R L where
++  carrier := {l | f l.val ∈ N}
++  zero_mem' := by
++    change f 0 ∈ N
++    rw [f.map_zero]
++    exact N.zero_mem
++  add_mem' := by
++    intro a b ha hb
++    change f (a.val + b.val) ∈ N
++    rw [f.map_add]
++    exact N.add_mem ha hb
++  smul_mem' := by
++    intro c l hl
++    change f (c * l.val) ∈ N
++    rw [f.map_mul]
++    exact N.smul_mem (f c) hl
++
++set_option backward.isDefEq.respectTransparency true in
+ private lemma projImage_isSimple (n : ℕ) (D : DecompositionData ℂ (G' n)) (j₀ : Fin D.count)
+     (L : Submodule (A' n) (A' n)) [IsSimpleModule (A' n) L]
+     (hL : ∀ l : L, centralIdem' n D j₀ * (l : A' n) = ↑l) :
+@@ -213,15 +230,8 @@ private lemma projImage_isSimple (n : ℕ) (D : DecompositionData ℂ (G' n)) (j
+     by_contra hN_ne_bot
+     have hN_le := le_of_lt hN
+ 
+-    set N' : Submodule (A' n) L :=
+-      { carrier := {l : L | D.matrixBlockHom j₀ ↑l ∈ N}
+-        zero_mem' := by simp [N.zero_mem]
+-        add_mem' := fun {a b} ha hb => by
+-          change D.matrixBlockHom j₀ (↑a + ↑b) ∈ N
+-          rw [map_add]; exact N.add_mem ha hb
+-        smul_mem' := fun c {l} hl => by
+-          change D.matrixBlockHom j₀ (c * ↑l) ∈ N
+-          rw [map_mul]; exact N.smul_mem _ hl } with N'_def
++    let N' := ringHomSubmodulePreimage (D.matrixBlockHom j₀) L N
++    have hmem (l : L) : l ∈ N' ↔ D.matrixBlockHom j₀ ↑l ∈ N := Iff.rfl
+ 
+     have hN'_ne_top : N' ≠ ⊤ := by
+       intro h_eq
+@@ -229,11 +239,9 @@ private lemma projImage_isSimple (n : ℕ) (D : DecompositionData ℂ (G' n)) (j
+       apply le_antisymm hN_le
+       intro m hm
+       obtain ⟨l, hl, he⟩ := hm
+-      have : (⟨l, hl⟩ : L) ∈ N' := h_eq ▸ Submodule.mem_top
+-      rw [N'_def] at this
+-      simp only [Submodule.mem_mk, AddSubmonoid.mem_mk,
+-        AddSubsemigroup.mem_mk, Set.mem_setOf_eq] at this
+-      rw [← he]; exact this
++      have hl' : (⟨l, hl⟩ : L) ∈ N' := h_eq ▸ Submodule.mem_top
++      rw [← he]
++      exact (hmem _).mp hl'
+     have hN'_bot :=
+       (IsSimpleOrder.eq_bot_or_eq_top N').resolve_right hN'_ne_top
+ 
+@@ -241,15 +249,12 @@ private lemma projImage_isSimple (n : ℕ) (D : DecompositionData ℂ (G' n)) (j
+     intro m hmN
+     have hm_pi := hN_le hmN
+     obtain ⟨l, hl, he⟩ := hm_pi
+-    have : (⟨l, hl⟩ : L) ∈ N' := by
+-      rw [N'_def]
+-      simp only [Submodule.mem_mk, AddSubmonoid.mem_mk,
+-        AddSubsemigroup.mem_mk, Set.mem_setOf_eq]
++    have hl' : (⟨l, hl⟩ : L) ∈ N' := by
++      apply (hmem _).mpr
+       rw [he]; exact hmN
+-    rw [hN'_bot] at this
+-    rw [Submodule.mem_bot] at this
+-    have hl0 : l = 0 := congr_arg Subtype.val this
+-    rw [Submodule.mem_bot, ← he, hl0, map_zero]
++    rw [hN'_bot, Submodule.mem_bot] at hl'
++    have hl0 : l = 0 := congrArg Subtype.val hl'
++    rw [Submodule.mem_bot, ← he, hl0, (D.matrixBlockHom j₀).map_zero]
+ 
+ private lemma recover_mem_of_projImage (n : ℕ) (D : DecompositionData ℂ (G' n)) (j₀ : Fin D.count)
+     (L : Submodule (A' n) (A' n))
+diff --git a/RepresentationTheory/SimpleModulesAndPartitionBounds.lean b/RepresentationTheory/SimpleModulesAndPartitionBounds.lean
+index 633f993..f9fd4f4 100644
+--- a/RepresentationTheory/SimpleModulesAndPartitionBounds.lean
++++ b/RepresentationTheory/SimpleModulesAndPartitionBounds.lean
+@@ -424,7 +424,7 @@ private lemma same_block_iso (n : ℕ) (D : DecompositionData k (G' n))
+       exact h3b
+     have h4 : projElem L₁ l₁ = 0 := by
+       have : φ_mat (projElem L₁ l₁) = 0 := Subtype.ext h3
+-      exact φ_mat.injective (by rw [this, map_zero])
++      exact φ_mat.injective (this.trans φ_mat.map_zero.symm)
+     have h5 : (projElem L₁ l₁).val = 0 := congr_arg Subtype.val h4
+     exact hl₁ (Subtype.ext (proj_inj_on_block k n D j₀ (hL₁ l₁) h5))
+   exact ⟨LinearEquiv.ofBijective f (LinearMap.bijective_of_ne_zero hf_ne)⟩
+diff --git a/RepresentationTheory/SimpleRepresentationModules.lean b/RepresentationTheory/SimpleRepresentationModules.lean
+index af866d3..81c8239 100644
+--- a/RepresentationTheory/SimpleRepresentationModules.lean
++++ b/RepresentationTheory/SimpleRepresentationModules.lean
+@@ -59,11 +59,11 @@ lemma groupElementSum_mem_center :
+   rw [Subalgebra.mem_center_iff]
+   intro b
+   induction b using MonoidAlgebra.induction_on with
+-  | hM g =>
++  | of g =>
+     rw [show (MonoidAlgebra.of k G g : MonoidAlgebra k G) = MonoidAlgebra.single g 1 from rfl,
+       single_mul_groupElementSum, groupElementSum_mul_single]
+-  | hadd x y hx hy => rw [add_mul, mul_add, hx, hy]
+-  | hsmul r x hx => rw [Algebra.smul_mul_assoc, Algebra.mul_smul_comm, hx]
++  | add x y hx hy => rw [add_mul, mul_add, hx, hy]
++  | smul r x hx => rw [Algebra.smul_mul_assoc, Algebra.mul_smul_comm, hx]
+ 
+ /-- The square of the group-element sum is zero when the group cardinality vanishes in the field. -/
+ lemma groupElementSum_sq (hcard : (Fintype.card G : k) = 0) :
+diff --git a/RepresentationTheory/SymmetricGroup/PartitionCharacterPolynomial.lean b/RepresentationTheory/SymmetricGroup/PartitionCharacterPolynomial.lean
+index b0821e6..9448433 100644
+--- a/RepresentationTheory/SymmetricGroup/PartitionCharacterPolynomial.lean
++++ b/RepresentationTheory/SymmetricGroup/PartitionCharacterPolynomial.lean
+@@ -5,6 +5,7 @@ Authors: mathlib-initiative
+ -/
+ 
+ import Mathlib
++import RepresentationTheory.MvPolynomial.CoefficientCompat
+ import RepresentationTheory.PermutationPolynomialAuxiliary
+ import RepresentationTheory.SimpleModule.SubtypeRepresentation
+ import RepresentationTheory.PartitionLinearEquivBoundsAndMonoidAlgebra
+@@ -105,15 +106,15 @@ noncomputable instance partitionFDRep_simple (n : ℕ) (la : Nat.Partition n) :
+       a • v = (show ↥(partitionSubmodule n la) from a • (show ↥(partitionSubmodule n la) from v)) := by
+     intro a v
+     induction a using MonoidAlgebra.induction_on with
+-    | hM g =>
++    | of g =>
+       change MonoidAlgebra.single g 1 • v = _
+       rw [Representation.single_smul]
+       simp only [one_smul, Representation.asModuleEquiv]
+       simp [partitionSubspaceRepresentation, auxiliarySubtypePermutationEndomorphism]
+       rfl
+-    | hadd x y hx hy =>
++    | add x y hx hy =>
+       rw [add_smul, hx, hy, add_smul]
+-    | hsmul r x hx =>
++    | smul r x hx =>
+       rw [smul_assoc, hx, smul_assoc]
+ 
+   haveI : IsSimpleModule (MonoidAlgebra ℂ (Equiv.Perm (Fin n)))
+@@ -361,7 +362,7 @@ theorem partitionFDRep_iso_iff (n : ℕ) (ν₁ ν₂ : Nat.Partition n) :
+         φ (a • v) = a • (φ v) := by
+       intro a
+       induction a using MonoidAlgebra.induction_on with
+-      | hM g =>
++      | of g =>
+         intro v
+ 
+         have e1 : (MonoidAlgebra.of ℂ _ g : natIndexedType n) • v =
+@@ -369,8 +370,8 @@ theorem partitionFDRep_iso_iff (n : ℕ) (ν₁ ν₂ : Nat.Partition n) :
+         have e2 : (MonoidAlgebra.of ℂ _ g : natIndexedType n) • (φ v) =
+             auxiliarySubtypePermutationEndomorphism n ν₂ g (φ v) := rfl
+         rw [e1, e2, hφ_group g v]
+-      | hadd f g hf hg => intro v; rw [add_smul, map_add, hf, hg, add_smul]
+-      | hsmul r f hf => intro v; rw [smul_assoc, map_smul, hf, smul_assoc]
++      | add f g hf hg => intro v; rw [add_smul, map_add, hf, hg, add_smul]
++      | smul r f hf => intro v; rw [smul_assoc, map_smul, hf, smul_assoc]
+     exact (isEmpty_linearEquiv_of_ne n ν₁ ν₂ hne).false
+       { φ with map_smul' := hφ_smul }
+   · rintro rfl; exact ⟨CategoryTheory.Iso.refl _⟩
+@@ -439,70 +440,54 @@ private theorem iSup_isotypicComponent_eq_top (n : ℕ) (mu : Nat.Partition n) :
+   exact le_iSup (fun nu => isotypicComponent (natIndexedType n) (partitionIndexedType n mu)
+     (partitionSubmodule n nu)) nu
+ 
+-set_option linter.style.maxHeartbeats false in
+-set_option maxHeartbeats 800000 in
+-
+-private theorem iSupIndep_isotypicComponent (n : ℕ)
+-    (mu : Nat.Partition n) :
+-    iSupIndep (fun nu : Nat.Partition n =>
+-      isotypicComponent (natIndexedType n)
+-        (partitionIndexedType n mu) (partitionSubmodule n nu)) := by
+-
+-  have mem_of_ne_bot : ∀ nu,
+-      isotypicComponent (natIndexedType n)
+-        (partitionIndexedType n mu) (partitionSubmodule n nu) ≠ ⊥ →
+-      isotypicComponent (natIndexedType n)
+-        (partitionIndexedType n mu) (partitionSubmodule n nu) ∈
+-        isotypicComponents (natIndexedType n)
+-          (partitionIndexedType n mu) := by
+-    intro nu hbot
+-    obtain ⟨S, hS_le, hS_simple⟩ :=
+-      (IsSemisimpleModule.eq_bot_or_exists_simple_le _).resolve_left
+-        hbot
+-    haveI := hS_simple
+-    haveI := partitionSubmodule_isSimpleModule n nu
++/-- Pairwise nonisomorphic simple modules give independent isotypic components. -/
++theorem iSupIndep_isotypicComponent_of_distinct
++    {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M] [IsSemisimpleModule R M]
++    (S : ι → Type*) [∀ i, AddCommGroup (S i)] [∀ i, Module R (S i)]
++    [∀ i, IsSimpleModule R (S i)]
++    (distinct : ∀ i j, i ≠ j → IsEmpty (S i ≃ₗ[R] S j)) :
++    iSupIndep (fun i => isotypicComponent R M (S i)) := by
++  let C := fun i => isotypicComponent R M (S i)
++  have hmem (i : ι) (hi : C i ≠ ⊥) : C i ∈ isotypicComponents R M := by
++    obtain ⟨U, hU, hsimple⟩ :=
++      (IsSemisimpleModule.eq_bot_or_exists_simple_le (C i)).resolve_left hi
++    letI := hsimple
+     obtain ⟨e⟩ := isIsotypicOfType_submodule_iff.mp
+-      (IsIsotypicOfType.isotypicComponent (natIndexedType n)
+-        (partitionIndexedType n mu) (partitionSubmodule n nu)) S hS_le
+-    exact ⟨S, hS_simple, e.symm.isotypicComponent_eq⟩
++      (IsIsotypicOfType.isotypicComponent R M (S i)) U hU
++    exact ⟨U, hsimple, e.symm.isotypicComponent_eq⟩
+   rw [iSupIndep_def]
+-  intro nu
+-  by_cases hbot : isotypicComponent (natIndexedType n)
+-      (partitionIndexedType n mu) (partitionSubmodule n nu) = ⊥
+-  · simp [hbot]
+-  ·
+-
+-    apply (sSupIndep_isotypicComponents (natIndexedType n)
+-      (partitionIndexedType n mu) (mem_of_ne_bot nu hbot)).mono_right
++  intro i
++  change Disjoint (C i) (⨆ (j) (_ : j ≠ i), C j)
++  by_cases hi : C i = ⊥
++  · rw [hi]
++    exact disjoint_bot_left
++  · apply (sSupIndep_isotypicComponents R M (hmem i hi)).mono_right
+     apply iSup₂_le
+-    intro nu' hne
+-    by_cases hbot' : isotypicComponent (natIndexedType n)
+-        (partitionIndexedType n mu) (partitionSubmodule n nu') = ⊥
+-    · simp [hbot']
+-    ·
+-      have hne_val : isotypicComponent (natIndexedType n)
+-          (partitionIndexedType n mu) (partitionSubmodule n nu') ≠
+-          isotypicComponent (natIndexedType n)
+-            (partitionIndexedType n mu)
+-            (partitionSubmodule n nu) := by
+-        intro heq
+-        obtain ⟨S, hS_le, hS_simple⟩ :=
+-          (IsSemisimpleModule.eq_bot_or_exists_simple_le
+-            _).resolve_left hbot
+-        haveI := hS_simple
+-        haveI := partitionSubmodule_isSimpleModule n nu
+-        haveI := partitionSubmodule_isSimpleModule n nu'
++    intro j hij
++    by_cases hj : C j = ⊥
++    · rw [hj]
++      exact bot_le
++    · have hne : C j ≠ C i := by
++        intro he
++        obtain ⟨U, hU, hsimple⟩ :=
++          (IsSemisimpleModule.eq_bot_or_exists_simple_le (C i)).resolve_left hi
++        letI := hsimple
+         obtain ⟨e₁⟩ := isIsotypicOfType_submodule_iff.mp
+-          (IsIsotypicOfType.isotypicComponent (natIndexedType n)
+-            (partitionIndexedType n mu) (partitionSubmodule n nu))
+-          S hS_le
++          (IsIsotypicOfType.isotypicComponent R M (S i)) U hU
++        have hUj : U ≤ C j := he.symm ▸ hU
+         obtain ⟨e₂⟩ := isIsotypicOfType_submodule_iff.mp
+-          (IsIsotypicOfType.isotypicComponent (natIndexedType n)
+-            (partitionIndexedType n mu) (partitionSubmodule n nu'))
+-          S (heq ▸ hS_le)
+-        exact (isEmpty_linearEquiv_of_ne n nu nu' hne.symm).false
+-          (e₁.symm.trans e₂)
+-      exact le_sSup ⟨mem_of_ne_bot nu' hbot', hne_val⟩
++          (IsIsotypicOfType.isotypicComponent R M (S j)) U hUj
++        exact (distinct i j hij.symm).false (e₁.symm.trans e₂)
++      exact le_sSup ⟨hmem j hj, hne⟩
++
++private theorem iSupIndep_isotypicComponent (n : ℕ) (mu : Nat.Partition n) :
++    iSupIndep (fun nu : Nat.Partition n =>
++      isotypicComponent (natIndexedType n)
++        (partitionIndexedType n mu) (partitionSubmodule n nu)) := by
++  letI (nu : Nat.Partition n) : IsSimpleModule (natIndexedType n) (partitionSubmodule n nu) :=
++    partitionSubmodule_isSimpleModule n nu
++  exact iSupIndep_isotypicComponent_of_distinct (fun nu : Nat.Partition n => ↥(partitionSubmodule n nu))
++    (fun i j hij => isEmpty_linearEquiv_of_ne n i j hij)
+ 
+ /-- The family of partition components gives an internal direct sum. -/
+ theorem partitionComponent_isInternal (n : ℕ)
+@@ -673,6 +658,7 @@ set_option linter.style.maxHeartbeats false in
+ set_option maxHeartbeats 800000 in
+ set_option synthInstance.maxHeartbeats 40000 in
+ 
++set_option backward.isDefEq.respectTransparency true in
+ private lemma multiplicity_eq_spechtMultiplicity (n : ℕ) (mu nu : Nat.Partition n)
+     (k : ℕ) (e_R : ↥(isotypicComponent (natIndexedType n) (partitionIndexedType n mu)
+       (partitionSubmodule n nu)) ≃ₗ[natIndexedType n] (Fin k → ↥(partitionSubmodule n nu))) :
+@@ -725,7 +711,7 @@ private lemma multiplicity_eq_spechtMultiplicity (n : ℕ) (mu nu : Nat.Partitio
+       isotypicComponent R U (partitionSubmodule n la) with hD_def
+ 
+     have h_disj : Disjoint C D := by
+-      exact h_indep.disjoint_biSup (show nu ∉ {la : Nat.Partition n | la ≠ nu} from fun h => h rfl)
++      exact (iSupIndep_def.mp h_indep) nu
+     have h_codisj : Codisjoint C D := by
+       rw [codisjoint_iff, eq_top_iff, ← iSup_isotypicComponent_eq_top n mu]
+       apply iSup_le; intro la
+@@ -2018,6 +2004,7 @@ theorem eq_of_auxiliaryPartitionPermutationValue_eq (n : ℕ) {μ ν : Nat.Parti
+   rw [key, h2] at h1
+   exact Nat.factorial_ne_zero n (by exact_mod_cast h1)
+ 
++set_option backward.isDefEq.respectTransparency true in
+ private theorem alternatingKostka_norm_sq_eq_one {n : ℕ} (la : Nat.Partition n) :
+     ∑ nu : Nat.Partition n, alternatingKostkaInt la nu ^ 2 = 1 := by
+ 
+@@ -2125,6 +2112,7 @@ private theorem alternatingKostka_norm_sq_eq_one {n : ℕ} (la : Nat.Partition n
+       intro σ; ext i
+       simp [α_fun, auxiliaryPermutationFinsupp, Finsupp.equivFunOnFinite, Finsupp.coe_tsub,
+         Pi.sub_apply, Finsupp.coe_add, Pi.add_apply]
++      rfl
+ 
+     by_cases hπ : auxiliaryPermutationFinsupp n π ≤ partitionNatFinsupp la + auxiliaryFinsupp n <;>
+     by_cases hτ : auxiliaryPermutationFinsupp n τ ≤ partitionNatFinsupp la + auxiliaryFinsupp n
+@@ -2177,11 +2165,11 @@ private theorem alternatingKostka_norm_sq_eq_one {n : ℕ} (la : Nat.Partition n
+     simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+ 
+     simp_rw [← sq, ← Finset.sum_mul]
+-    ring
++    exact mul_comm _ _
+ 
+   have hEq : ∑ σ : Equiv.Perm (Fin n), θ σ * θ σ⁻¹ =
+       ∑ σ : Equiv.Perm (Fin n), θ σ ^ 2 := by
+-    congr 1; ext σ; rw [hI σ, sq]
++    exact Finset.sum_congr rfl fun σ _ => by rw [hI σ, sq]
+   suffices h : (Nat.factorial n : ℂ) * ∑ nu, L nu ^ 2 = Nat.factorial n by
+     exact mul_left_cancel₀ hn (h.trans (mul_one _).symm)
+   calc (Nat.factorial n : ℂ) * ∑ nu, L nu ^ 2
+diff --git a/RepresentationTheory/SymmetricGroup/PartitionGroupAlgebra.lean b/RepresentationTheory/SymmetricGroup/PartitionGroupAlgebra.lean
+index a47e11c..f97a0dc 100644
+--- a/RepresentationTheory/SymmetricGroup/PartitionGroupAlgebra.lean
++++ b/RepresentationTheory/SymmetricGroup/PartitionGroupAlgebra.lean
+@@ -497,7 +497,6 @@ private lemma dual_sandwich_mem {n : ℕ} {la : Nat.Partition n}
+   rw [map_mul (MonoidAlgebra.of ℂ _)]
+   simp only [mul_assoc]
+   rw [perm_mul_eq_sign_smul_of_mem q hq, Algebra.mul_smul_comm, Algebra.mul_smul_comm]
+-  congr 1
+   rw [← mul_assoc, mul_perm_eq_self_of_mem p hp]
+ 
+ open Pointwise in
+diff --git a/RepresentationTheory/SymmetricPolynomials/Alternant.lean b/RepresentationTheory/SymmetricPolynomials/Alternant.lean
+index 84c5b85..881e32b 100644
+--- a/RepresentationTheory/SymmetricPolynomials/Alternant.lean
++++ b/RepresentationTheory/SymmetricPolynomials/Alternant.lean
+@@ -5,6 +5,7 @@ Authors: mathlib-initiative
+ -/
+ 
+ import Mathlib
++import RepresentationTheory.MvPolynomial.CoefficientCompat
+ import RepresentationTheory.Alignment.Attribute
+ 
+ 
+@@ -258,6 +259,8 @@ private theorem alternant_det_associated_prod (N : ℕ) :
+       Matrix.submatrix_apply, id, Fin.revPerm_apply]
+     congr 2
+     simp only [Fin.rev, Fin.val_mk]
++    congr 1
++    rw [Nat.sub_sub]
+     omega
+   rw [h1, Matrix.det_permute', Matrix.det_vandermonde]
+   have hu : IsUnit (↑↑(@Fin.revPerm N).sign : MvPolynomial (Fin N) ℚ) :=
+diff --git a/RepresentationTheory/YoungDiagram/PartitionFormulas.lean b/RepresentationTheory/YoungDiagram/PartitionFormulas.lean
+index a4ddced..4e2cf0b 100644
+--- a/RepresentationTheory/YoungDiagram/PartitionFormulas.lean
++++ b/RepresentationTheory/YoungDiagram/PartitionFormulas.lean
+@@ -5,6 +5,7 @@ Authors: mathlib-initiative
+ -/
+ 
+ import Mathlib
++import RepresentationTheory.MvPolynomial.CoefficientCompat
+ import RepresentationTheory.Combinatorics.PartitionPolynomialAuxiliary
+ import RepresentationTheory.Combinatorics.YoungDiagram.CornerStatistics
+ import RepresentationTheory.Alignment.Attribute
+@@ -490,7 +491,7 @@ theorem auxiliary_partition_value_eq_descPochhammer_determinant_formula
+   rw [hD, Finset.sum_mul, MvPolynomial.coeff_sum, hdet, Finset.mul_sum]
+   refine Finset.sum_congr rfl (fun σ _ => ?_)
+   rw [smul_mul_assoc]
+-  change MvPolynomial.coeff _ ((Equiv.Perm.sign σ : ℚ) • _) = _
++  change ((Equiv.Perm.sign σ : ℚ) • (_ : MvPolynomial (Fin N) ℚ)).coeff _ = _
+   rw [MvPolynomial.coeff_smul, MvPolynomial.coeff_monomial_mul', one_mul,
+       mul_smul_comm]
+   congr 1
