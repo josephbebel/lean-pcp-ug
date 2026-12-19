@@ -7,6 +7,25 @@ geometry, Gaussian analysis, finite probability, error-correcting codes, and
 expanders. The [proof scope](#proof-scope) describes the results and their
 assumptions.
 
+## Browse the libraries
+
+- **Gaussian analysis.** Ornstein–Uhlenbeck operators, Hermite expansions,
+  Gaussian integration by parts, and Bobkov's functional inequality for
+  Lipschitz functions. [Gaussian library](Gaussian) ·
+  [Bobkov's inequality](Gaussian/Isoperimetry/LipschitzEndpoint.lean)
+- **Slices and multislices.** Sharp transposition spectral gaps, edge
+  expansion, and the classification of maximum independent sets on the
+  balanced three-color multislice. [Spectral library](Slice/FKN/Spectrum) ·
+  [Independent-set classification](Slice/BKM/Gap/Uniqueness.lean)
+- **Grassmann and matrix geometry.** Boolean degree-one classifications
+  and the exact spectrum of rank-one adjacency over finite fields.
+  [Degree-one classifications](Grassmann/DegreeOne) ·
+  [Rank-one graph spectrum](ForMathlib/LinearAlgebra/Matrix/RankOneAdjacency.lean)
+- **Invariance principles.** Quantitative comparisons of low-influence
+  functions on the slice with their Boolean cube and Gaussian extensions.
+  [Invariance library](Invariance) ·
+  [Both endpoints of the FKMW comparison](Invariance/FKMW/Theorem/Both.lean)
+
 ## Building
 
 Install Lean `leanprover/lean4:v4.36.0` with elan. This export uses mathlib `v4.36.0`.
