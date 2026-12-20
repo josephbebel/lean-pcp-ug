@@ -492,9 +492,6 @@ theorem NormalForm.PullbackBasis.quotientPullbackCompletionBasis_repr_inl_eq_bas
       by_cases hkj : k = j
       · subst j
         simp [lhs, rhs, coordInl, coordQ, hmk]
-        change (Finsupp.single (Sum.inl k) 1) (Sum.inl k) =
-          (Finsupp.single k 1) k
-        simp
       · simp [lhs, rhs, coordInl, coordQ, hmk]
         change (Finsupp.single (Sum.inl k) 1) (Sum.inl j) =
           (Finsupp.single k 1) j
@@ -513,8 +510,6 @@ theorem NormalForm.PullbackBasis.quotientPullbackCompletionBasis_repr_inl_eq_bas
       have hmk' : N.mkQ (b (Sum.inr k)) = 0 := by
         rw [hb, hmk]
       simp [lhs, rhs, coordInl, coordQ, hmk']
-      change (Finsupp.single (Sum.inr k) 1) (Sum.inl j) = 0
-      simp
   have happ := congrArg (fun f : E →ₗ[K] K => f x) hlin
   change (b.repr x) (Sum.inl j) = (q.repr (N.mkQ x)) j at happ
   simpa [b] using happ

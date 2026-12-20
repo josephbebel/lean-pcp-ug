@@ -123,7 +123,7 @@ theorem Basis26.reprSymm_mixedDiagonalAxis_mem_thirdRowSpace
           rw [LinearEquiv.apply_symm_apply, map_smul,
             Basis26.repr_mixedThirdRowFamily A hnormal hUsup j]
           simp [diagonal, Basis26.fullPAxisMap, Basis26.FullPIndex,
-            NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl,
+            NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def,
             Basis26.fullQAxisMap, Basis26.FullQIndex, smul_add]
         rw [hcoordinate]
         apply Submodule.smul_mem _

@@ -274,7 +274,7 @@ theorem corePProj_fullPureRightAxisMap
   apply Finsupp.mapDomain_of_notMem_range
   rintro ⟨wIndex, hwIndex⟩
   simp [NormalForm.Assembly.GeneratedFactorFirstThreePureRightVariable,
-    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl] at hwIndex
+    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def] at hwIndex
 
 /-- The Step-1 `p`-pivot shear fixes the pure-right `w` axis. -/
 theorem step1AmbientShear_apply_pureRightAxis

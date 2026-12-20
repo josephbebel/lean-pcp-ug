@@ -139,7 +139,7 @@ theorem Basis26.Source.thirdPhysicalLiveMap_range_le
             Finsupp.single
               (NormalForm.Assembly.GeneratedFactorFirstThreeMixedPVariable A U mixed) 1 by
         simp [Basis26.fullPAxisMap, Basis26.FullPIndex,
-          NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl],
+          NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def],
         show Basis26.fullQAxisMap A U (Finsupp.single mixed 1) =
             Finsupp.single
               (NormalForm.Assembly.GeneratedFactorFirstThreeMixedQVariable A U mixed) 1 by
@@ -193,7 +193,7 @@ theorem Basis26.Source.thirdPhysicalLiveMap_range_le
           Finsupp.lmapDomain_apply] at hzero
         rw [FinePartition.A11.AmbientShear.pureLeftAxisMap,
           Finsupp.lmapDomain_apply, Finsupp.mapDomain_single] at hzero
-        simpa [FinePartition.FourthRowRank.pureLeftVariableIncl] using hzero
+        simpa [Finsupp.lapply_apply, FinePartition.FourthRowRank.pureLeftVariableIncl] using hzero
       rw [hzeroMap]
       exact Submodule.zero_mem _
     · have hrepr :

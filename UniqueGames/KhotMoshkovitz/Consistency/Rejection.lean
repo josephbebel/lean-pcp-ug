@@ -98,7 +98,7 @@ theorem twoBlock_realCode_disagreement_le {n : ℕ} (σ : Fin n → ℝ)
     have hlaw := gaussianReal_map_linearForm n a
     have hvar : (NNReal.mk (∑ i, (a i)^2) (Finset.sum_nonneg (fun i _ => sq_nonneg (a i)))) =
         (H.card : NNReal) := by
-      apply Subtype.ext
+      apply NNReal.eq
       simp [a, hσ, Finset.sum_ite_mem]
     dsimp only at hlaw
     rw [hvar] at hlaw

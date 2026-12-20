@@ -89,7 +89,7 @@ theorem corePProj_pureLeftAxisMap
   rintro ⟨pl, hpl⟩
   simp only [FinePartition.FourthRowRank.pureLeftVariableIncl,
     NormalForm.Assembly.GeneratedFactorFirstThreePureLeftVariable,
-    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl] at hpl
+    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def] at hpl
   exact absurd hpl (by simp)
 
 /-- The A.2 projection annihilates every pure-left (`u`) axis vector: the A.2
@@ -141,7 +141,7 @@ theorem coreQProj_pureLeftAxisMap
   rintro ⟨pl, hpl⟩
   simp only [FinePartition.FourthRowRank.pureLeftVariableIncl,
     NormalForm.Assembly.GeneratedFactorFirstThreePureLeftVariable,
-    NormalForm.BlockCount.coreQIndexIncl] at hpl
+    NormalForm.BlockCount.coreQIndexIncl.eq_def] at hpl
   exact absurd hpl (by simp)
 
 /-! ### The Step-1 correction family -/

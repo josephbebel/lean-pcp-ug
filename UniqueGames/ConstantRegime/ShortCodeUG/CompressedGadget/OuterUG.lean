@@ -157,7 +157,7 @@ def compressed_mixedSlice_constantGapFamilyModel_of_outerUGGapReduction
     letI : Fintype I.E := I.fintypeE
     let oneThird : NNReal := ⟨(1 / 3 : ℝ), by positivity⟩
     have hsum : oneThird + oneThird + oneThird = 1 := by
-      apply Subtype.ext
+      apply NNReal.eq
       change (1 / 3 : ℝ) + (1 / 3 : ℝ) + (1 / 3 : ℝ) = (1 : ℝ)
       norm_num
     refine

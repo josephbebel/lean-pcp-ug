@@ -730,7 +730,7 @@ def Split.glue {C : ArithCircuit F m N h k} (S : C.Split) (P₀ : MvPolynomial (
 theorem Split.assignPoly_glue {C : ArithCircuit F m N h k} (S : C.Split)
     (P₀ : MvPolynomial (Fin m) F) (M : MvPolynomial (Fin (N + N)) F) (j : Fin 3) :
     C.assignPoly (S.glue P₀ M) j = C.assignPoly P₀ j := by
-  simp [assignPoly, Split.glue, S.wcoord_sel j]
+  simp [assignPoly, Split.glue, S.wcoord_sel j, MvPolynomial.bind₁_X_right]
 
 /-- The glued oracle carries `M` as its certificate. -/
 theorem Split.certPoly_glue {C : ArithCircuit F m N h k} (S : C.Split)
@@ -742,7 +742,7 @@ theorem Split.certPoly_glue {C : ArithCircuit F m N h k} (S : C.Split)
       funext t; exact S.mcoord_block t
     rw [this, MvPolynomial.bind₁_X_left]
     rfl
-  simp [certPoly, Split.glue, S.mcoord_sel, hblock]
+  simp [certPoly, Split.glue, S.mcoord_sel, hblock, MvPolynomial.bind₁_X_right]
 
 /-- The gluing costs one extra degree. -/
 theorem Split.totalDegree_glue_le {C : ArithCircuit F m N h k} (S : C.Split)

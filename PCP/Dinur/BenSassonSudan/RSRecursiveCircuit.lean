@@ -78,7 +78,7 @@ theorem _root_.PCP.BenSassonSudan.exists_rsVerifierFamily_polynomialCircuit
       extract_lets
         hk7 geometry L0 L1 L00 u v extra hsup hdisj hcard0 hcard1 hdiv hcard00 hL00 hu hv
         hextra hcard0' hcard1' hcard00' hdiv' hrowCard himageCard hL0le rowFamily columnFamily
-        RowIndex ColumnIndex rowFintype columnFintype rowDecidableEq columnDecidableEq rowDepth
+        RowIndex ColumnIndex rowFintype columnFintype rowDecidableEq rowDepth
         columnDepth commonDepth κ hκ commonChildBits hrowTape hcolumnTape hrowDepth
         hcolumnDepth rowChild Vchild Vnormalized hcolumnCoordCard columnChild childVerifiers e1
         e00 er hrowProofCard hcolumnProofCard hr hc Vstep Vclipped hdegree hcoords family

@@ -77,8 +77,8 @@ lemma ornsteinUhlenbeck'_hasFDerivAt_fderivIntegral_of_bdd {n : ℕ} {t : ℝ} (
   · -- integrability at x₀
     exact integrable_bdd_smul_fderiv_ouKernelDensity ht hg_meas hM hM_nonneg x₀
   · -- measurability of the derivative at x₀
-    exact (hg_meas.aestronglyMeasurable.smul
-      (measurable_fderiv_fderiv_ouKernelDensity ht x₀).aestronglyMeasurable)
+    have h2 := (measurable_fderiv_fderiv_ouKernelDensity ht x₀).aestronglyMeasurable (μ := volume)
+    exact AEStronglyMeasurable.smul (β := (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ) (hg_meas.aestronglyMeasurable) h2
   · -- uniform bound on the derivative near x₀
     refine ae_of_all _ (fun y => ?_)
     intro x hx

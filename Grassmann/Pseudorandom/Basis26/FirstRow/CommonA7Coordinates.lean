@@ -208,7 +208,7 @@ theorem FinePartition.SevenBlockData.fullBasis26CoordinateEquiv_single_v
             s))) = 0
     apply Finsupp.single_eq_of_ne
     simp [Basis26.FullVIndex,
-      NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl]
+      NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def]
   rw [FinePartition.SevenBlockData.fullBasis26CoordinateEquiv,
     LinearEquiv.trans_apply, hstepP,
     LinearEquiv.trans_apply, hstep, LinearEquiv.trans_apply, hstepZ,

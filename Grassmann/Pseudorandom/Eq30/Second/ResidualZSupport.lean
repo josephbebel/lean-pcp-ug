@@ -107,7 +107,8 @@ theorem Basis26.FourthRow.cleanHeadRow_apply_cleanZ1
       cleanKAYZ_A1Index, cleanKAYZ_Y1Index, cleanKAYZ_Z1Index,
       cleanKAYZ_A2Index, cleanKAYZ_Y2Index, cleanKAYZ_A3Index,
       cleanKAYZ_Z3Index, cleanKAYZ_A4Index, cleanKAYZ_Y5Index,
-      cleanKAYZ_Z5Index, cleanKAYZ_Y6Index]
+      cleanKAYZ_Z5Index, cleanKAYZ_Y6Index] <;>
+    exact if_congr eq_comm rfl rfl
 
 /-- The clean equation-(26) head rows are a delta on the `Z3` copy: only the
 third block carries a `z₃` coordinate. -/
@@ -120,7 +121,8 @@ theorem Basis26.FourthRow.cleanHeadRow_apply_cleanZ3
       cleanKAYZ_A1Index, cleanKAYZ_Y1Index, cleanKAYZ_Z1Index,
       cleanKAYZ_A2Index, cleanKAYZ_Y2Index, cleanKAYZ_A3Index,
       cleanKAYZ_Z3Index, cleanKAYZ_A4Index, cleanKAYZ_Y5Index,
-      cleanKAYZ_Z5Index, cleanKAYZ_Y6Index]
+      cleanKAYZ_Z5Index, cleanKAYZ_Y6Index] <;>
+    exact if_congr eq_comm rfl rfl
 
 end SigmaYTail
 

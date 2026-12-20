@@ -412,7 +412,7 @@ theorem FinePartition.SevenBlockData.simultaneous_a7PureLeftFullCoordinateMap_ap
           rw [FinePartition.SevenBlockData.a7PureLeftFullCoordinateMap]
           exact Finsupp.mapDomain_single,
         Basis26.PureLeft.simultaneousA7_a7Index_single,
-        Finsupp.single_apply, ite_eq_right (ht u)]
+        Finsupp.single_apply, ite_eq_right (ht u).symm]
 
 /-- The image of a pure-left axis vector before the A₁₁ shear vanishes at every simultaneous
 slot that the pure-left `P`-copy atoms miss, so outside the pure-left block the basis-(26)

@@ -309,7 +309,7 @@ theorem rowConditioning_bound_four {n a b j : ℕ}
   have h := rowConditioning_mul_probability_le 𝓛 v X Y hne
   dsimp at h
   have hd : Module.finrank K (LinearMap.range Y.mulVecLin) ≤ b := by
-    exact Y.rank_le_width
+    rw [Matrix.finrank_range_mulVecLin]; exact Y.rank_le_width
   have hp := independent_row_probability_quarter (K := K) hd
   have hn : 0 ≤ EKL.avgOn (Finset.univ.filter
       (fun N : Matrix (Fin n) (Fin b) K => X * N = Y))

@@ -29,8 +29,9 @@ theorem frontierAMSymbol_computableInPolyTime {X : Type} {enc : X ↪ List Bool}
 theorem frontierAMSymbol_encode {k q L : ℕ} [NeZero L] (Q : MultWeightedGame)
     (c : Fin (nCon k q L Q)) (j : Fin k) (i : Fin L) :
     frontierAMSymbol k q L j Q.encode c i = (yv Q L (eFun Q k (cE c) j) (cZ c) j i).val := by
-  rw [frontierAMSymbol, frontierAMEdge_encode Q c j, frontierFirstA_encode,
-    frontierAMNoise_encode Q c]
+  rw [frontierAMSymbol, frontierAMEdge_encode Q c j]
+  dsimp only
+  rw [frontierFirstA_encode, frontierAMNoise_encode Q c]
   unfold yv
   rw [zFun_val]
   have he : (clampL L (firstA Q (eFun Q k (cE c) j) i)).val =

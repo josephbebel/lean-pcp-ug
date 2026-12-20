@@ -73,6 +73,7 @@ theorem avg_columnReadout_kernel_indicator {p q : ℕ} (A : MatrixSpace p q) :
     Probability.avg (fun c : Fin q → F2 ↦ if columnReadout A c = 0 then 1 else 0) =
       ((2 : ℝ) ^ A.rank)⁻¹ := by
   have h := LinearMap.expect_kernel_indicator (R := ℝ) A.mulVecLin
+  rw [Matrix.finrank_range_mulVecLin] at h
   change (𝔼 c : Fin q → F2, if columnReadout A c = 0 then (1 : ℝ) else 0) =
     ((Fintype.card F2 : ℝ) ^ A.rank)⁻¹ at h
   have hcard : Fintype.card F2 = 2 := ZMod.card 2
@@ -264,7 +265,7 @@ theorem matrix_eq_zero_of_rank_eq_zero {p q : ℕ} (A : MatrixSpace p q)
     (hrank : A.rank = 0) : A = 0 := by
   have hspan : Submodule.span F2 (Set.range A.col) = ⊥ := by
     apply Submodule.finrank_eq_zero.mp
-    rw [← A.rank_eq_finrank_span_cols]
+    rw [Matrix.finrank_span_range_col]
     exact hrank
   ext i j
   have hcolumn : A.col j ∈ Submodule.span F2 (Set.range A.col) :=

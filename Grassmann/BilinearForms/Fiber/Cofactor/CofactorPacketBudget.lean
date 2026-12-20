@@ -102,7 +102,7 @@ theorem tensor_rankFive_column_directions_card_le {q r : ℕ}
   let E := Submodule.span F2 (Set.range B.col)
   let T := Finset.univ.filter fun b : NonzeroVector q => b.val ∈ E
   have hdim : Module.finrank F2 E = 5 := by
-    rw [← Matrix.rank_eq_finrank_span_cols]
+    rw [Matrix.finrank_span_range_col]
     exact hB
   have hcard : Fintype.card E = 32 := by
     rw [Module.card_eq_pow_finrank (K := F2)]

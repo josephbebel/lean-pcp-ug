@@ -83,7 +83,7 @@ theorem mom2_levelPart_zero_eq_mean_sq {K : Type*} [Field K] [Fintype K] [Decida
   have hrankzero (S : Bil K n m) (hs : S.rank=0) : S=0 := by
     have hspan : Submodule.span K (Set.range S.col)=⊥ := by
       apply Submodule.finrank_eq_zero.mp
-      rw [← Matrix.rank_eq_finrank_span_cols]
+      rw [Matrix.finrank_span_range_col]
       exact hs
     ext i j
     have hj : S.col j ∈ (⊥ : Submodule K (Fin n → K)) := by

@@ -108,14 +108,14 @@ theorem FinePartition.SevenBlockData.yCoordinateBasis_repr_apply_y2_eq_zero
         simpa [AppendixA2.yFamily] using
           S.yCoordinateBasis_repr_family A hnormal hUsup
             (Sum.inl (Sum.inl (Sum.inl t)))
-      simp [LinearMap.mem_ker, hrepr]
+      simp [LinearMap.mem_ker, hrepr, Finsupp.single_apply, Finsupp.lapply_apply]
     · have hrepr :
           (S.yCoordinateBasis A hnormal hUsup).repr (S.y5 t) =
             Finsupp.single (Sum.inl (Sum.inr t)) 1 := by
         simpa [AppendixA2.yFamily] using
           S.yCoordinateBasis_repr_family A hnormal hUsup (Sum.inl (Sum.inr t))
-      simp [LinearMap.mem_ker, hrepr]
-  simpa using hker hy
+      simp [LinearMap.mem_ker, hrepr, Finsupp.single_apply, Finsupp.lapply_apply]
+  simpa [Finsupp.lapply_apply] using hker hy
 
 /-- A member of the paper's `Span(y_{Φ₁}, y_{Φ₅})` has no `Y6` coordinate in
 the Lemma A.2 `y` basis. -/
@@ -139,14 +139,14 @@ theorem FinePartition.SevenBlockData.yCoordinateBasis_repr_apply_y6_eq_zero
         simpa [AppendixA2.yFamily] using
           S.yCoordinateBasis_repr_family A hnormal hUsup
             (Sum.inl (Sum.inl (Sum.inl t)))
-      simp [LinearMap.mem_ker, hrepr]
+      simp [LinearMap.mem_ker, hrepr, Finsupp.single_apply, Finsupp.lapply_apply]
     · have hrepr :
           (S.yCoordinateBasis A hnormal hUsup).repr (S.y5 t) =
             Finsupp.single (Sum.inl (Sum.inr t)) 1 := by
         simpa [AppendixA2.yFamily] using
           S.yCoordinateBasis_repr_family A hnormal hUsup (Sum.inl (Sum.inr t))
-      simp [LinearMap.mem_ker, hrepr]
-  simpa using hker hy
+      simp [LinearMap.mem_ker, hrepr, Finsupp.single_apply, Finsupp.lapply_apply]
+  simpa [Finsupp.lapply_apply] using hker hy
 
 /-- The `σ(y_{Φ₁,Φ₅})` tail is a pure `y` vector, so it has no `z_{Ψ₇}`
 coordinate. -/

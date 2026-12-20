@@ -785,7 +785,7 @@ theorem fWeight_le_d [Nonempty S] (P : PoweringData V S) (t : ℕ)
     · rw [ite_eq_left hadj, one_mul]
       have : P.ZiKernel t sigmaTilde a b < 2 := P.ziKernel_lt_two t sigmaTilde a b
       have h1 : (P.ZiKernel t sigmaTilde a b : ℝ) ≤ 1 := by
-        rw [ZiKernel]; split <;> norm_num
+        rw [ZiKernel]; dsimp only; split <;> norm_num
       exact h1
     · rw [ite_eq_right hadj, zero_mul]
   refine le_trans (Finset.sum_le_sum fun b _ => hterm b) ?_
@@ -810,7 +810,7 @@ theorem leftWeight_le_d [Nonempty S] (P : PoweringData V S) (t : ℕ)
     by_cases hadj : P.toGraph.Adj m m'
     · rw [ite_eq_left hadj, one_mul]
       have h1 : (P.ZiKernel t sigmaTilde m m' : ℝ) ≤ 1 := by
-        rw [ZiKernel]; split <;> norm_num
+        rw [ZiKernel]; dsimp only; split <;> norm_num
       exact h1
     · rw [ite_eq_right hadj, zero_mul]
   refine le_trans (Finset.sum_le_sum fun m _ => hterm m) ?_

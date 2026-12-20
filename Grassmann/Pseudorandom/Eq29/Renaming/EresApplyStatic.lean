@@ -55,7 +55,7 @@ theorem Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting_apply_s
         (Sum.inl (Sum.inl
           ((Eq29.AmbientRenaming.vBlockBasisIndexEquiv A).symm (Sum.inl vv)))) =
         Sum.inl stat := by
-  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting]
+  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting.eq_def]
   exact Sum.isLeft_iff.mp
     (Eq29.AmbientRenaming.eq29ResidualRouting_abstract_vcore _ _ _ _ _ _ _ _ _ _ _ _ _ _
       (Eq29.AmbientRenaming.vBlockBasisIndexEquiv A) _
@@ -94,7 +94,7 @@ theorem Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting_apply_s
         (Sum.inl (Sum.inl
           ((Eq29.AmbientRenaming.vBlockBasisIndexEquiv A).symm
             (Sum.inr (Sum.inl (Sum.inr pl)))))) = Sum.inl stat := by
-  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting]
+  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting.eq_def]
   exact Sum.isLeft_iff.mp
     (Eq29.AmbientRenaming.eq29ResidualRouting_abstract_pureLeft _ _ _ _ _ _ _ _ _ _ _ _ _ _
       (Eq29.AmbientRenaming.vBlockBasisIndexEquiv A) _
@@ -133,7 +133,7 @@ theorem Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting_apply_s
               ((Eq29.AmbientRenaming.eMixSplitRouted A D delta1 deltaTail omega1 omega2 psi7a
                   d0Right eDelta0 delta1Equiv).symm
                 (Sum.inr (Sum.inl (Sum.inl (Sum.inr i0))))))))))) = Sum.inl stat := by
-  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting]
+  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting.eq_def]
   exact Sum.isLeft_iff.mp
     (Eq29.AmbientRenaming.eq29ResidualRouting_abstract_deltaTail _ _ _ _ _ _ _ _ _ _ _ _ _ _
       (Eq29.AmbientRenaming.vBlockBasisIndexEquiv A) _
@@ -172,7 +172,7 @@ theorem Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting_apply_s
               ((Eq29.AmbientRenaming.eMixSplitRouted A D delta1 deltaTail omega1 omega2 psi7a
                   d0Right eDelta0 delta1Equiv).symm
                 (Sum.inr (Sum.inl (Sum.inr i0)))))))))) = Sum.inl stat := by
-  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting]
+  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting.eq_def]
   exact Sum.isLeft_iff.mp
     (Eq29.AmbientRenaming.eq29ResidualRouting_abstract_omega1 _ _ _ _ _ _ _ _ _ _ _ _ _ _
       (Eq29.AmbientRenaming.vBlockBasisIndexEquiv A) _
@@ -211,7 +211,7 @@ theorem Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting_apply_s
               ((Eq29.AmbientRenaming.eMixSplitRouted A D delta1 deltaTail omega1 omega2 psi7a
                   d0Right eDelta0 delta1Equiv).symm
                 (Sum.inr (Sum.inr i0))))))))) = Sum.inl stat := by
-  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting]
+  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting.eq_def]
   exact Sum.isLeft_iff.mp
     (Eq29.AmbientRenaming.eq29ResidualRouting_abstract_omega2 _ _ _ _ _ _ _ _ _ _ _ _ _ _
       (Eq29.AmbientRenaming.vBlockBasisIndexEquiv A) _
@@ -250,7 +250,7 @@ theorem Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting_apply_s
               ((Eq29.AmbientRenaming.eMixSplitRouted A D delta1 deltaTail omega1 omega2 psi7a
                   d0Right eDelta0 delta1Equiv).symm
                 (Sum.inr (Sum.inl (Sum.inl (Sum.inr i0))))))))))) = Sum.inl stat := by
-  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting]
+  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting.eq_def]
   exact Sum.isLeft_iff.mp
     (Eq29.AmbientRenaming.eq29ResidualRouting_abstract_qDeltaTail _ _ _ _ _ _ _ _ _ _ _ _ _ _
       (Eq29.AmbientRenaming.vBlockBasisIndexEquiv A) _
@@ -289,7 +289,7 @@ theorem Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting_apply_s
               ((Eq29.AmbientRenaming.eMixSplitRouted A D delta1 deltaTail omega1 omega2 psi7a
                   d0Right eDelta0 delta1Equiv).symm
                 (Sum.inr (Sum.inl (Sum.inr i0)))))))))) = Sum.inl stat := by
-  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting]
+  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting.eq_def]
   exact Sum.isLeft_iff.mp
     (Eq29.AmbientRenaming.eq29ResidualRouting_abstract_qOmega1 _ _ _ _ _ _ _ _ _ _ _ _ _ _
       (Eq29.AmbientRenaming.vBlockBasisIndexEquiv A) _
@@ -328,7 +328,7 @@ theorem Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting_apply_s
               ((Eq29.AmbientRenaming.eMixSplitRouted A D delta1 deltaTail omega1 omega2 psi7a
                   d0Right eDelta0 delta1Equiv).symm
                 (Sum.inr (Sum.inr i0))))))))) = Sum.inl stat := by
-  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting]
+  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting.eq_def]
   exact Sum.isLeft_iff.mp
     (Eq29.AmbientRenaming.eq29ResidualRouting_abstract_qOmega2 _ _ _ _ _ _ _ _ _ _ _ _ _ _
       (Eq29.AmbientRenaming.vBlockBasisIndexEquiv A) _
@@ -367,7 +367,7 @@ theorem Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting_apply_s
         (Sum.inl (Sum.inl
           ((Eq29.AmbientRenaming.vBlockBasisIndexEquiv A).symm
             (Sum.inr (Sum.inr (Sum.inr pr)))))) = Sum.inl stat := by
-  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting]
+  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting.eq_def]
   exact Sum.isLeft_iff.mp
     (Eq29.AmbientRenaming.eq29ResidualRouting_abstract_pureRight _ _ _ _ _ _ _ _ _ _ _ _ _ _
       (Eq29.AmbientRenaming.vBlockBasisIndexEquiv A) _
@@ -401,7 +401,7 @@ theorem Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting_apply_s
         omega1 omega2 gamma gammaBar v w psi7a psi7b d0Right hZ7Domain eDelta0 delta1Equiv
         hgamma hv hw
         (Sum.inr (Sum.inl i0)) = Sum.inl stat := by
-  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting]
+  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting.eq_def]
   exact Sum.isLeft_iff.mp
     (Eq29.AmbientRenaming.eq29ResidualRouting_abstract_rRows _ _ _ _ _ _ _ _ _ _ _ _ _ _
       (Eq29.AmbientRenaming.vBlockBasisIndexEquiv A) _
@@ -435,7 +435,7 @@ theorem Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting_apply_s
         omega1 omega2 gamma gammaBar v w psi7a psi7b d0Right hZ7Domain eDelta0 delta1Equiv
         hgamma hv hw
         (Sum.inr (Sum.inr i0)) = Sum.inl stat := by
-  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting]
+  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting.eq_def]
   exact Sum.isLeft_iff.mp
     (Eq29.AmbientRenaming.eq29ResidualRouting_abstract_g _ _ _ _ _ _ _ _ _ _ _ _ _ _
       (Eq29.AmbientRenaming.vBlockBasisIndexEquiv A) _

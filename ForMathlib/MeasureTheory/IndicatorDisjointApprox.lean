@@ -44,20 +44,20 @@ lemma integral_abs_indicator_one_sub_cc_le_of_isCompact_isOpen
     (hK : IsCompact K)
     (hU : IsOpen U) (hAU : A ⊆ U)
     (φ : C_c(X, ℝ))
-    (hφIcc : ∀ x, (φ : C(X, ℝ)) x ∈ Set.Icc (0 : ℝ) 1)
-    (hφK : ∀ x ∈ K, (φ : C(X, ℝ)) x = 1)
-    (hφsupp : tsupport (φ : C(X, ℝ)) ⊆ U) :
-    (∫ x, |(A.indicator (fun _ : X => (1 : ℝ)) x) - (φ : C(X, ℝ)) x| ∂μ)
+    (hφIcc : ∀ x, φ.toContinuousMap x ∈ Set.Icc (0 : ℝ) 1)
+    (hφK : ∀ x ∈ K, φ.toContinuousMap x = 1)
+    (hφsupp : tsupport φ.toContinuousMap ⊆ U) :
+    (∫ x, |(A.indicator (fun _ : X => (1 : ℝ)) x) - φ.toContinuousMap x| ∂μ)
       ≤ μ.real (A \ K) + μ.real (U \ A) := by
   -- pointwise bound by `1_{A\K} + 1_{U\A}`
-  have hφ0 : ∀ x, x ∉ U → (φ : C(X, ℝ)) x = 0 := by
+  have hφ0 : ∀ x, x ∉ U → φ.toContinuousMap x = 0 := by
     intro x hxU
     have hxTs : x ∉ tsupport (φ : X → ℝ) := by
       intro hxTs
       exact hxU (hφsupp hxTs)
     simpa using (ForMathlib.Cc.eq_zero_of_notMem_tsupport (f := φ) (x := x) hxTs)
   have hpoint :
-      (fun x : X => |(A.indicator (fun _ : X => (1 : ℝ)) x) - (φ : C(X, ℝ)) x|) ≤
+      (fun x : X => |(A.indicator (fun _ : X => (1 : ℝ)) x) - φ.toContinuousMap x|) ≤
         fun x : X =>
           (A \ K).indicator (fun _ : X => (1 : ℝ)) x + (U \ A).indicator (fun _ : X => (1 : ℝ)) x := by
     intro x
@@ -65,16 +65,16 @@ lemma integral_abs_indicator_one_sub_cc_le_of_isCompact_isOpen
     · by_cases hxA : x ∈ A
       · by_cases hxK : x ∈ K
         · -- on `K`: both sides are `0`
-          have hφx : (φ : C(X, ℝ)) x = 1 := hφK x hxK
+          have hφx : φ.toContinuousMap x = 1 := hφK x hxK
           have hAx : (A.indicator (fun _ : X => (1 : ℝ)) x) = (1 : ℝ) := by
             simp [Set.indicator_of_mem, hxA]
           simp [hφx, hxK, hxA, hxU]
         · -- on `A \ K`: RHS is `1`
           have hAx : (A.indicator (fun _ : X => (1 : ℝ)) x) = (1 : ℝ) := by
             simp [Set.indicator_of_mem, hxA]
-          have hφx : (φ : C(X, ℝ)) x ∈ Set.Icc (0 : ℝ) 1 := hφIcc x
-          have hle : |(1 : ℝ) - (φ : C(X, ℝ)) x| ≤ 1 :=
-            SignedRMK.abs_one_sub_le_one_of_mem_Icc (t := (φ : C(X, ℝ)) x) hφx
+          have hφx : φ.toContinuousMap x ∈ Set.Icc (0 : ℝ) 1 := hφIcc x
+          have hle : |(1 : ℝ) - φ.toContinuousMap x| ≤ 1 :=
+            SignedRMK.abs_one_sub_le_one_of_mem_Icc (t := φ.toContinuousMap x) hφx
           -- `x ∈ A \ K` so the first indicator is `1`.
           have hxAK : x ∈ A \ K := ⟨hxA, hxK⟩
           have hxUA : x ∉ U \ A := by
@@ -85,8 +85,8 @@ lemma integral_abs_indicator_one_sub_cc_le_of_isCompact_isOpen
         have hxUA : x ∈ U \ A := ⟨hxU, hxA⟩
         have hAx : (A.indicator (fun _ : X => (1 : ℝ)) x) = (0 : ℝ) := by
           simp [Set.indicator_of_notMem, hxA]
-        have hφx : (φ : C(X, ℝ)) x ∈ Set.Icc (0 : ℝ) 1 := hφIcc x
-        have habs : |(φ : C(X, ℝ)) x| ≤ 1 := by
+        have hφx : φ.toContinuousMap x ∈ Set.Icc (0 : ℝ) 1 := hφIcc x
+        have habs : |φ.toContinuousMap x| ≤ 1 := by
           -- `0 ≤ φ ≤ 1`
           refine abs_le.2 ?_
           constructor <;> linarith [hφx.1, hφx.2]
@@ -98,7 +98,7 @@ lemma integral_abs_indicator_one_sub_cc_le_of_isCompact_isOpen
       have hxA : x ∉ A := by
         intro hxA
         exact hxU (hAU hxA)
-      have hφx : (φ : C(X, ℝ)) x = 0 := hφ0 x hxU
+      have hφx : φ.toContinuousMap x = 0 := hφ0 x hxU
       have hxAK : x ∉ A \ K := by
         intro hx
         exact hxA hx.1
@@ -119,20 +119,20 @@ lemma integral_abs_indicator_one_sub_cc_le_of_isCompact_isOpen
       (A \ K).indicator (fun _ : X => (1 : ℝ)) x + (U \ A).indicator (fun _ : X => (1 : ℝ)) x) μ :=
     hInt1.add hInt2
   have hIntLHS : Integrable (fun x : X =>
-      |(A.indicator (fun _ : X => (1 : ℝ)) x) - (φ : C(X, ℝ)) x|) μ := by
+      |(A.indicator (fun _ : X => (1 : ℝ)) x) - φ.toContinuousMap x|) μ := by
     refine Integrable.mono' hIntRHS ?_ ?_
     · refine (Measurable.aestronglyMeasurable ?_)
       have hmeas :
-          Measurable (fun x : X => (A.indicator (fun _ : X => (1 : ℝ)) x) - (φ : C(X, ℝ)) x) :=
+          Measurable (fun x : X => (A.indicator (fun _ : X => (1 : ℝ)) x) - φ.toContinuousMap x) :=
         (measurable_const.indicator hA).sub φ.continuous.measurable
       change Measurable (norm ∘ fun x : X =>
-        (A.indicator (fun _ : X => (1 : ℝ)) x) - (φ : C(X, ℝ)) x)
+        (A.indicator (fun _ : X => (1 : ℝ)) x) - φ.toContinuousMap x)
       exact measurable_norm.comp hmeas
     · exact MeasureTheory.ae_of_all μ (fun x => by
         have := hpoint x
         simpa [Real.norm_eq_abs] using this)
   have hmono :
-      (∫ x, |(A.indicator (fun _ : X => (1 : ℝ)) x) - (φ : C(X, ℝ)) x| ∂μ)
+      (∫ x, |(A.indicator (fun _ : X => (1 : ℝ)) x) - φ.toContinuousMap x| ∂μ)
         ≤ ∫ x, ((A \ K).indicator (fun _ : X => (1 : ℝ)) x +
           (U \ A).indicator (fun _ : X => (1 : ℝ)) x) ∂μ :=
     integral_mono hIntLHS hIntRHS hpoint
@@ -145,7 +145,7 @@ lemma integral_abs_indicator_one_sub_cc_le_of_isCompact_isOpen
     simpa [Measure.real, measureReal_def] using
       (integral_indicator_one (μ := μ) (hU.measurableSet.diff hA))
   calc
-    (∫ x, |(A.indicator (fun _ : X => (1 : ℝ)) x) - (φ : C(X, ℝ)) x| ∂μ)
+    (∫ x, |(A.indicator (fun _ : X => (1 : ℝ)) x) - φ.toContinuousMap x| ∂μ)
         ≤ ∫ x, ((A \ K).indicator (fun _ : X => (1 : ℝ)) x +
             (U \ A).indicator (fun _ : X => (1 : ℝ)) x) ∂μ := hmono
     _ = μ.real (A \ K) + μ.real (U \ A) := by
@@ -161,10 +161,10 @@ theorem exists_cc_Icc_integral_abs_indicator_sub_le_pairwiseDisjoint
     (hdisj : (t : Set ι).Pairwise (fun i j => Disjoint (A i) (A j)))
     {ε : ℝ} (hε : 0 < ε) :
     ∃ φ : ι → C_c(X, ℝ),
-      (∀ i ∈ t, (∀ x, (φ i : C(X, ℝ)) x ∈ Set.Icc (0 : ℝ) 1)) ∧
-      (∀ i ∈ t, (∫ x, |(A i).indicator (fun _ : X => (1 : ℝ)) x - (φ i : C(X, ℝ)) x| ∂μ) ≤ ε) ∧
+      (∀ i ∈ t, (∀ x, (φ i).toContinuousMap x ∈ Set.Icc (0 : ℝ) 1)) ∧
+      (∀ i ∈ t, (∫ x, |(A i).indicator (fun _ : X => (1 : ℝ)) x - (φ i).toContinuousMap x| ∂μ) ≤ ε) ∧
       (t : Set ι).Pairwise (fun i j =>
-        Disjoint (tsupport (φ i : C(X, ℝ))) (tsupport (φ j : C(X, ℝ)))) := by
+        Disjoint (tsupport (φ i).toContinuousMap) (tsupport (φ j).toContinuousMap)) := by
   classical
   -- Split `ε` across the finite family.
   let N : ℝ := t.card

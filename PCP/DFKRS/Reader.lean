@@ -485,7 +485,7 @@ omit [Fintype F] [DecidableEq F] in
     rw [MvPolynomial.coeff_C]
     rw [ite_eq_right]
     intro h
-    have hzero : Finsupp.single i (1 : ℕ) = 0 := h.symm
+    have hzero : Finsupp.single i (1 : ℕ) = 0 := h
     exact one_ne_zero ((Finsupp.single_eq_zero).mp hzero)
   rw [hC, zero_add]
   simp

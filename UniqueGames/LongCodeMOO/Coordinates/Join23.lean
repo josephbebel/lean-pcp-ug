@@ -405,7 +405,8 @@ lemma gaussianMean_rpow_threeHalves_gaussianMean_rpow_twoThird_le_gaussianMean
         (ENNReal.ofReal (3 / 2 : ℝ)) μ := by
     have h_inv : ((2 / 3 : ℝ))⁻¹ = (3 / 2 : ℝ) := by
       norm_num
-    convert (hf_memLp.norm_rpow_div (ENNReal.ofReal (2 / 3 : ℝ))) using 1
+    convert (hf_memLp.norm_rpow_div (q := ENNReal.ofReal (2 / 3 : ℝ))
+      (Or.inr (by simp)) ENNReal.ofReal_ne_top) using 1
     · ext y
       rw [ENNReal.toReal_ofReal]
       · simp [Real.norm_eq_abs, abs_of_nonneg (hf_nonneg y)]

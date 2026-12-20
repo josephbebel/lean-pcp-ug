@@ -1148,7 +1148,7 @@ lemma noAtoms_gaussianLinearForm (n : ℕ) (a : Fin n → ℝ) (ha : ∑ i, (a i
   have hσ_sq_ne : σ_sq ≠ 0 := by
     intro h
     have hsum_zero : ∑ i, a i ^ 2 = 0 := by
-      exact congrArg Subtype.val h
+      exact congrArg NNReal.toReal h
     exact ha hsum_zero
   have h_law : γn.map L = ProbabilityTheory.gaussianReal 0 σ_sq := by
     convert gaussianReal_map_linearForm n a using 1

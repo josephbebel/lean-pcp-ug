@@ -31,8 +31,8 @@ theorem tensorStrip_rankP_le_cofactor_rank_add_one {p q r : ℕ}
   have hdim := Submodule.finrank_mono hle
   have hsum := Submodule.finrank_add_le_finrank_add_finrank U V
   have hU : Module.finrank F2 U = 1 := finrank_span_singleton a.property
-  have hV : Module.finrank F2 V = C.rank := C.rank_eq_finrank_span_cols.symm
-  rw [Matrix.rank_eq_finrank_span_cols]
+  have hV : Module.finrank F2 V = C.rank := Matrix.finrank_span_range_col C
+  rw [← Matrix.finrank_span_range_col]
   change Module.finrank F2 (tensorPModeSpace _) ≤ _
   omega
 

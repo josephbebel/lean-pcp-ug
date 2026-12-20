@@ -270,8 +270,8 @@ theorem original_cubic_coefficient_sq_le {d n : ℕ} (hd : 3 ≤ d) (hn : 2^(19*
     (by exact (Nat.pow_le_pow_right (by norm_num) (Nat.mul_le_mul_left 19 hd)).trans_lt hn : 2^(19*3) < n) (a 3) (hrep.1 3) S T
   have hterm (σ : Equiv.Perm (Fin 3)) :
       permConditionalMeanArray 3 n (coefficientRepresentation (a 3)) S (orderedTupleReindex σ T)^2 /
-        (n : ℝ)^σ.support.card ≤ (2 : ℝ)^29*ε := by
-    have hden : (1 : ℝ) ≤ (n : ℝ)^σ.support.card := one_le_pow₀ hn1
+        (n : ℝ)^σ.supportFinset.card ≤ (2 : ℝ)^29*ε := by
+    have hden : (1 : ℝ) ≤ (n : ℝ)^σ.supportFinset.card := one_le_pow₀ hn1
     have hmean := original_cubic_three_prefix_mean_sq_le hd hn F a hrep hpr S (orderedTupleReindex σ T)
     exact (div_le_self (sq_nonneg _) hden).trans hmean
   have hsum := sum_le_sum (fun σ (hσ : σ ∈ (univ : Finset (Equiv.Perm (Fin 3)))) => hterm σ)

@@ -189,6 +189,8 @@ theorem packInputBridgeCircuit_eval (f k : ℕ) (hk : k ≠ 0) (w : Fin f → Bo
   set n := (finProdFinEquiv.symm q).1 with hndef
   set j := (finProdFinEquiv.symm q).2 with hjdef
   unfold packInputBridgeCoeff
+  show _ = fieldBasisBitsEquiv (galoisFieldBasis k hk)
+    (if h : (n : ℕ) < f then if w ⟨(n : ℕ), h⟩ = true then 1 else 0 else 0) j
   by_cases hcase : (n : ℕ) < f ∧
       fieldBasisBitsEquiv (galoisFieldBasis k hk) 1 j = true
   · rw [dite_eq_left hcase, wireCircuit_evalOutputs, dite_eq_left hcase.1]

@@ -131,8 +131,8 @@ theorem rank_matrixLeftRightEquiv {p q : ℕ}
     (eCod : (Fin p → F2) ≃ₗ[F2] (Fin p → F2))
     (A : MatrixSpace p q) :
     (matrixLeftRightEquiv eDom eCod A).rank = A.rank := by
-  unfold Matrix.rank
-  rw [matrixLeftRightEquiv_apply_mulVecLin]
+  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin,
+    matrixLeftRightEquiv_apply_mulVecLin]
   have hright : LinearMap.range (A.mulVecLin.comp eDom.symm.toLinearMap) =
       LinearMap.range A.mulVecLin :=
     LinearMap.range_comp_of_range_eq_top A.mulVecLin eDom.symm.range
@@ -149,7 +149,8 @@ theorem exists_matrixLeftRightEquiv_apply_eq_of_rank_eq
       ∃ eCod : (Fin p → F2) ≃ₗ[F2] (Fin p → F2),
         matrixLeftRightEquiv eDom eCod A = B := by
   have hrange : Module.finrank F2 (LinearMap.range A.mulVecLin) =
-      Module.finrank F2 (LinearMap.range B.mulVecLin) := hAB
+      Module.finrank F2 (LinearMap.range B.mulVecLin) := by
+    rw [Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin]; exact hAB
   obtain ⟨eDom, eCod, hintertwine⟩ :=
     exists_linearEquiv_comp_eq_comp_of_finrank_range_eq
       A.mulVecLin B.mulVecLin hrange

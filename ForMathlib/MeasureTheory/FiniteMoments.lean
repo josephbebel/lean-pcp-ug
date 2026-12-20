@@ -25,9 +25,13 @@ def finiteMomentSubalgebra (μ : Measure α) [IsFiniteMeasure μ] :
     intro f g hf hg p hp
     by_cases hzero : p = 0
     · subst p
-      exact memLp_zero_iff_aestronglyMeasurable.mpr
-        ((hf 0 (by simp)).aestronglyMeasurable.mul
-          (hg 0 (by simp)).aestronglyMeasurable)
+      refine memLp_zero_iff.mpr ⟨(hf 0 (by simp)).aestronglyMeasurable.mul
+          (hg 0 (by simp)).aestronglyMeasurable, ?_⟩
+      refine lt_of_le_of_lt (measure_mono ?_) (memLp_zero_iff.mp (hf 0 (by simp))).2
+      intro x hx
+      simp only [Function.mem_support, Pi.mul_apply, enorm_mul] at hx ⊢
+      intro h0
+      exact hx (by simp [h0])
     let : ENNReal.HolderTriple (2 * p) (2 * p) p := by
       constructor
       rw [ENNReal.mul_inv (Or.inl (by norm_num)) (Or.inr hzero),

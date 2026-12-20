@@ -270,7 +270,7 @@ theorem toEuclideanLin_adjCountMatrix_eq (hD : 0 < D) (G : RotationGraph V D)
       (2 * D : ℝ) • normalizedOp G x := by
   ext v
   -- LHS coordinate: ((A x).ofLp) v = (A.mulVec x.ofLp) v = ∑ j, adjCount v j · x j
-  rw [Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec]
+  rw [Matrix.ofLp_toLpLin, Matrix.mulVec]
   simp only [adjCountMatrix, Matrix.of_apply, dotProduct, PiLp.smul_apply,
     smul_eq_mul, normalizedOp_apply]
   -- ∑ j, adjCount v j * x j = 2 ∑ k x((rot(v,k)).1) ; RHS = 2D·(1/D)∑ = 2∑

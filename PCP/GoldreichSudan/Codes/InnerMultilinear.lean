@@ -1137,7 +1137,7 @@ theorem blockZeroPoly_coeff_of_avoiding
         simp [htavoid x hx]
       rw [Finset.prod_congr rfl hprod]
       rw [MvPolynomial.prod_X_pow_eq_monomial]
-      simp [MvPolynomial.coeff_monomial, hne]
+      simp [MvPolynomial.coeff_monomial, hne, hne.symm]
   · intro hsnot
     rw [MvPolynomial.eval₂Hom_monomial]
     simp [MvPolynomial.notMem_support_iff.mp hsnot]
@@ -1454,7 +1454,7 @@ theorem mlPoly_coeff
       ∑ i : MlIndex h d', if blockExponent i = s then c i else 0 := by
   rw [mlPoly_as_monomial_sum]
   rw [MvPolynomial.coeff_sum]
-  simp [MvPolynomial.coeff_monomial]
+  simp [MvPolynomial.coeff_monomial, eq_comm]
 
 theorem poly_eq_mlPoly_of_blockZeroPoly_eq_zero
     (p : MvPolynomial (Fin d' × Fin h) F)

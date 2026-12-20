@@ -754,10 +754,10 @@ theorem avgOn_conditional_statDist_le {β : ℝ} (h0 : 0 ≤ β) (h1 : β ≤ 1)
     have hinc := card_zoom_bot_mul_card_zoom hQW Q.2 hq
     have hmass : ∑ L ∈ S, p L = g / (Qs.card : ℝ) := by
       rw [hmass_raw]
-      dsimp [S, Qs, Ls, g] at hinc ⊢
-      rw [div_eq_mul_inv]
+      have hinc' : (Qs.card : ℝ) * (S.card : ℝ) = g * (Ls.card : ℝ) := hinc
+      rw [eq_div_iff hApos.ne']
       field_simp
-      nlinarith [hinc]
+      linarith [hinc']
     have hmasspos : 0 < ∑ L ∈ S, p L := by
       rw [hmass]
       positivity

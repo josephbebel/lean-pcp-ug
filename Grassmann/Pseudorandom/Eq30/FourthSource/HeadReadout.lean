@@ -76,7 +76,8 @@ theorem Basis26.FourthRow.cleanHeadRow_apply_headCleanPivot
         cleanKAYZ_A1Index, cleanKAYZ_Y1Index, cleanKAYZ_Z1Index,
         cleanKAYZ_A2Index, cleanKAYZ_Y2Index, cleanKAYZ_A3Index,
         cleanKAYZ_Z3Index, cleanKAYZ_A4Index, cleanKAYZ_Y5Index,
-        cleanKAYZ_Z5Index, cleanKAYZ_Y6Index]
+        cleanKAYZ_Z5Index, cleanKAYZ_Y6Index] <;>
+      exact if_congr eq_comm rfl rfl
 
 /-- The live coordinate of the simultaneous live index set of `source` that serves as the pivot of
 a head block: the clean AYZ coordinate `headCleanPivot` of that block. -/

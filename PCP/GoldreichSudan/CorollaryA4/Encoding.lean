@@ -166,7 +166,7 @@ theorem a4PolynomialAnswerDecode_coefficient
   · intro e' he' hne
     have hmono : hsCoefficientMonomial e' ≠ hsCoefficientMonomial e := fun h =>
       hne (hsCoefficientMonomial_injective h)
-    by_cases hs : (∑ i, (e' i : ℕ)) ≤ d <;> simp [hs, hmono]
+    by_cases hs : (∑ i, (e' i : ℕ)) ≤ d <;> simp [hs, hmono, hmono.symm]
   · simp
 
 /-- Re-encoding the decoding of an answer replaces the slots of monomials of total degree above `d`

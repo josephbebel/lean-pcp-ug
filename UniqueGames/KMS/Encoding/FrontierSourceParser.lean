@@ -58,7 +58,9 @@ theorem rawSourceThinDecodeInput_eq_frontier (bits : List Bool) :
   let body := rest.drop (m + 1)
   let len := body.idxOf false
   let payload := body.drop (len + 1)
-  rw [rawSourceThinDecodeInput, universalDecodeUnary_eq_idxOf bits]
+  rw [rawSourceThinDecodeInput]
+  dsimp only
+  rw [universalDecodeUnary_eq_idxOf bits]
   change (match (if n < bits.length then some (n, rest) else none) with
     | none => none
     | some (n', rest') =>

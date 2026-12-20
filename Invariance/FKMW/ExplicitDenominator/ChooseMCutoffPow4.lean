@@ -120,10 +120,12 @@ lemma abs_gaussianMeanP_sub_sliceAvg_le_of_cutoff_bounds_lipschitz_sliceInfluenc
               (2 * ((Cnn : ℝ) * (LipschitzSmoothApprox1D.mollifierBump kPsi).rOut)) +
                 EnSmooth_prod_triBump_mollify n p d τcube σ 1 kPsi kChi := by
         -- Unfold `En_prod...` (with `M = 1`) and group terms.
+        dsimp only at hEn1
         simp only [hEn1, En_prod_triBump_trunc_mollify_twoK, div_eq_mul_inv, inv_one,
           one_mul, mul_comm, add_comm, add_left_comm, Cnn, E2g, E2c, kPsi, τcube, kChi,
           data, triBumpChooseMDataCutoffPow4, triBumpChooseMData,
           TriBumpChooseMData.secondMomentGaussian, TriBumpChooseMData.secondMomentCube]
+        ring
       -- Cancel the (vanishing) second-moment terms.
       calc
         En1 =

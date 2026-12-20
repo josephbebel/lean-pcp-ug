@@ -767,7 +767,7 @@ theorem Basis26.RoutingData.omega1Single_mem_fourthStaticReach
           Fin.cast data.countsMatch.omega1_eq q =
             Fin.cast data.countsMatch.omega1_eq q' :=
         (Basis26.source A hPairDis).omega1IndexEquiv.symm.injective
-          (Sum.inl_injective (Sum.inr_injective h1))
+          (Sum.inl_injective (Sum.inr_injective h1.symm))
       have h3 : q = q' := by simpa using h2
       exact hne (by rw [h3])
     · refine absurd ?_ hnz
@@ -853,7 +853,7 @@ theorem Basis26.RoutingData.omega2Single_mem_fourthStaticReach
           Fin.cast data.countsMatch.omega2_eq q =
             Fin.cast data.countsMatch.omega2_eq q' :=
         (Basis26.source A hPairDis).omega2IndexEquiv.symm.injective
-          (Sum.inr_injective (Sum.inr_injective h1))
+          (Sum.inr_injective (Sum.inr_injective h1.symm))
       have h3 : q = q' := by simpa using h2
       exact hne (by rw [h3])
     · refine absurd ?_ hnz
@@ -908,7 +908,7 @@ theorem Basis26.RoutingData.deltaTailSingle_mem_fourthStaticReach
       have h2 :
           Fin.cast data.countsMatch.deltaTail_eq q =
             Fin.cast data.countsMatch.deltaTail_eq q' :=
-        (Basis26.source A hPairDis).deltaTailIndexEquiv.symm.injective h1
+        (Basis26.source A hPairDis).deltaTailIndexEquiv.symm.injective h1.symm
       have h3 : q = q' := by simpa using h2
       exact hne (by rw [h3])
     · exact data.omega1Single_mem_fourthStaticReach q'

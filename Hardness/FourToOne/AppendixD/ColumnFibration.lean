@@ -151,8 +151,7 @@ theorem sum_colIndicator {n ell : ℕ} (𝓛 : Set (Submodule (ZMod 2) (F2Vec (F
     intro X
     unfold Grassmann.MZ.colIndicator
     refine if_congr ?_ rfl rfl
-    rw [hs, Finset.mem_filter, mem_grFin]
-    exact Iff.rfl
+    rw [hs, Finset.mem_filter, mem_grFin, Matrix.finrank_range_mulVecLin]
   rw [Finset.sum_congr rfl (fun X _ => hpt X), ← Finset.sum_filter, Finset.sum_const,
     nsmul_eq_mul, mul_one,
     card_filter_col_mem s (Finset.filter_subset _ _)]

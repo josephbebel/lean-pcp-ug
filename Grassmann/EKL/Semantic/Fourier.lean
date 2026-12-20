@@ -197,7 +197,9 @@ theorem restriction_fourier_coeff
   simp_rw [hterm] at hexp
   have hcoef := congrArg (fun g => b'.repr g Y) hexp
   simp only [map_sum, Module.Basis.repr_self, Finsupp.single_apply] at hcoef
-  simpa +contextual [R, b, b', semanticCoeff, Finsupp.sum_apply,
-    Finset.sum_filter, Finsupp.single_apply, ite_mul, mul_ite] using hcoef.symm
+  simp +contextual [R, b, b', semanticCoeff, Finsupp.sum_apply,
+    Finset.sum_filter, Finsupp.single_apply, ite_mul, mul_ite] at hcoef ⊢
+  simp only [eq_comm (a := Y)] at hcoef
+  exact hcoef.symm
 
 end Grassmann.EKL

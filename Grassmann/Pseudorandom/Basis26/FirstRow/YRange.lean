@@ -318,7 +318,7 @@ theorem corePProj_fullYAxisMap
   apply Finsupp.mapDomain_of_notMem_range
   rintro ⟨yIndex, hyIndex⟩
   simp [Basis26.FullYIndex,
-    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl] at hyIndex
+    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def] at hyIndex
 
 /-- The Step-1 `p`-pivot shear fixes the `y` axis: the `p` clause reads the
 core-`p` block, which the `y` axis misses. -/

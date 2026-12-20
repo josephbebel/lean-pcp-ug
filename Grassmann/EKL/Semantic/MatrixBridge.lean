@@ -68,14 +68,14 @@ lemma matrix_frequency_equiv_apply (S : Bil K n m) :
 lemma matrix_frequency_rank (S : Bil K n m) :
     Module.finrank K (LinearMap.range (matrix_frequency_equiv S)) = S.rank := by
   rw [matrix_frequency_equiv_apply, ← Matrix.rank_transpose S]
-  rfl
+  exact Matrix.finrank_range_mulVecLin _
 
 lemma matrix_traceChar_eq_bilChar (ψ : AddChar K ℂ)
     (S A : Bil K n m) :
     traceChar ψ (matrix_frequency_equiv S) A.toLin' = bilChar ψ S A := by
   change ψ (LinearMap.trace K (Fin m → K)
       (S.transpose.toLin'.comp A.toLin')) = ψ (S.transpose * A).trace
-  rw [← Matrix.toLin'_mul, Matrix.trace_toLin'_eq]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, Matrix.trace_mulVecLin_eq]
 
 theorem matrix_semanticCoeff_eq_fourierCoeff
     (ψ : AddChar K ℂ) (hψ : ψ ≠ 1) (f : Bil K n m → ℂ)

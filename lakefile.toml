@@ -840,7 +840,7 @@ globs = ["Hardness.+"]
 [[require]]
 name = "cslib"
 git = "https://github.com/leanprover/cslib"
-rev = "v4.36.0"
+rev = "v4.37.0"
 
 [[require]]
 name = "cslib-frontier"
@@ -850,12 +850,12 @@ rev = "2e77de090fe3586e02a7dbdb62b5f9be6fd904ed"
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0"
+rev = "v4.37.0"
 
 [[require]]
 name = "grassmann-degree-one"
 git = "https://github.com/josephbebel/grassmann-degree-one.git"
-rev = "e2e2c393ef58f61966339b8e946f15830a7fb233"
+rev = "52b2b3277d8a7c42e902f29fe4218f42b3049b8a"
 
 [[require]]
 name = "RepresentationTheoryFormalization"

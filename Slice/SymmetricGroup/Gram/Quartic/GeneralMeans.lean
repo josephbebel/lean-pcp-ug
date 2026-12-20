@@ -197,8 +197,8 @@ theorem original_quartic_coefficient_sq_le_general {d n : ℕ} (hd : 5 ≤ d) (h
     (by exact (Nat.pow_le_pow_right (by norm_num) (Nat.mul_le_mul_left 19 (by omega : 4 ≤ d))).trans_lt hn : 2^(19*4) < n) (a 4) (hrep.1 4) S T
   have hterm (σ : Equiv.Perm (Fin 4)) :
       permConditionalMeanArray 4 n (coefficientRepresentation (a 4)) S (orderedTupleReindex σ T)^2 /
-        (n : ℝ)^σ.support.card ≤ (2 : ℝ)^(39+4*d)*ε := by
-    have hden : (1 : ℝ) ≤ (n : ℝ)^σ.support.card := one_le_pow₀ hn1
+        (n : ℝ)^σ.supportFinset.card ≤ (2 : ℝ)^(39+4*d)*ε := by
+    have hden : (1 : ℝ) ≤ (n : ℝ)^σ.supportFinset.card := one_le_pow₀ hn1
     have hmean := original_quartic_four_prefix_mean_sq_le_general hd hn F a hrep hpr S (orderedTupleReindex σ T)
     exact (div_le_self (sq_nonneg _) hden).trans hmean
   have hsum := sum_le_sum (fun σ (hσ : σ ∈ (univ : Finset (Equiv.Perm (Fin 4)))) => hterm σ)

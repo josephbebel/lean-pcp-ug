@@ -154,7 +154,7 @@ theorem hybridDerivative_degree_shift
     simp [Finsupp.single_apply]
     apply Finset.sum_congr rfl
     intro X hX
-    by_cases he : restrictionFrequency X V₁ W₁ = Y <;> simp [he]
+    by_cases he : restrictionFrequency X V₁ W₁ = Y <;> simp [he, eq_comm (a := Y)]
   let i := Module.finrank K V₁ + (Module.finrank K W - Module.finrank K W₁)
   let b' := traceCharBasis (K := K) (V := V ⧸ V₁) (W := W₁) ψ hψ
   apply b'.repr.injective
@@ -260,7 +260,7 @@ theorem xDerivative_degree_shift
     apply Finset.sum_congr rfl
     intro Z hZ
     by_cases he : restrictionFrequency Z (LinearMap.range X) (LinearMap.ker X) = Y <;>
-      simp [he]
+      simp [he, eq_comm (a := Y)]
   let i := Module.finrank K (LinearMap.range X)
   let b' := traceCharBasis (K := K) (V := V ⧸ LinearMap.range X)
     (W := LinearMap.ker X) ψ hψ

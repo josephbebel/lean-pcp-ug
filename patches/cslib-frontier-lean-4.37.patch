@@ -1,0 +1,303 @@
+diff --git a/CslibFrontier/Computability/Circuit/Boolean/Formula.lean b/CslibFrontier/Computability/Circuit/Boolean/Formula.lean
+index 01f6da8d3d..81644db687 100644
+--- a/CslibFrontier/Computability/Circuit/Boolean/Formula.lean
++++ b/CslibFrontier/Computability/Circuit/Boolean/Formula.lean
+@@ -9,6 +9,7 @@ module
+ 
+ public import CslibFrontier.Computability.Circuit.Formula
+ public import Cslib.Computability.Circuit.Boolean.Basic
++public import Cslib.Foundations.Data.BitString
+ public import CslibFrontier.Computability.Circuit.Boolean.BinaryCost
+ public import Mathlib.Data.Fin.VecNotation
+ public import Mathlib.Data.Nat.Log
+diff --git a/CslibFrontier/Computability/Circuit/Boolean/Synthesis.lean b/CslibFrontier/Computability/Circuit/Boolean/Synthesis.lean
+index 9ed40c4226..e1728d8bdb 100644
+--- a/CslibFrontier/Computability/Circuit/Boolean/Synthesis.lean
++++ b/CslibFrontier/Computability/Circuit/Boolean/Synthesis.lean
+@@ -9,9 +9,11 @@ module
+ -- `Cslib/Computability/Circuit/Boolean/Complexity.lean`)
+ 
+ public import Cslib.Computability.Circuit.Boolean.Complexity
++public import Cslib.Foundations.Data.BitString
+ public import CslibFrontier.Computability.Circuit.Complexity
+ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+ public import Mathlib.Algebra.Ring.BooleanRing
++import Cslib.Computability.Circuit.Boolean.Synthesis
+ import Mathlib.Data.Fintype.Pi
+ import Mathlib.Data.Fintype.BigOperators
+ 
+diff --git a/CslibFrontier/Computability/Circuit/Boolean/Tableau/Layout.lean b/CslibFrontier/Computability/Circuit/Boolean/Tableau/Layout.lean
+index 10e5e27fc5..8082321c49 100644
+--- a/CslibFrontier/Computability/Circuit/Boolean/Tableau/Layout.lean
++++ b/CslibFrontier/Computability/Circuit/Boolean/Tableau/Layout.lean
+@@ -12,6 +12,7 @@ public import Cslib.Computability.Circuit.Boolean.Basic
+ public import CslibFrontier.Computability.Machines.Turing.MultiTape.Feature
+ public import Mathlib.Tactic.DeriveFintype
+ import CslibFrontier.Foundations.Data.Nat.Div
++import Mathlib.Tactic.NormNum
+ 
+ /-!
+ # Block and wire layout of the uniform tableau circuit
+diff --git a/CslibFrontier/Computability/Circuit/Depth.lean b/CslibFrontier/Computability/Circuit/Depth.lean
+index e6af178fb2..165fac0d1e 100644
+--- a/CslibFrontier/Computability/Circuit/Depth.lean
++++ b/CslibFrontier/Computability/Circuit/Depth.lean
+@@ -26,7 +26,6 @@ with negations at the inputs.
+ 
+ ## Main definitions
+ 
+-* `Cslib.Circuits.depthInterpretation`: interpretation computing weighted gate depth.
+ * `Cslib.Circuits.Line.depthWith`, `Cslib.Circuits.Program.depthsWith`,
+   `Cslib.Circuits.Program.wireDepthsWith`, `Cslib.Circuits.Circuit.depthWith`: depths with costs.
+ 
+@@ -108,11 +107,6 @@ private theorem foldl_max_zero {m : ℕ} (f : Fin m → ℕ) :
+     Fin.foldl m (fun acc i => max acc (f i)) 0 = Finset.univ.sup f := by
+   rw [Fin.foldl_max_eq_max_sup, Nat.zero_max]
+ 
+-/-- The depth interpretation takes the largest argument depth and adds the operation's cost.
+-In particular, a nullary gate contributes its own cost. -/
+-def depthInterpretation (cost : σ.Op → ℕ) : Interpretation σ ℕ :=
+-  fun op depths => Fin.foldl (σ.Arity op) (fun depth k => max depth (depths k)) 0 + cost op
+-
+ /-- The depth of a line when its operation costs `cost op`. -/
+ def Line.depthWith (cost : σ.Op → ℕ) (line : Line σ n g) (wireDepths : Wire n g → ℕ) : ℕ :=
+   Fin.foldl (σ.Arity line.op) (fun depth k => max depth (wireDepths (line.wires k))) 0 +
+diff --git a/CslibFrontier/Computability/Circuit/Evaluation.lean b/CslibFrontier/Computability/Circuit/Evaluation.lean
+index e3cacb1228..262a416a6b 100644
+--- a/CslibFrontier/Computability/Circuit/Evaluation.lean
++++ b/CslibFrontier/Computability/Circuit/Evaluation.lean
+@@ -50,27 +50,11 @@ universe v u
+ 
+ namespace Program
+ 
+-/-- Evaluate every gate in program order, storing its value in a vector. -/
+-def evalVector {σ : Signature.{v}} {inputCount : Nat} {U : Type u} {gateCount : Nat}
+-    (p : Program σ inputCount gateCount) (i : Interpretation σ U) (x : Fin inputCount → U) :
+-    Vector U gateCount :=
+-  match p with
+-  | .empty => #v[]
+-  | .gate p line =>
+-    let prior := p.evalVector i x
+-    prior.push (line.eval i x prior.get)
+-
+ /-- The stored gate values agree with the functional evaluator. -/
+ @[simp] theorem get_evalVector {σ : Signature.{v}} {inputCount : Nat} {U : Type u}
+     {gateCount : Nat} (p : Program σ inputCount gateCount) (i : Interpretation σ U)
+-    (x : Fin inputCount → U) : (p.evalVector i x).get = p.eval i x := by
+-  induction p with
+-  | empty => funext j; exact j.elim0
+-  | gate p line ih =>
+-    funext j
+-    refine Fin.lastCases ?_ (fun j => ?_) j
+-    · simp [evalVector, ih]
+-    · simp [evalVector, ih]
++    (x : Fin inputCount → U) : (p.evalVector i x).get = p.eval i x :=
++  funext fun j => p.evalVector_getElem i x j
+ 
+ /-- Compiler implementation of `Program.eval` using stored gate values. -/
+ def evalImpl {σ : Signature.{v}} {inputCount : Nat} {U : Type u} {gateCount : Nat}
+diff --git a/CslibFrontier/Computability/Complexity/Problems/XORSAT.lean b/CslibFrontier/Computability/Complexity/Problems/XORSAT.lean
+index 191a545595..e0e0c4fa8b 100644
+--- a/CslibFrontier/Computability/Complexity/Problems/XORSAT.lean
++++ b/CslibFrontier/Computability/Complexity/Problems/XORSAT.lean
+@@ -91,7 +91,7 @@ theorem nodup_labels (F : System) : (labels F).Nodup :=
+ /-- Compression allocates at most one column per variable occurrence in the input. -/
+ theorem length_labels_le (F : System) :
+     (labels F).length ≤ (F.flatMap AffineEquation.vars).length :=
+-  (List.eraseDupsBy_sublist _).length_le
++  List.eraseDupsBy_sublist.length_le
+ 
+ /-- Every compiled row has exactly the declared width. -/
+ theorem width_compile (F : System) : Dense.Width (compile F).width (compile F).rows := by
+diff --git a/CslibFrontier/Computability/Machines/Turing/MultiTape/Combinators/StreamFold.lean b/CslibFrontier/Computability/Machines/Turing/MultiTape/Combinators/StreamFold.lean
+index bae7cae171..c806bd7d7c 100644
+--- a/CslibFrontier/Computability/Machines/Turing/MultiTape/Combinators/StreamFold.lean
++++ b/CslibFrontier/Computability/Machines/Turing/MultiTape/Combinators/StreamFold.lean
+@@ -13,6 +13,7 @@ public import CslibFrontier.Computability.Machines.Turing.MultiTape.Plumbing.Rea
+ public import CslibFrontier.Computability.Machines.Turing.MultiTape.Plumbing.WhileInput
+ public import CslibFrontier.Foundations.Data.Fin.Embedding
+ import CslibFrontier.Foundations.Data.List.Flatten
++import Mathlib.Data.List.Flatten
+ import Mathlib.Tactic.FinCases
+ 
+ /-!
+diff --git a/CslibFrontier/Computability/Machines/Turing/MultiTape/Complexity/Degree/Primitives.lean b/CslibFrontier/Computability/Machines/Turing/MultiTape/Complexity/Degree/Primitives.lean
+index 1c2fa19480..af03e112c0 100644
+--- a/CslibFrontier/Computability/Machines/Turing/MultiTape/Complexity/Degree/Primitives.lean
++++ b/CslibFrontier/Computability/Machines/Turing/MultiTape/Complexity/Degree/Primitives.lean
+@@ -11,6 +11,7 @@ public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.D
+ public import Mathlib.Tactic.FunProp
+ import Cslib.Computability.Machines.Turing.MultiTape.Combinators.AlmostConstant
+ import Cslib.Computability.Machines.Turing.MultiTape.Combinators.Id
++import Mathlib.Data.Fintype.Lattice
+ import Mathlib.Tactic.TypeStar
+ 
+ /-!
+diff --git a/CslibFrontier/Computability/Machines/Turing/MultiTape/Complexity/Lists.lean b/CslibFrontier/Computability/Machines/Turing/MultiTape/Complexity/Lists.lean
+index a04501265d..26f03ad77e 100644
+--- a/CslibFrontier/Computability/Machines/Turing/MultiTape/Complexity/Lists.lean
++++ b/CslibFrontier/Computability/Machines/Turing/MultiTape/Complexity/Lists.lean
+@@ -14,6 +14,7 @@ import Mathlib.Tactic.Linarith
+ import CslibFrontier.Tactic.EncLen
+ 
+ import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.LinearCodecPrimitives
++import Mathlib.Data.List.Flatten
+ 
+ /-!
+ # List operations with bounds of given degrees
+diff --git a/CslibFrontier/Computability/Machines/Turing/MultiTape/Encodings/List/Size.lean b/CslibFrontier/Computability/Machines/Turing/MultiTape/Encodings/List/Size.lean
+index ddb7031042..62e3fd03c8 100644
+--- a/CslibFrontier/Computability/Machines/Turing/MultiTape/Encodings/List/Size.lean
++++ b/CslibFrontier/Computability/Machines/Turing/MultiTape/Encodings/List/Size.lean
+@@ -7,6 +7,7 @@ module
+ -- upstream: candidate
+ 
+ public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.List
++import Mathlib.Data.List.Flatten
+ import Mathlib.Tactic.Linarith
+ 
+ /-! # Size bounds for readable list encodings
+diff --git a/CslibFrontier/Computability/Machines/Turing/MultiTape/Feature.lean b/CslibFrontier/Computability/Machines/Turing/MultiTape/Feature.lean
+index 1de64cdd61..43acb81dd9 100644
+--- a/CslibFrontier/Computability/Machines/Turing/MultiTape/Feature.lean
++++ b/CslibFrontier/Computability/Machines/Turing/MultiTape/Feature.lean
+@@ -12,6 +12,7 @@ public import CslibFrontier.Computability.Machines.Turing.MultiTape.Run
+ public import CslibFrontier.Computability.Machines.Turing.MultiTape.OutView
+ public import Cslib.Computability.Machines.Turing.MultiTape.ConfigBound
+ public import Std.Sat.CNF.Literal
++import Mathlib.Tactic.Ring
+ 
+ /-!
+ # Boolean features of configurations
+diff --git a/CslibFrontier/Computability/Machines/Turing/MultiTape/Internal/PolyTimeListPrimitives.lean b/CslibFrontier/Computability/Machines/Turing/MultiTape/Internal/PolyTimeListPrimitives.lean
+index 0b770de856..7244c79d7c 100644
+--- a/CslibFrontier/Computability/Machines/Turing/MultiTape/Internal/PolyTimeListPrimitives.lean
++++ b/CslibFrontier/Computability/Machines/Turing/MultiTape/Internal/PolyTimeListPrimitives.lean
+@@ -10,6 +10,7 @@ public import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.Pol
+ import CslibFrontier.Foundations.Data.List.Fold
+ import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.UnaryMachines
+ import CslibFrontier.Computability.Machines.Turing.MultiTape.Combinators.Append
++import Mathlib.Data.List.Flatten
+ 
+ /-!
+ # Direct plain list primitives
+diff --git a/CslibFrontier/Computability/Machines/Turing/MultiTape/Plumbing/ReadInput.lean b/CslibFrontier/Computability/Machines/Turing/MultiTape/Plumbing/ReadInput.lean
+index 32fffac0a2..a3b1550104 100644
+--- a/CslibFrontier/Computability/Machines/Turing/MultiTape/Plumbing/ReadInput.lean
++++ b/CslibFrontier/Computability/Machines/Turing/MultiTape/Plumbing/ReadInput.lean
+@@ -10,6 +10,7 @@ module
+ 
+ public import CslibFrontier.Computability.Machines.Turing.MultiTape.Plumbing.Cursor
+ public import CslibFrontier.Computability.Machines.Turing.MultiTape.Machine.WorkCursor
++import Cslib.Computability.Machines.Turing.MultiTape.Plumbing.ForwardWork
+ import CslibFrontier.Computability.Machines.Turing.MultiTape.Tactic.Step
+ 
+ /-!
+diff --git a/CslibFrontier/Foundations/Data/BitString/Block.lean b/CslibFrontier/Foundations/Data/BitString/Block.lean
+index dffe1a95fd..4a1864b3e5 100644
+--- a/CslibFrontier/Foundations/Data/BitString/Block.lean
++++ b/CslibFrontier/Foundations/Data/BitString/Block.lean
+@@ -11,6 +11,7 @@ public import Cslib.Foundations.Data.BitString
+ public import Mathlib.Data.Finset.Piecewise
+ public import Mathlib.Data.Fintype.Basic
+ public import Mathlib.Logic.Equiv.Fin.Basic
++import Mathlib.Data.List.OfFn
+ 
+ /-!
+ # Blocks of bit strings and finite tuples
+diff --git a/CslibFrontier/Foundations/Data/BitString/ZModSpace.lean b/CslibFrontier/Foundations/Data/BitString/ZModSpace.lean
+index 6176910b41..ec338d6e48 100644
+--- a/CslibFrontier/Foundations/Data/BitString/ZModSpace.lean
++++ b/CslibFrontier/Foundations/Data/BitString/ZModSpace.lean
+@@ -416,9 +416,10 @@ theorem finrank_orthogonal_add_finrank {K ι : Type*} [Field K] [Fintype ι]
+       exact funext (Fintype.linearIndependent_iff.mp b.linearIndependent c hsum)
+   have hrankT : M.transpose.rank = finrank K W := by
+     have h := LinearMap.finrank_range_add_finrank_ker M.transpose.mulVecLin
+-    rwa [LinearMap.ker_eq_bot.mpr hinj, finrank_bot, add_zero, Module.finrank_fin_fun] at h
++    rwa [Matrix.finrank_range_mulVecLin, LinearMap.ker_eq_bot.mpr hinj, finrank_bot, add_zero,
++      Module.finrank_fin_fun] at h
+   have hnull := LinearMap.finrank_range_add_finrank_ker M.mulVecLin
+-  change M.rank + finrank K (LinearMap.ker M.mulVecLin) = _ at hnull
++  rw [Matrix.finrank_range_mulVecLin] at hnull
+   rwa [← rank_transpose, hrankT, ← hker, Module.finrank_fintype_fun_eq_card, add_comm] at hnull
+ 
+ /-- Over a field `K`, the double orthogonal complement of a subspace `W` of `ι → K` is `W`. -/
+diff --git a/CslibFrontier/Foundations/Data/List/EraseDupsBy.lean b/CslibFrontier/Foundations/Data/List/EraseDupsBy.lean
+index 558b860424..933c5ed270 100644
+--- a/CslibFrontier/Foundations/Data/List/EraseDupsBy.lean
++++ b/CslibFrontier/Foundations/Data/List/EraseDupsBy.lean
+@@ -14,17 +14,17 @@ public import Mathlib.Data.List.Basic
+ # Erasing duplicates by a comparison
+ 
+ `List.eraseDupsBy r l` keeps, in order, each entry of `l` that `r` relates to no entry kept
+-before it. This file supplies the lemmas that core Lean lacks: the result is a sublist of `l`
+-(`List.eraseDupsBy_sublist`), no kept entry is related to an earlier one
+-(`List.pairwise_eraseDupsBy`), and every entry of `l` is related to some kept entry or is one
+-(`List.exists_mem_eraseDupsBy`). The function is also a left fold that appends an entry
+-when no kept entry is related to it (`List.eraseDupsBy_eq_foldl`), which lets fold rules
++before it. Batteries proves that the result is a sublist of `l` (`List.eraseDupsBy_sublist`).
++This file supplies the lemmas that core Lean and Batteries lack: no kept entry is related to an
++earlier one (`List.pairwise_eraseDupsBy`), and every entry of `l` is related to some kept entry
++or is one (`List.exists_mem_eraseDupsBy`). The function is also a left fold that appends an
++entry when no kept entry is related to it (`List.eraseDupsBy_eq_foldl`), which lets fold rules
+ certify it.
+ 
+ ## Main results
+ 
+ * `List.eraseDupsBy_eq_foldl`: `eraseDupsBy` as a left fold.
+-* `List.eraseDupsBy_sublist`, `List.pairwise_eraseDupsBy`, `List.exists_mem_eraseDupsBy`.
++* `List.pairwise_eraseDupsBy`, `List.exists_mem_eraseDupsBy`.
+ * `List.nodup_map_eraseDupsBy`: erasing duplicates by equal labels keeps distinct labels.
+ * `List.nodup_eraseDupsBy_eq`, `List.mem_eraseDupsBy_eq`: erasing duplicates by equality keeps
+   one copy of each entry.
+@@ -50,16 +50,6 @@ theorem eraseDupsBy_eq_foldl (l : List α) :
+     l.eraseDupsBy r = l.foldl (fun kept a => if kept.any (r a) then kept else kept ++ [a]) [] :=
+   eraseDupsBy_loop_eq_foldl l []
+ 
+-/-- `eraseDupsBy` keeps a sublist. -/
+-theorem eraseDupsBy_sublist : ∀ l : List α, (l.eraseDupsBy r).Sublist l
+-  | [] => by simp
+-  | a :: as => by
+-    have : (as.filter fun b => r b a = false).length < as.length + 1 :=
+-      Nat.lt_add_one_of_le (length_filter_le _ as)
+-    rw [eraseDupsBy_cons]
+-    exact ((eraseDupsBy_sublist _).trans (filter_sublist ..)).cons_cons a
+-termination_by l => l.length
+-
+ /-- No entry kept by `eraseDupsBy` is related to an earlier kept entry. -/
+ theorem pairwise_eraseDupsBy : ∀ l : List α,
+     (l.eraseDupsBy r).Pairwise fun a b => r b a = false
+@@ -69,7 +59,7 @@ theorem pairwise_eraseDupsBy : ∀ l : List α,
+       Nat.lt_add_one_of_le (length_filter_le _ as)
+     rw [eraseDupsBy_cons]
+     refine pairwise_cons.2 ⟨fun b hb => ?_, pairwise_eraseDupsBy _⟩
+-    simpa using (mem_filter.1 ((eraseDupsBy_sublist _).subset hb)).2
++    simpa using (mem_filter.1 (eraseDupsBy_sublist.subset hb)).2
+ termination_by l => l.length
+ 
+ /-- Every entry of `l` is kept by `eraseDupsBy`, or related to a kept entry. -/
+@@ -105,7 +95,7 @@ theorem nodup_eraseDupsBy_eq (l : List α) : (l.eraseDupsBy fun a b => decide (a
+ /-- Erasing duplicates by equality keeps every entry. -/
+ theorem mem_eraseDupsBy_eq {l : List α} {a : α} :
+     a ∈ l.eraseDupsBy (fun a b => decide (a = b)) ↔ a ∈ l := by
+-  refine ⟨fun h => (eraseDupsBy_sublist l).subset h, fun h => ?_⟩
++  refine ⟨fun h => eraseDupsBy_sublist.subset h, fun h => ?_⟩
+   obtain ⟨b, hb, rfl | hab⟩ := exists_mem_eraseDupsBy (r := fun a b => decide (a = b)) h
+   · exact hb
+   · rwa [of_decide_eq_true hab]
+diff --git a/CslibFrontier/Foundations/Data/Nat/Log.lean b/CslibFrontier/Foundations/Data/Nat/Log.lean
+index c038b68729..b758e0e0cc 100644
+--- a/CslibFrontier/Foundations/Data/Nat/Log.lean
++++ b/CslibFrontier/Foundations/Data/Nat/Log.lean
+@@ -44,9 +44,9 @@ variable {b n : ℕ}
+ theorem pow_clog_le_mul (hb : 1 < b) (hn : n ≠ 0) : b ^ clog b n ≤ b * n := by
+   rcases (one_le_iff_ne_zero.2 hn).eq_or_lt with rfl | hn
+   · simpa using hb.le
+-  · have := pow_pred_clog_lt_self hb hn
++  · have hp := (lt_clog_iff_pow_lt hb).mp (Nat.pred_lt (clog_pos hb hn).ne')
+     rw [← succ_pred_eq_of_pos (clog_pos hb hn), pow_succ']
+-    exact Nat.mul_le_mul_left _ this.le
++    exact Nat.mul_le_mul_left _ hp.le
+ 
+ /-- A factor `m` applied `⌈log_b n⌉` times is polynomial in `n ≠ 0`:
+ `m ^ ⌈log_b n⌉ ≤ b ^ ⌈log_b m⌉ * n ^ ⌈log_b m⌉`. -/

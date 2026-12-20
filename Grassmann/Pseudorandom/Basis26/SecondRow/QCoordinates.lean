@@ -361,7 +361,7 @@ theorem corePProj_fullQAxisMap
   rintro ⟨qIndex, hqIndex⟩
   simp [Basis26.FullQIndex,
     NormalForm.Assembly.GeneratedFactorFirstThreeMixedQVariable,
-    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl] at hqIndex
+    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def] at hqIndex
 
 /-- The Step-1 `p`-pivot shear fixes the core `q` axis: it has zero core-`p`
 readout. -/

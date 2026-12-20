@@ -484,7 +484,7 @@ theorem toPolynomial_coeff (row : QS3CoefficientRow n) (slot : QS3Slot n) :
           have hexp : other.exponent ≠ slot.exponent := by
             intro heq
             exact hne (QS3Slot.exponent_injective heq)
-          simp [hexp])
+          simp [hexp, hexp.symm])
     _ = row.coeff slot := by simp [MvPolynomial.coeff_monomial]
 
 theorem toPolynomial_coeff_eq_zero_of_no_slot (row : QS3CoefficientRow n)
@@ -496,7 +496,7 @@ theorem toPolynomial_coeff_eq_zero_of_no_slot (row : QS3CoefficientRow n)
   apply Fintype.sum_eq_zero
   intro slot
   rw [MvPolynomial.coeff_monomial]
-  simp [h slot]
+  simp [h slot, (h slot).symm]
 
 theorem toPolynomial_nonconstant_degree (row : QS3CoefficientRow n) :
     1 ≤ row.toPolynomial.totalDegree := by

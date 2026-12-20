@@ -74,14 +74,14 @@ lemma appendixJucysOffDiagonalMap_mem {N : ℕ}
 lemma appendixJucysOffDiagonalMap_support_eq {N : ℕ}
     {z : Sigma fun _ : Fin N => Sigma fun _ : Fin N => Fin N}
     (hz : z ∈ appendixJucysOffDiagonalSource N) :
-    (appendixJucysOffDiagonalMap z).support = {z.1, z.2.1, z.2.2} := by
+    (appendixJucysOffDiagonalMap z).supportFinset = {z.1, z.2.1, z.2.2} := by
   rcases z with ⟨k, ⟨i, j⟩⟩
   have hdata := appendixJucysOffDiagonalSource_data hz
   have hki : k ≠ i := ne_of_gt hdata.1
   have hkj : k ≠ j := ne_of_gt hdata.2.1
   have hij : i ≠ j := hdata.2.2
   ext x
-  simp only [Equiv.Perm.mem_support, Finset.mem_insert, Finset.mem_singleton]
+  simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_insert, Finset.mem_singleton]
   by_cases hxk : x = k
   · subst x
     constructor
@@ -103,8 +103,8 @@ lemma appendixJucysOffDiagonalMap_support_eq {N : ℕ}
 lemma appendixJucysOffDiagonalMap_max_support_eq {N : ℕ}
     {z : Sigma fun _ : Fin N => Sigma fun _ : Fin N => Fin N}
     (hz : z ∈ appendixJucysOffDiagonalSource N) :
-    ∀ hne : (appendixJucysOffDiagonalMap z).support.Nonempty,
-      (appendixJucysOffDiagonalMap z).support.max' hne = z.1 := by
+    ∀ hne : (appendixJucysOffDiagonalMap z).supportFinset.Nonempty,
+      (appendixJucysOffDiagonalMap z).supportFinset.max' hne = z.1 := by
   intro hne
   rcases z with ⟨k, ⟨i, j⟩⟩
   have hdata := appendixJucysOffDiagonalSource_data hz
@@ -143,19 +143,19 @@ noncomputable def appendixJucysOffDiagonalMapInv {N : ℕ}
   have hg3 : g.IsThreeCycle := by
     change g.cycleType = ({3} : Multiset ℕ)
     simpa [appendixThreeCycleClassSupport] using hg
-  have hpos : 0 < g.support.card := by
-    rw [hg3.card_support]
+  have hpos : 0 < g.supportFinset.card := by
+    rw [hg3.card_supportFinset]
     norm_num
-  have hnonempty : g.support.Nonempty := Finset.card_pos.mp hpos
-  let k := g.support.max' hnonempty
+  have hnonempty : g.supportFinset.Nonempty := Finset.card_pos.mp hpos
+  let k := g.supportFinset.max' hnonempty
   exact ⟨k, ⟨g (g k), g k⟩⟩
 
 lemma appendixJucysOffDiagonalMapInv_formula {N : ℕ}
     (g : Equiv.Perm (Fin N)) (hg : g ∈ appendixThreeCycleClassSupport N)
-    (hne : g.support.Nonempty) :
+    (hne : g.supportFinset.Nonempty) :
     appendixJucysOffDiagonalMapInv g hg =
-      (⟨g.support.max' hne,
-          ⟨g (g (g.support.max' hne)), g (g.support.max' hne)⟩⟩ :
+      (⟨g.supportFinset.max' hne,
+          ⟨g (g (g.supportFinset.max' hne)), g (g.supportFinset.max' hne)⟩⟩ :
         Sigma fun _ : Fin N => Sigma fun _ : Fin N => Fin N) := by
   unfold appendixJucysOffDiagonalMapInv
   rfl
@@ -167,26 +167,26 @@ lemma appendixJucysOffDiagonalMapInv_mem {N : ℕ}
   have hg3 : g.IsThreeCycle := by
     change g.cycleType = ({3} : Multiset ℕ)
     simpa [appendixThreeCycleClassSupport] using hg
-  have hpos : 0 < g.support.card := by
-    rw [hg3.card_support]
+  have hpos : 0 < g.supportFinset.card := by
+    rw [hg3.card_supportFinset]
     norm_num
-  have hnonempty : g.support.Nonempty := Finset.card_pos.mp hpos
-  let k := g.support.max' hnonempty
-  have hk : k ∈ g.support := Finset.max'_mem _ _
-  have hsupport_map : ∀ x, x ∈ g.support → g x ∈ g.support := by
+  have hnonempty : g.supportFinset.Nonempty := Finset.card_pos.mp hpos
+  let k := g.supportFinset.max' hnonempty
+  have hk : k ∈ g.supportFinset := Finset.max'_mem _ _
+  have hsupport_map : ∀ x, x ∈ g.supportFinset → g x ∈ g.supportFinset := by
     intro x hx
-    rw [Equiv.Perm.mem_support] at hx ⊢
+    rw [Equiv.Perm.mem_supportFinset_iff] at hx ⊢
     intro hfix
     apply hx
     exact g.injective hfix
-  have hgk : g k ≠ k := Equiv.Perm.mem_support.mp hk
-  have hg2k_mem : g (g k) ∈ g.support := hsupport_map _ (hsupport_map _ hk)
-  have hg2k : g (g k) ≠ g k := Equiv.Perm.mem_support.mp
+  have hgk : g k ≠ k := Equiv.Perm.mem_supportFinset_iff.mp hk
+  have hg2k_mem : g (g k) ∈ g.supportFinset := hsupport_map _ (hsupport_map _ hk)
+  have hg2k : g (g k) ≠ g k := Equiv.Perm.mem_supportFinset_iff.mp
     (hsupport_map _ hk)
-  have hle_gk : g k ≤ k := Finset.le_max' g.support (g k) (hsupport_map _ hk)
-  have hle_g2k : g (g k) ≤ k := Finset.le_max' g.support (g (g k)) hg2k_mem
+  have hle_gk : g k ≤ k := Finset.le_max' g.supportFinset (g k) (hsupport_map _ hk)
+  have hle_g2k : g (g k) ≤ k := Finset.le_max' g.supportFinset (g (g k)) hg2k_mem
   have hlt_gk : g k < k := lt_of_le_of_ne hle_gk hgk
-  have hnd := hg3.nodup_iff_mem_support.mpr hk
+  have hnd := hg3.nodup_iff_mem_supportFinset.mpr hk
   have hk2 : g (g k) ≠ k := by
     intro h
     rcases List.nodup_cons.mp hnd with ⟨h₁, _⟩
@@ -222,24 +222,24 @@ lemma appendixJucysOffDiagonalMapInv_map {N : ℕ}
   have hg3 : g.IsThreeCycle := by
     change g.cycleType = ({3} : Multiset ℕ)
     simpa [appendixThreeCycleClassSupport] using hg
-  have hpos : 0 < g.support.card := by
-    rw [hg3.card_support]
+  have hpos : 0 < g.supportFinset.card := by
+    rw [hg3.card_supportFinset]
     norm_num
-  have hnonempty : g.support.Nonempty := Finset.card_pos.mp hpos
-  let k := g.support.max' hnonempty
-  have hk : k ∈ g.support := Finset.max'_mem _ _
-  have hnd := hg3.nodup_iff_mem_support.mpr hk
+  have hnonempty : g.supportFinset.Nonempty := Finset.card_pos.mp hpos
+  let k := g.supportFinset.max' hnonempty
+  have hk : k ∈ g.supportFinset := Finset.max'_mem _ _
+  have hnd := hg3.nodup_iff_mem_supportFinset.mpr hk
   have hk2 : g (g k) ≠ k := by
     intro h
     rcases List.nodup_cons.mp hnd with ⟨h₁, _⟩
     exact h₁ (List.mem_cons.mpr (Or.inr (List.mem_singleton.mpr h.symm)))
-  have hgk : g k ≠ k := Equiv.Perm.mem_support.mp hk
+  have hgk : g k ≠ k := Equiv.Perm.mem_supportFinset_iff.mp hk
   have hgk2 : g k ≠ g (g k) := by
     intro h
     rcases List.nodup_cons.mp hnd with ⟨_, hrest⟩
     rcases List.nodup_cons.mp hrest with ⟨h₂, _⟩
     exact h₂ (List.mem_cons.mpr (Or.inl h))
-  have heq := hg3.eq_swap_mul_swap_iff_mem_support.mpr hk
+  have heq := hg3.eq_swap_mul_swap_iff_mem_supportFinset.mpr hk
   rw [appendixJucysOffDiagonalMapInv_formula g hg hnonempty]
   change Equiv.swap (g (g k)) k * Equiv.swap (g k) k = g
   rw [Equiv.swap_comm (g (g k)) k, Equiv.swap_comm (g k) k]
@@ -253,11 +253,11 @@ lemma appendixJucysOffDiagonalMapInv_inv_map {N : ℕ}
         (appendixJucysOffDiagonalMap_mem hz) = z := by
   rcases z with ⟨k, ⟨i, j⟩⟩
   have hne_map :
-      (appendixJucysOffDiagonalMap ⟨k, ⟨i, j⟩⟩).support.Nonempty := by
+      (appendixJucysOffDiagonalMap ⟨k, ⟨i, j⟩⟩).supportFinset.Nonempty := by
     rw [appendixJucysOffDiagonalMap_support_eq hz]
     simp
   have hmax :
-      (appendixJucysOffDiagonalMap ⟨k, ⟨i, j⟩⟩).support.max' hne_map = k :=
+      (appendixJucysOffDiagonalMap ⟨k, ⟨i, j⟩⟩).supportFinset.max' hne_map = k :=
     appendixJucysOffDiagonalMap_max_support_eq hz hne_map
   have hvals := appendixJucysOffDiagonalMap_values hz
   have hvals' : appendixJucysOffDiagonalMap ⟨k, ⟨i, j⟩⟩ k = j := by
@@ -854,7 +854,7 @@ lemma appendixOverlapMap_inv {N : ℕ}
 /-- The pairs `(g, x)` of a 3-cycle `g` and a point `x` of its support. -/
 def appendixThreeCyclePointSet (N : ℕ) :
     Finset (Sigma fun _ : Equiv.Perm (Fin N) => Fin N) :=
-  (appendixThreeCycleClassSupport N).sigma (fun g => g.support)
+  (appendixThreeCycleClassSupport N).sigma (fun g => g.supportFinset)
 
 /-- Sends an ordered triple `(a, b, c)` to the 3-cycle `(a b)(a c)` together with the point `b`. -/
 def appendixThreeCycleMap {N : ℕ}
@@ -885,8 +885,8 @@ lemma appendixThreeCycleMap_mem {N : ℕ}
   have hac : a ≠ c := hca.symm
   have hbc : b ≠ c := hcb.symm
   have hg3 := Equiv.Perm.isThreeCycle_swap_mul_swap_same hab hac hbc
-  have hbmem : b ∈ (Equiv.swap a b * Equiv.swap a c).support := by
-    rw [Equiv.Perm.mem_support]
+  have hbmem : b ∈ (Equiv.swap a b * Equiv.swap a c).supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff]
     simp [Equiv.swap_apply_def, hab, hab.symm, hbc]
   apply Finset.mem_sigma.mpr
   exact ⟨by
@@ -904,8 +904,8 @@ lemma appendixThreeCycleMapInv_mem {N : ℕ}
   have hg3 : g.IsThreeCycle := by
     change g.cycleType = ({3} : Multiset ℕ)
     exact hg
-  have hx : x ∈ g.support := hz'.2
-  have hnd := hg3.nodup_iff_mem_support.mpr hx
+  have hx : x ∈ g.supportFinset := hz'.2
+  have hnd := hg3.nodup_iff_mem_supportFinset.mpr hx
   have hxy : x ≠ g x := by
     intro h
     rcases List.nodup_cons.mp hnd with ⟨h₁, _⟩
@@ -941,8 +941,8 @@ lemma appendixThreeCycleMapInv_map {N : ℕ}
   have hg3 : g.IsThreeCycle := by
     change g.cycleType = ({3} : Multiset ℕ)
     exact hg
-  have hx : x ∈ g.support := hz'.2
-  have heq := hg3.eq_swap_mul_swap_iff_mem_support.mpr hx
+  have hx : x ∈ g.supportFinset := hz'.2
+  have heq := hg3.eq_swap_mul_swap_iff_mem_supportFinset.mpr hx
   apply Sigma.ext
   · dsimp [appendixThreeCycleMap, appendixThreeCycleMapInv]
     rw [Equiv.swap_comm (g x) x]
@@ -981,10 +981,10 @@ lemma appendixThreeCyclePointSum_eq_classSum (N : ℕ) :
   rw [Finset.sum_sigma]
   calc
     (∑ g ∈ appendixThreeCycleClassSupport N,
-        ∑ x ∈ g.support,
+        ∑ x ∈ g.supportFinset,
           MonoidAlgebra.of ℂ (Equiv.Perm (Fin N)) g) =
         ∑ g ∈ appendixThreeCycleClassSupport N,
-          g.support.card •
+          g.supportFinset.card •
             MonoidAlgebra.of ℂ (Equiv.Perm (Fin N)) g := by
       apply Finset.sum_congr rfl
       intro g hg
@@ -997,7 +997,7 @@ lemma appendixThreeCyclePointSum_eq_classSum (N : ℕ) :
       have hg3 : g.IsThreeCycle := by
         change g.cycleType = ({3} : Multiset ℕ)
         simpa [appendixThreeCycleClassSupport] using hg
-      rw [hg3.card_support]
+      rw [hg3.card_supportFinset]
       exact (Nat.cast_smul_eq_nsmul ℂ 3
         (MonoidAlgebra.of ℂ (Equiv.Perm (Fin N)) g)).symm
     _ = (3 : ℂ) •
@@ -1015,9 +1015,9 @@ lemma appendixSwapPair_injective {N : ℕ} {p q : Fin N × Fin N}
   rcases q with ⟨c, d⟩
   simp [appendixTranspositionPairs] at hp hq
   change Equiv.swap a b = Equiv.swap c d at h
-  have hs := congrArg (fun r : Equiv.Perm (Fin N) => r.support) h
-  rw [Equiv.Perm.support_swap (ne_of_lt hp),
-    Equiv.Perm.support_swap (ne_of_lt hq)] at hs
+  have hs := congrArg (fun r : Equiv.Perm (Fin N) => r.supportFinset) h
+  rw [Equiv.Perm.supportFinset_swap (ne_of_lt hp),
+    Equiv.Perm.supportFinset_swap (ne_of_lt hq)] at hs
   have ha : a = c ∨ a = d := by
     have : a ∈ ({c, d} : Finset (Fin N)) := by rw [← hs]; simp
     simpa using this
@@ -1062,9 +1062,9 @@ lemma appendixDisjointSwapPair {N : ℕ} {p q : Fin N × Fin N}
   simp [appendixTranspositionPairs] at hp hq
   change a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d at hd
   unfold appendixSwapPair
-  rw [Equiv.Perm.disjoint_iff_disjoint_support]
-  rw [Equiv.Perm.support_swap (ne_of_lt hp),
-    Equiv.Perm.support_swap (ne_of_lt hq)]
+  rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset]
+  rw [Equiv.Perm.supportFinset_swap (ne_of_lt hp),
+    Equiv.Perm.supportFinset_swap (ne_of_lt hq)]
   rw [Finset.disjoint_left]
   intro x hx hy
   simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
@@ -1080,9 +1080,9 @@ lemma appendixDisjointPair_of_swap_disjoint {N : ℕ} {p q : Fin N × Fin N}
   simp [appendixTranspositionPairs] at hp hq
   change a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d
   unfold appendixSwapPair at h
-  rw [Equiv.Perm.disjoint_iff_disjoint_support,
-    Equiv.Perm.support_swap (ne_of_lt hp),
-    Equiv.Perm.support_swap (ne_of_lt hq)] at h
+  rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset,
+    Equiv.Perm.supportFinset_swap (ne_of_lt hp),
+    Equiv.Perm.supportFinset_swap (ne_of_lt hq)] at h
   rw [Finset.disjoint_left] at h
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro hac
@@ -1294,10 +1294,10 @@ lemma appendixDoubleTranspositionCycleFactor_isSwap {N : ℕ}
     {c : Equiv.Perm (Fin N)} (hc : c ∈ g.cycleFactorsFinset) : c.IsSwap := by
   have hcval : c ∈ g.cycleFactorsFinset.1 := by
     simpa using hc
-  have hmem : c.support.card ∈ g.cycleType := by
+  have hmem : c.supportFinset.card ∈ g.cycleType := by
     rw [Equiv.Perm.cycleType_def]
     exact Multiset.mem_map.mpr ⟨c, hcval, rfl⟩
-  have hcard : c.support.card = 2 := by
+  have hcard : c.supportFinset.card = 2 := by
     rw [hg] at hmem
     simpa using hmem
   have hcycle : c.IsCycle :=

@@ -256,7 +256,7 @@ theorem aeval_translation_injective (u : Fin 2 → F) :
             (fun i => (MvPolynomial.X i : MvPolynomial (Fin 2) F) + MvPolynomial.C (- u i)))
           (MvPolynomial.X i + MvPolynomial.C (u i))) = (fun i => MvPolynomial.X i) := by
       funext i; simp [map_add]
-    rw [hsub]; simp
+    rw [hsub]; exact MvPolynomial.aeval_X_left_apply p
   intro a b hab
   have h := congrArg (fun p => MvPolynomial.aeval
     (fun i => (MvPolynomial.X i : MvPolynomial (Fin 2) F) + MvPolynomial.C (- u i)) p) hab

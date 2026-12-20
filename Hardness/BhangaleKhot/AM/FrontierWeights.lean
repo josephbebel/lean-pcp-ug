@@ -26,7 +26,9 @@ theorem frontierAMFactor_encode {k q L : ℕ} (Q : MultWeightedGame)
       if Q.leftIdx (eFun Q k (cE c) j) = cU c then Q.mult (eFun Q k (cE c) j) else 0 := by
   have hl : weightedWireField 5 Q.encode = unaryVec Q.leftIdx := weightedWireField_endpoint Q false
   rw [frontierAMFactor, frontierAMEdge_encode Q c j, frontierAMLeft_encode Q c,
-    hl, weightedWireField_mult, unaryVectorEntry_unaryVec, unaryVectorEntry_unaryVec]
+    hl, weightedWireField_mult]
+  dsimp only
+  rw [unaryVectorEntry_unaryVec, unaryVectorEntry_unaryVec]
 
 variable {k q : ℕ} {P : (Fin k → Fin q) → Bool}
 

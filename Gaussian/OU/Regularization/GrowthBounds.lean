@@ -44,7 +44,7 @@ lemma norm_poly_pow_le_prod_exp_bound {n : ℕ} {x₀ x y : Fin n → ℝ}
         rw [← Finset.prod_pow]
         congr 1 with i
         have hx' : Real.exp (1 * |y i|) ^ k = Real.exp ((k : ℕ) * (1 * |y i|)) := by
-          simpa using (exp_nat_mul (1 * |y i|) k).symm
+          simpa using (Real.exp_natCast_mul k (1 * |y i|)).symm
         simpa [mul_assoc, mul_left_comm, mul_comm] using hx'
 
 /-- `norm_poly_pow_le_prod_exp_bound` with the exponent written as the real number `(k : ℝ)`. -/

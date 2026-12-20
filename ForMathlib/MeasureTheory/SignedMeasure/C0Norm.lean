@@ -151,16 +151,16 @@ theorem totalVariation_real_univ_le_opNorm_c0SignedIntegralCLM
   rcases ForMathlib.Measure.exists_cc_Icc_tsupport_subset_isOpen_integral_ge_measure_sub
       (X := X) (μ := μm) (V := Up) hUpOpen (ε := ε / 4) hε2 with
     ⟨φm, hφmIcc, hφmSupp, hφmInt⟩
-  let f0 : C₀(X, ℝ) := (φp : C₀(X, ℝ)) - (φm : C₀(X, ℝ))
+  let f0 : C₀(X, ℝ) := (ZeroAtInftyContinuousMap.ofClass φp) - (ZeroAtInftyContinuousMap.ofClass φm)
   have hf0_norm : ‖f0‖ ≤ 1 := by
     have hbcf : ‖(f0 : C₀(X, ℝ)).toBCF‖ ≤ 1 := by
       refine (BoundedContinuousFunction.norm_le (f := (f0 : C₀(X, ℝ)).toBCF) (by positivity)).2 ?_
       intro x
-      have hp : ((φp : C₀(X, ℝ)) x) ∈ Set.Icc (0 : ℝ) 1 := by
+      have hp : ((ZeroAtInftyContinuousMap.ofClass φp) x) ∈ Set.Icc (0 : ℝ) 1 := by
         simpa using hφpIcc x
-      have hm : ((φm : C₀(X, ℝ)) x) ∈ Set.Icc (0 : ℝ) 1 := by
+      have hm : ((ZeroAtInftyContinuousMap.ofClass φm) x) ∈ Set.Icc (0 : ℝ) 1 := by
         simpa using hφmIcc x
-      have habs : |((φp : C₀(X, ℝ)) x) - ((φm : C₀(X, ℝ)) x)| ≤ 1 :=
+      have habs : |((ZeroAtInftyContinuousMap.ofClass φp) x) - ((ZeroAtInftyContinuousMap.ofClass φm) x)| ≤ 1 :=
         abs_sub_le_one_of_mem_Icc hp hm
       simpa [f0, Real.norm_eq_abs] using habs
     simpa [ZeroAtInftyContinuousMap.norm_toBCF_eq_norm] using hbcf
@@ -169,36 +169,36 @@ theorem totalVariation_real_univ_le_opNorm_c0SignedIntegralCLM
         (μp.real Set.univ + μm.real Set.univ) - ε := by
     have hΛ :
         c0SignedIntegralCLM (X := X) s f0 =
-          (∫ x, (φp : C(X, ℝ)) x ∂μp) +
-            (∫ x, (φm : C(X, ℝ)) x ∂μm) -
-              ((∫ x, (φm : C(X, ℝ)) x ∂μp) + (∫ x, (φp : C(X, ℝ)) x ∂μm)) := by
-      have hInt_φp_μp : MeasureTheory.Integrable (fun x => (φp : C(X, ℝ)) x) μp := by
-        change MeasureTheory.Integrable (⇑((φp : C₀(X, ℝ)).toBCF)) μp
-        exact BoundedContinuousFunction.integrable (μ := μp) (f := (φp : C₀(X, ℝ)).toBCF)
-      have hInt_φm_μp : MeasureTheory.Integrable (fun x => (φm : C(X, ℝ)) x) μp := by
-        change MeasureTheory.Integrable (⇑((φm : C₀(X, ℝ)).toBCF)) μp
-        exact BoundedContinuousFunction.integrable (μ := μp) (f := (φm : C₀(X, ℝ)).toBCF)
-      have hInt_φp_μm : MeasureTheory.Integrable (fun x => (φp : C(X, ℝ)) x) μm := by
-        change MeasureTheory.Integrable (⇑((φp : C₀(X, ℝ)).toBCF)) μm
-        exact BoundedContinuousFunction.integrable (μ := μm) (f := (φp : C₀(X, ℝ)).toBCF)
-      have hInt_φm_μm : MeasureTheory.Integrable (fun x => (φm : C(X, ℝ)) x) μm := by
-        change MeasureTheory.Integrable (⇑((φm : C₀(X, ℝ)).toBCF)) μm
-        exact BoundedContinuousFunction.integrable (μ := μm) (f := (φm : C₀(X, ℝ)).toBCF)
-      have hInt_sub_μp : MeasureTheory.Integrable (fun x => (φp : C(X, ℝ)) x - (φm : C(X, ℝ)) x) μp :=
+          (∫ x, φp.toContinuousMap x ∂μp) +
+            (∫ x, φm.toContinuousMap x ∂μm) -
+              ((∫ x, φm.toContinuousMap x ∂μp) + (∫ x, φp.toContinuousMap x ∂μm)) := by
+      have hInt_φp_μp : MeasureTheory.Integrable (fun x => φp.toContinuousMap x) μp := by
+        change MeasureTheory.Integrable (⇑((ZeroAtInftyContinuousMap.ofClass φp).toBCF)) μp
+        exact BoundedContinuousFunction.integrable (μ := μp) (f := (ZeroAtInftyContinuousMap.ofClass φp).toBCF)
+      have hInt_φm_μp : MeasureTheory.Integrable (fun x => φm.toContinuousMap x) μp := by
+        change MeasureTheory.Integrable (⇑((ZeroAtInftyContinuousMap.ofClass φm).toBCF)) μp
+        exact BoundedContinuousFunction.integrable (μ := μp) (f := (ZeroAtInftyContinuousMap.ofClass φm).toBCF)
+      have hInt_φp_μm : MeasureTheory.Integrable (fun x => φp.toContinuousMap x) μm := by
+        change MeasureTheory.Integrable (⇑((ZeroAtInftyContinuousMap.ofClass φp).toBCF)) μm
+        exact BoundedContinuousFunction.integrable (μ := μm) (f := (ZeroAtInftyContinuousMap.ofClass φp).toBCF)
+      have hInt_φm_μm : MeasureTheory.Integrable (fun x => φm.toContinuousMap x) μm := by
+        change MeasureTheory.Integrable (⇑((ZeroAtInftyContinuousMap.ofClass φm).toBCF)) μm
+        exact BoundedContinuousFunction.integrable (μ := μm) (f := (ZeroAtInftyContinuousMap.ofClass φm).toBCF)
+      have hInt_sub_μp : MeasureTheory.Integrable (fun x => φp.toContinuousMap x - φm.toContinuousMap x) μp :=
         hInt_φp_μp.sub hInt_φm_μp
-      have hInt_sub_μm : MeasureTheory.Integrable (fun x => (φp : C(X, ℝ)) x - (φm : C(X, ℝ)) x) μm :=
+      have hInt_sub_μm : MeasureTheory.Integrable (fun x => φp.toContinuousMap x - φm.toContinuousMap x) μm :=
         hInt_φp_μm.sub hInt_φm_μm
       calc
         c0SignedIntegralCLM (X := X) s f0
-            = (∫ x, ((φp : C(X, ℝ)) x - (φm : C(X, ℝ)) x) ∂μp) -
-                (∫ x, ((φp : C(X, ℝ)) x - (φm : C(X, ℝ)) x) ∂μm) := by
+            = (∫ x, (φp.toContinuousMap x - φm.toContinuousMap x) ∂μp) -
+                (∫ x, (φp.toContinuousMap x - φm.toContinuousMap x) ∂μm) := by
                 simp [c0SignedIntegralCLM_apply, f0, hμp, hμm]
-        _ = ((∫ x, (φp : C(X, ℝ)) x ∂μp) - (∫ x, (φm : C(X, ℝ)) x ∂μp)) -
-              ((∫ x, (φp : C(X, ℝ)) x ∂μm) - (∫ x, (φm : C(X, ℝ)) x ∂μm)) := by
+        _ = ((∫ x, φp.toContinuousMap x ∂μp) - (∫ x, φm.toContinuousMap x ∂μp)) -
+              ((∫ x, φp.toContinuousMap x ∂μm) - (∫ x, φm.toContinuousMap x ∂μm)) := by
                 rw [MeasureTheory.integral_sub hInt_φp_μp hInt_φm_μp,
                   MeasureTheory.integral_sub hInt_φp_μm hInt_φm_μm]
-        _ = (∫ x, (φp : C(X, ℝ)) x ∂μp) + (∫ x, (φm : C(X, ℝ)) x ∂μm) -
-              ((∫ x, (φm : C(X, ℝ)) x ∂μp) + (∫ x, (φp : C(X, ℝ)) x ∂μm)) := by ring
+        _ = (∫ x, φp.toContinuousMap x ∂μp) + (∫ x, φm.toContinuousMap x ∂μm) -
+              ((∫ x, φm.toContinuousMap x ∂μp) + (∫ x, φp.toContinuousMap x ∂μm)) := by ring
     have hμpN' : μp N = 0 := by simpa [hμp] using hμpN
     have hμmNc' : μm (Nᶜ) = 0 := by simpa [hμm] using hμmNc
     have hμpUmc : μp (Umᶜ) = 0 := by
@@ -236,52 +236,52 @@ theorem totalVariation_real_univ_le_opNorm_c0SignedIntegralCLM
     have hμmUp_real : μm.real Up = μm.real Set.univ := by
       simpa [MeasureTheory.Measure.real] using congrArg ENNReal.toReal hμmUp
     have hMainp :
-        μp.real Set.univ - ε / 4 ≤ ∫ x, (φp : C(X, ℝ)) x ∂μp := by
-      have : μp.real Um - ε / 4 ≤ ∫ x, (φp : C(X, ℝ)) x ∂μp := hφpInt
+        μp.real Set.univ - ε / 4 ≤ ∫ x, φp.toContinuousMap x ∂μp := by
+      have : μp.real Um - ε / 4 ≤ ∫ x, φp.toContinuousMap x ∂μp := hφpInt
       simpa [hμpUm_real] using this
     have hMainm :
-        μm.real Set.univ - ε / 4 ≤ ∫ x, (φm : C(X, ℝ)) x ∂μm := by
-      have : μm.real Up - ε / 4 ≤ ∫ x, (φm : C(X, ℝ)) x ∂μm := hφmInt
+        μm.real Set.univ - ε / 4 ≤ ∫ x, φm.toContinuousMap x ∂μm := by
+      have : μm.real Up - ε / 4 ≤ ∫ x, φm.toContinuousMap x ∂μm := hφmInt
       simpa [hμmUp_real] using this
-    have hφp0 : ∀ x, x ∉ Um → (φp : C(X, ℝ)) x = 0 := by
+    have hφp0 : ∀ x, x ∉ Um → φp.toContinuousMap x = 0 := by
       intro x hxUm
-      have hxT : x ∉ tsupport (fun y => (φp : C(X, ℝ)) y) := by
+      have hxT : x ∉ tsupport (fun y => φp.toContinuousMap y) := by
         intro hxT
         exact hxUm (hφpSupp hxT)
       by_contra hne
-      have hxSupp : x ∈ Function.support fun y => (φp : C(X, ℝ)) y := by
+      have hxSupp : x ∈ Function.support fun y => φp.toContinuousMap y := by
         simpa [Function.support, hne]
-      have : x ∈ tsupport (fun y => (φp : C(X, ℝ)) y) := by
+      have : x ∈ tsupport (fun y => φp.toContinuousMap y) := by
         simpa [tsupport] using (subset_closure hxSupp)
       exact hxT this
-    have hφm0 : ∀ x, x ∉ Up → (φm : C(X, ℝ)) x = 0 := by
+    have hφm0 : ∀ x, x ∉ Up → φm.toContinuousMap x = 0 := by
       intro x hxUp
-      have hxT : x ∉ tsupport (fun y => (φm : C(X, ℝ)) y) := by
+      have hxT : x ∉ tsupport (fun y => φm.toContinuousMap y) := by
         intro hxT
         exact hxUp (hφmSupp hxT)
       by_contra hne
-      have hxSupp : x ∈ Function.support fun y => (φm : C(X, ℝ)) y := by
+      have hxSupp : x ∈ Function.support fun y => φm.toContinuousMap y := by
         simpa [Function.support, hne]
-      have : x ∈ tsupport (fun y => (φm : C(X, ℝ)) y) := by
+      have : x ∈ tsupport (fun y => φm.toContinuousMap y) := by
         simpa [tsupport] using (subset_closure hxSupp)
       exact hxT this
     have hCross1 :
-        (∫ x, (φm : C(X, ℝ)) x ∂μp) ≤ μp.real Up := by
+        (∫ x, φm.toContinuousMap x ∂μp) ≤ μp.real Up := by
       have hUpMeas : MeasurableSet Up := hUpOpen.measurableSet
       exact ForMathlib.Measure.integral_le_measureReal_of_Icc_of_eq_zero_off
         (X := X) (μ := μp) (hA := hUpMeas) (f := φm) hφmIcc hφm0
     have hCross2 :
-        (∫ x, (φp : C(X, ℝ)) x ∂μm) ≤ μm.real Um := by
+        (∫ x, φp.toContinuousMap x ∂μm) ≤ μm.real Um := by
       have hUmMeas : MeasurableSet Um := hUmOpen.measurableSet
       exact ForMathlib.Measure.integral_le_measureReal_of_Icc_of_eq_zero_off
         (X := X) (μ := μm) (hA := hUmMeas) (f := φp) hφpIcc hφp0
-    have hCrossSmall1 : (∫ x, (φm : C(X, ℝ)) x ∂μp) ≤ ε / 4 := by
+    have hCrossSmall1 : (∫ x, φm.toContinuousMap x ∂μp) ≤ ε / 4 := by
       have : μp.real Up < ε / 4 := by
         have : (μp Up).toReal < ε / 4 := ENNReal.toReal_lt_of_lt_ofReal hμpUp
         change (μp Up).toReal < ε / 4
         exact this
       exact le_trans hCross1 (le_of_lt this)
-    have hCrossSmall2 : (∫ x, (φp : C(X, ℝ)) x ∂μm) ≤ ε / 4 := by
+    have hCrossSmall2 : (∫ x, φp.toContinuousMap x ∂μm) ≤ ε / 4 := by
       have : μm.real Um < ε / 4 := by
         have : (μm Um).toReal < ε / 4 := ENNReal.toReal_lt_of_lt_ofReal hμmUm
         change (μm Um).toReal < ε / 4
@@ -290,10 +290,10 @@ theorem totalVariation_real_univ_le_opNorm_c0SignedIntegralCLM
     rw [hΛ]
     have hMain :
         (μp.real Set.univ + μm.real Set.univ) - ε / 2 ≤
-          (∫ x, (φp : C(X, ℝ)) x ∂μp) + (∫ x, (φm : C(X, ℝ)) x ∂μm) := by
+          (∫ x, φp.toContinuousMap x ∂μp) + (∫ x, φm.toContinuousMap x ∂μm) := by
       linarith [hMainp, hMainm]
     have hCross :
-        (∫ x, (φm : C(X, ℝ)) x ∂μp) + (∫ x, (φp : C(X, ℝ)) x ∂μm) ≤ ε / 2 := by
+        (∫ x, φm.toContinuousMap x ∂μp) + (∫ x, φp.toContinuousMap x ∂μm) ≤ ε / 2 := by
       linarith [hCrossSmall1, hCrossSmall2]
     linarith [hMain, hCross]
   have hnorm :

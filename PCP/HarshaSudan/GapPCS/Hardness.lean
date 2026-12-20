@@ -158,7 +158,7 @@ theorem sliceCoord_peSelector (fs : Fin (m + 2) → F) (hfs : Function.Injective
         MvPolynomial.C ((fs i' - fs j)⁻¹ * (fs i - fs j)) := by
     rw [peSelector, sliceCoord, map_prod]
     refine Finset.prod_congr rfl fun j _ => ?_
-    simp [map_mul, map_sub, mul_comm]
+    simp [map_mul, map_sub, mul_comm, MvPolynomial.bind₁_X_right]
   rw [hprod]
   by_cases hii : i' = i
   · subst hii
@@ -194,7 +194,7 @@ theorem sliceCoord_bundlePolynomials (fs : Fin (m + 2) → F) (hfs : Function.In
         funext k; simp
       rw [show ((Fin.cases (MvPolynomial.C (fs i)) MvPolynomial.X :
           Fin (m + 1) → MvPolynomial (Fin m) F) ∘ Fin.succ) = MvPolynomial.X from this]
-      simp
+      rw [MvPolynomial.bind₁_X_left]; simp
   rw [Finset.sum_congr rfl fun i' _ => hterm i']
   simp
 

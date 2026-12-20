@@ -148,8 +148,8 @@ lemma bivariateGaussian_alt_coupling (ρ : ℝ) (hρ : 0 ≤ ρ) (hρ1 : ρ ≤ 
     Complex.exp (-(↑(L (gaussianCoupling ρ (1, 0))) ^ 2 / 2)) *
       Complex.exp (-(↑(L (gaussianCoupling ρ (0, 1))) ^ 2 / 2))
   simp only [altCoupling1D, gaussianCoupling, ContinuousLinearMap.coe_mk', LinearMap.coe_mk,
-    AddHom.coe_mk, ContinuousLinearMap.prod_apply, ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
+    AddHom.coe_mk, ContinuousLinearMap.prod_apply, FunLike.coe_add, Pi.add_apply,
+    FunLike.coe_smul, Pi.smul_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
     smul_eq_mul, mul_zero, mul_one, add_zero, zero_add, hL]
   rw [← Complex.exp_add, ← Complex.exp_add, ← Complex.exp_add]
   apply congrArg Complex.exp

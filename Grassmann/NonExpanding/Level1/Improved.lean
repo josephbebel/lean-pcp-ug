@@ -765,9 +765,9 @@ theorem span_cols_eq_top {s : ℕ} {κ : Type*} [Fintype κ] [DecidableEq κ]
       simpa [mul_comm] using hi
     exact funext fun b => (Fintype.linearIndependent_iff.mp hli w hzero) b
   have hrankT : A.transpose.rank = Fintype.card κ := by
-    rw [Matrix.rank, LinearMap.finrank_range_of_inj hinj, Module.finrank_fintype_fun_eq_card]
+    rw [← Matrix.finrank_range_mulVecLin, LinearMap.finrank_range_of_inj hinj, Module.finrank_fintype_fun_eq_card]
   have hrank : Module.finrank F2 (LinearMap.range A.mulVecLin) = Fintype.card κ := by
-    rw [← Matrix.rank, ← Matrix.rank_transpose A, hrankT]
+    rw [Matrix.finrank_range_mulVecLin, ← Matrix.rank_transpose A, hrankT]
   rw [hDT, ← Matrix.range_mulVecLin]
   refine Submodule.eq_top_of_finrank_eq ?_
   rw [hrank, Module.finrank_fintype_fun_eq_card]

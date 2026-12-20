@@ -67,7 +67,7 @@ index 27c43f6..a582a88 100644
  /-- For distinct finite indices, the coefficient of an auxiliary partition-indexed element at their swap equals the first equality indicator minus the second, where the indicators compare the values of two auxiliary maps on the corresponding sorted parts. -/
  lemma coeff_auxiliaryPartitionElement_swap_eq_indicator_sub (n : ℕ) (la : Nat.Partition n) {i j : Fin n} (hij : i ≠ j) :
 diff --git a/RepresentationTheory/Auxiliary/PartitionPermutationRelations.lean b/RepresentationTheory/Auxiliary/PartitionPermutationRelations.lean
-index a190b82..a71e782 100644
+index a190b82..85ba191 100644
 --- a/RepresentationTheory/Auxiliary/PartitionPermutationRelations.lean
 +++ b/RepresentationTheory/Auxiliary/PartitionPermutationRelations.lean
 @@ -5,6 +5,7 @@ Authors: mathlib-initiative
@@ -78,8 +78,41 @@ index a190b82..a71e782 100644
  import RepresentationTheory.SymmetricGroup.PartitionCharacterPolynomial
  import RepresentationTheory.GeneralLinearGroup.WeightCharacter
  import RepresentationTheory.YoungDiagram.PartitionFormulas
+@@ -41,12 +42,12 @@ lemma Auxiliary.multiset_value_permutation_hom_succ (n : ℕ) (σ : Equiv.Perm (
+   have hct : (Auxiliary.permutation_hom_succ n σ).cycleType = σ.cycleType := by
+     rw [Auxiliary.permutation_hom_succ, Equiv.Perm.viaEmbeddingHom_apply, Equiv.Perm.viaEmbedding]
+     simp only [Equiv.Perm.cycleType_extendDomain]
+-  have hsupp : (Auxiliary.permutation_hom_succ n σ).support.card = σ.support.card := by
++  have hsupp : (Auxiliary.permutation_hom_succ n σ).supportFinset.card = σ.supportFinset.card := by
+     rw [Auxiliary.permutation_hom_succ, Equiv.Perm.viaEmbeddingHom_apply, Equiv.Perm.viaEmbedding]
+     simp only [Equiv.Perm.card_support_extend_domain]
+-  have hle : σ.support.card ≤ n := σ.support.card_le_univ.trans_eq (Fintype.card_fin n)
++  have hle : σ.supportFinset.card ≤ n := σ.supportFinset.card_le_univ.trans_eq (Fintype.card_fin n)
+   unfold RepresentationTheory.PermutationPolynomialAuxiliary.permutationNatMultiset
+-  rw [hct, hsupp, show n + 1 - σ.support.card = (n - σ.support.card) + 1 from by omega,
++  rw [hct, hsupp, show n + 1 - σ.supportFinset.card = (n - σ.supportFinset.card) + 1 from by omega,
+     Multiset.replicate_succ, Multiset.add_cons]
+ 
+ /-- The partial power-sum expression after the successor permutation homomorphism equals the sum of all variables multiplied by the original partial power-sum expression. -/
+@@ -296,6 +297,7 @@ lemma Auxiliary.coeff_eq_sum_partition_finset_pred (n : ℕ) (bpμ : Representat
+     have hL : (D - Finsupp.single i (1 : ℕ)) j
+         = bpμ.parts j + (n - j.val) - (if i = j then 1 else 0) := by
+       rw [Finsupp.tsub_apply, hDval, Finsupp.single_apply]
++      exact congrArg _ (if_congr eq_comm rfl rfl)
+     have hR : (Finsupp.equivFunOnFinite.symm (RepresentationTheory.SymmetricPolynomials.Alternant.addStaircase (n + 1) (bpd i hleg).parts)) j
+         = (if j = i then bpμ.parts j - 1 else bpμ.parts j) + (n - j.val) := by
+       rw [Finsupp.coe_equivFunOnFinite_symm, Auxiliary.sequence_transform_apply, hbpd_parts]
+@@ -350,7 +352,7 @@ lemma Auxiliary.coeff_eq_sum_partition_finset_pred (n : ℕ) (bpμ : Representat
+       have hij0 : i ≠ j0 := by rw [Ne, Fin.ext_iff]; omega
+       have hdeq : (D - Finsupp.single i (1 : ℕ)) i = (D - Finsupp.single i (1 : ℕ)) j0 := by
+         rw [Finsupp.tsub_apply, Finsupp.tsub_apply, hDval, hDval, Finsupp.single_apply,
+-          Finsupp.single_apply, if_pos rfl, if_neg hij0, haieq]
++          Finsupp.single_apply, if_pos rfl, if_neg (Ne.symm hij0), haieq]
+         omega
+       exact RepresentationTheory.SymmetricPolynomials.Alternant.coeff_eq_zero_of_alternating_of_eq (i := i) (j := j0) g hanti (D - Finsupp.single i (1 : ℕ))
+         hij0 hdeq
 diff --git a/RepresentationTheory/AuxiliaryCharacter.lean b/RepresentationTheory/AuxiliaryCharacter.lean
-index 774dd40..75b3817 100644
+index 774dd40..6e4f450 100644
 --- a/RepresentationTheory/AuxiliaryCharacter.lean
 +++ b/RepresentationTheory/AuxiliaryCharacter.lean
 @@ -5,6 +5,7 @@ Authors: mathlib-initiative
@@ -99,6 +132,14 @@ index 774dd40..75b3817 100644
    rw [MvPolynomial.coeff_homogeneousComponent, if_pos rfl] at h_coeff_zero
    exact hd h_coeff_zero
  
+@@ -753,6 +754,7 @@ private lemma sum_X_pow_coeff (N n : ℕ) (μ : Fin N →₀ ℕ) :
+   rw [sum_X_pow_eq_sum_monomial, MvPolynomial.coeff_sum]
+   simp_rw [MvPolynomial.coeff_monomial]
+   rw [Finset.sum_boole, Nat.cast_inj]
++  exact congrArg Finset.card (Finset.filter_congr fun f _ => eq_comm)
+ 
+ omit [CharZero k] in
+ private theorem tensorStdBasis_repr_eq_zero_of_ne_weight
 diff --git a/RepresentationTheory/AuxiliaryGeneralLinearTrace.lean b/RepresentationTheory/AuxiliaryGeneralLinearTrace.lean
 index fd3e90e..0459526 100644
 --- a/RepresentationTheory/AuxiliaryGeneralLinearTrace.lean
@@ -143,6 +184,19 @@ index fd3e90e..0459526 100644
    set F : Localization.Away (auxiliary_matrix_polynomial k N) :=
      auxiliary_localization_ringHom Tsum with hF
    have hχF : ∀ gg, χ gg = localization_evaluation_ringHom F gg := by
+diff --git a/RepresentationTheory/AuxiliaryPartitionLinearIndependentFamily.lean b/RepresentationTheory/AuxiliaryPartitionLinearIndependentFamily.lean
+index c793d54..fcf4431 100644
+--- a/RepresentationTheory/AuxiliaryPartitionLinearIndependentFamily.lean
++++ b/RepresentationTheory/AuxiliaryPartitionLinearIndependentFamily.lean
+@@ -90,7 +90,7 @@ private theorem polytabloidTab_standardization_rightMul_coeff_zero_or_one {n : 
+     have hne : RepresentationTheory.Permutation.PartitionIndexedAuxiliary.permutationToAuxiliaryType n nu (q.val⁻¹ * σ) ≠ target := by
+       intro heq
+       exact hex ⟨q, heq⟩
+-    rw [if_neg hne, mul_zero]
++    rw [if_neg (Ne.symm hne), mul_zero]
+ 
+ 
+ 
 diff --git a/RepresentationTheory/AuxiliaryPartitionPermutationAverages.lean b/RepresentationTheory/AuxiliaryPartitionPermutationAverages.lean
 index bf23ada..ee50ac9 100644
 --- a/RepresentationTheory/AuxiliaryPartitionPermutationAverages.lean
@@ -227,8 +281,44 @@ index e86e5dc..0db49a0 100644
 -the data.
 --/
 -add_decl_doc _root_.RepresentationTheory.CentralizerDecomposition.AuxiliaryDecompositionData.equiv
+diff --git a/RepresentationTheory/Combinatorics/PartitionPermutation.lean b/RepresentationTheory/Combinatorics/PartitionPermutation.lean
+index 0a3149c..cf9069e 100644
+--- a/RepresentationTheory/Combinatorics/PartitionPermutation.lean
++++ b/RepresentationTheory/Combinatorics/PartitionPermutation.lean
+@@ -377,7 +377,7 @@ theorem coeff_mul_eq_sign_of_mem (n : ℕ) (la : Nat.Partition n)
+     apply Finset.sum_congr rfl
+     intro q' _
+     rw [Algebra.smul_mul_assoc]
+-    simp
++    simp [Finsupp.applyAddHom_apply]
+   rw [heval]
+ 
+   rw [Finset.sum_eq_single (⟨q, hq⟩ : ↥(RepresentationTheory.SymmetricGroup.PartitionAuxiliaryConstructions.auxiliaryPartitionPermutationSubgroupA n la))]
+@@ -392,11 +392,11 @@ theorem coeff_mul_eq_sign_of_mem (n : ℕ) (la : Nat.Partition n)
+         (MonoidAlgebra.single (p' : Equiv.Perm (Fin n)) (1 : ℂ)).coeff) = 1
+       rw [map_sum]
+       rw [Finset.sum_eq_single (⟨p, hp⟩ : ↥(RepresentationTheory.SymmetricGroup.PartitionAuxiliaryConstructions.auxiliaryPartitionPermutationSubgroupB n la))]
+-      · simp
++      · simp [Finsupp.applyAddHom_apply]
+       · intro ⟨p', _⟩ _ hne
+         simp only [Finsupp.applyAddHom_apply]
+         rw [MonoidAlgebra.coeff_single, Finsupp.single_apply,
+-          if_neg (fun h => hne (Subtype.ext h))]
++          if_neg (fun h => hne (Subtype.ext h.symm))]
+       · intro h; exact absurd (Finset.mem_univ _) h]
+     ring
+   ·
+@@ -420,7 +420,7 @@ theorem coeff_mul_eq_sign_of_mem (n : ℕ) (la : Nat.Partition n)
+     intro heq
+ 
+     have : q'⁻¹ * q = p' * p⁻¹ := by
+-      have h : p' = q'⁻¹ * (q * p) := heq
++      have h : p' = q'⁻¹ * (q * p) := heq.symm
+       calc q'⁻¹ * q = q'⁻¹ * (q * p) * p⁻¹ := by group
+         _ = p' * p⁻¹ := by rw [← h]
+     have hqp_row : q'⁻¹ * q ∈ RepresentationTheory.SymmetricGroup.PartitionAuxiliaryConstructions.auxiliaryPartitionPermutationSubgroupB n la := by
 diff --git a/RepresentationTheory/Combinatorics/PermutationPowerSeries.lean b/RepresentationTheory/Combinatorics/PermutationPowerSeries.lean
-index 74c1386..df13dae 100644
+index 74c1386..35a3344 100644
 --- a/RepresentationTheory/Combinatorics/PermutationPowerSeries.lean
 +++ b/RepresentationTheory/Combinatorics/PermutationPowerSeries.lean
 @@ -5,6 +5,7 @@ Authors: mathlib-initiative
@@ -239,7 +329,46 @@ index 74c1386..df13dae 100644
  import RepresentationTheory.MvPowerSeries.AuxiliaryExponentCoefficients
  import RepresentationTheory.PermutationPolynomialAuxiliary
  import RepresentationTheory.SymmetricPolynomials.Alternant
-@@ -1138,7 +1139,7 @@ private theorem esp_eq_sum_signedEsp (N : ℕ) (j : Fin N) :
+@@ -98,11 +99,13 @@ private abbrev xyPairMon (n : ℕ) (i j : Fin n) : AuxiliaryIndex n →₀ ℕ :
+ private theorem xyPairMon_inl (n : ℕ) (i j : Fin n) (i' : Fin n) :
+     xyPairMon n i j (Sum.inl i') = if i = i' then 1 else 0 := by
+   simp [xyPairMon, Finsupp.single_apply]
++  exact if_congr eq_comm rfl rfl
+ 
+ @[simp]
+ private theorem xyPairMon_inr (n : ℕ) (i j : Fin n) (j' : Fin n) :
+     xyPairMon n i j (Sum.inr j') = if j = j' then 1 else 0 := by
+   simp [xyPairMon, Finsupp.single_apply]
++  exact if_congr eq_comm rfl rfl
+ 
+ private def geomTarget (n : ℕ) (i j : Fin n) : MvPowerSeries (AuxiliaryIndex n) ℂ :=
+   fun e => if e = e (Sum.inl i) • xyPairMon n i j then 1 else 0
+@@ -362,11 +365,14 @@ private lemma finsupp_sum_single_iff' (n : ℕ) (α : Fin n →₀ ℕ) (σ : Eq
+     have hj := DFunLike.congr_fun heq j
+     simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.single_apply] at hj
+     rw [← hj, Finset.sum_filter]
++    exact Finset.sum_congr rfl fun x _ => if_congr eq_comm rfl rfl
+   · intro hall
+     ext j
+     simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.single_apply]
+-    rw [← Finset.sum_filter]
+-    exact hall j
++    have hj := hall j
++    rw [Finset.sum_filter] at hj
++    rw [← hj]
++    exact Finset.sum_congr rfl fun x _ => if_congr eq_comm rfl rfl
+ 
+ /-- The coefficient of the displayed auxiliary polynomial is the cardinality of the corresponding permutation-indexed auxiliary type. -/
+ theorem auxiliaryPolynomial_coeff_eq_card_permutationIndexedAuxiliary (n : ℕ) (α : Fin n →₀ ℕ)
+@@ -394,6 +400,7 @@ theorem auxiliaryPolynomial_coeff_eq_card_permutationIndexedAuxiliary (n : ℕ)
+         (∑ i, Finsupp.single (f i) ((permutationNatMultiset n σ).toList[(↑i : ℕ)])) = α }
+     from Fintype.card_congr equiv]
+   simp only [Fintype.card_subtype, Finset.card_filter]
++  exact Finset.sum_congr rfl fun i _ => if_congr eq_comm rfl rfl
+ 
+ private def ElemBicol (n : ℕ) (α β : Fin n →₀ ℕ) : Type :=
+   { h : Fin n → Fin n × Fin n //
+@@ -1138,7 +1145,7 @@ private theorem esp_eq_sum_signedEsp (N : ℕ) (j : Fin N) :
          Finset.sum_range_succ' (fun n => signedEsp N (s + 1 - n) * yVar N j ^ n)]
      simp only [Nat.sub_zero, pow_zero, mul_one]
      rw [add_comm (∑ _ ∈ _, _)]
@@ -296,7 +425,7 @@ index 89e4c9e..dab9ca7 100644
  
  omit [Finite G] in
 diff --git a/RepresentationTheory/GeneralLinearGroup/WeightCharacter.lean b/RepresentationTheory/GeneralLinearGroup/WeightCharacter.lean
-index 60b0342..4feeb9f 100644
+index 60b0342..4a14e5d 100644
 --- a/RepresentationTheory/GeneralLinearGroup/WeightCharacter.lean
 +++ b/RepresentationTheory/GeneralLinearGroup/WeightCharacter.lean
 @@ -5,6 +5,7 @@ Authors: mathlib-initiative
@@ -307,6 +436,31 @@ index 60b0342..4feeb9f 100644
  import RepresentationTheory.Alignment.Attribute
  import RepresentationTheory.SymmetricPolynomials.Alternant
  import RepresentationTheory.SymmetricGroup.PartitionAuxiliaryConstructions
+@@ -178,13 +179,13 @@ theorem integralPartitionSymmetrizer_coeff_one (n : ℕ) (la : Nat.Partition n)
+     · intro ⟨p, hp⟩ hne
+       rw [if_neg]
+       intro hp1
+-      exact hne (Subtype.ext (by simpa using hp1))
++      exact hne (Subtype.ext (by simpa using hp1.symm))
+   · intro ⟨q, hq⟩ hne
+     apply Fintype.sum_eq_zero
+     intro ⟨p, hp⟩
+     rw [if_neg]
+     intro hqp
+-    have heq : q = p⁻¹ := mul_eq_one_iff_eq_inv.mp hqp
++    have heq : q = p⁻¹ := mul_eq_one_iff_eq_inv.mp hqp.symm
+     have hq_in_P : q ∈ RepresentationTheory.SymmetricGroup.PartitionAuxiliaryConstructions.auxiliaryPartitionPermutationSubgroupB n la := heq ▸ (RepresentationTheory.SymmetricGroup.PartitionAuxiliaryConstructions.auxiliaryPartitionPermutationSubgroupB n la).inv_mem hp
+     exact hne (Subtype.ext (Auxiliary.eq_one_of_mem_both n la q hq_in_P hq))
+ 
+@@ -555,7 +556,7 @@ theorem coeff_weightCharacter (N : ℕ)
+     split_ifs with h
+     · rw [Finset.sum_eq_single μ]
+       · simp
+-      · intro ν _ hne; exact if_neg hne
++      · intro ν _ hne; exact if_neg (Ne.symm hne)
+       · intro h'; exact absurd h h'
+     · exact Finset.sum_eq_zero fun ν hν => by
+         rw [if_neg]; exact fun heq => h (heq ▸ hν)
 @@ -582,6 +583,8 @@ private theorem alternant_det_associated_prod' (N : ℕ) :
        Matrix.submatrix_apply, id, Fin.revPerm_apply]
      congr 2
@@ -330,7 +484,26 @@ index 60b0342..4feeb9f 100644
    exact hprod (by rw [← hu, h, zero_mul])
  
  
-@@ -1390,9 +1388,11 @@ lemma tensorPowerRepresentation_apply_basis (N n : ℕ) (i : Fin N) (t : kˣ)
+@@ -1279,6 +1277,7 @@ lemma prod_X_eq_monomial_count (N : ℕ) {n : ℕ} (f : Fin n → Fin N) :
+ private lemma coeff_monomial_one (N : ℕ) (w μ : Fin N →₀ ℕ) :
+     (MvPolynomial.monomial w (1 : ℚ)).coeff μ = if w = μ then 1 else 0 := by
+   simp [MvPolynomial.coeff_monomial]
++  exact if_congr eq_comm rfl rfl
+ 
+ 
+ private lemma permTracePoly_coeff_eq_card (N : ℕ) {n : ℕ}
+@@ -1355,8 +1354,8 @@ private lemma youngSym_diagonal_entry (k' : Type*) [Field k'] (N : ℕ) (lam : F
+         exact h (σ.symm j) |>.symm.trans (by simp [Equiv.apply_symm_apply])
+     split_ifs with h1 h2 h2
+     · ring
+-    · exact absurd (hiff.mp h1) h2
+-    · exact absurd (hiff.mpr h2) h1
++    · exact absurd (hiff.mp h1.symm) h2
++    · exact absurd (hiff.mpr h2) (fun h => h1 h.symm)
+     · ring
+   · intro σ _ hmem
+     simp only [Finsupp.mem_support_iff, not_not] at hmem
+@@ -1390,9 +1389,11 @@ lemma tensorPowerRepresentation_apply_basis (N n : ℕ) (i : Fin N) (t : kˣ)
        piTensorProductBasis k N n f
    simp only [piTensorProductBasis, _root_.Basis.piTensorProduct_apply, PiTensorProduct.map_tprod,
      diagUnit_mulVecLin_basisFun k N i t]
@@ -344,7 +517,42 @@ index 60b0342..4feeb9f 100644
    congr 1
  
    simp only [Function.update_apply, Pi.one_apply]
-@@ -2525,6 +2525,8 @@ private theorem alternantDet_eq_sign_mul_vandermondeProd' (N : ℕ) :
+@@ -1433,7 +1434,7 @@ private lemma repr_symGroupAction {N n : ℕ}
+     simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Finsupp.lapply_apply]
+     rw [symGroupAction_tensorStdBasis k' N _ σ f]
+     rw [B.repr_self, Finsupp.single_apply, B.repr_self, Finsupp.single_apply]
+-    simp only [Equiv.comp_symm_eq]
++    simp only [Equiv.eq_comp_symm]
+   exact LinearMap.ext_iff.mp h v
+ 
+ 
+@@ -1493,7 +1494,7 @@ lemma repr_tensorPowerRepresentation_diagonalUnit (N n : ℕ) (i : Fin N) (t : k
+       smul_eq_mul, B.repr_self, Finsupp.single_apply]
+     by_cases hfg : f = g
+     · subst hfg; simp
+-    · simp [hfg]
++    · simp [hfg, Ne.symm hfg]
+ 
+   set L := ((Finsupp.lapply g).comp B.repr.toLinearMap).comp
+     (tensorPowerRepresentation k N n (diagonalUnit k N i t))
+@@ -1537,7 +1538,7 @@ private lemma youngSym_repr_zero_of_ne_weight (k' : Type*) [Field k'] (N : ℕ)
+   rw [B.repr_self, Finsupp.single_apply]
+   split_ifs with h
+   ·
+-    exact absurd (by rw [h, tensorWeight_comp_equiv] : fiberCount N f = fiberCount N g).symm hne
++    exact absurd (by rw [← h, tensorWeight_comp_equiv] : fiberCount N f = fiberCount N g).symm hne
+   · ring
+ 
+ 
+@@ -1614,6 +1615,7 @@ private lemma finrank_glWeightSpace_eq_restricted_trace
+ 
+     have hcoord : ∀ f, (B.coord f) (B g) = if g = f then 1 else 0 := by
+       intro f; change (B.repr (B g)) f = _; rw [B.repr_self, Finsupp.single_apply]
++      exact if_congr eq_comm rfl rfl
+     split_ifs with hg
+     · rw [Finset.sum_eq_single g]
+       · rw [hcoord, if_pos rfl, one_smul]
+@@ -2525,6 +2527,8 @@ private theorem alternantDet_eq_sign_mul_vandermondeProd' (N : ℕ) :
        Matrix.submatrix_apply, id, Fin.revPerm_apply]
      congr 2
      simp only [Fin.rev, Fin.val_mk]
@@ -353,7 +561,7 @@ index 60b0342..4feeb9f 100644
      omega
    rw [h1, Matrix.det_permute', Matrix.det_vandermonde]
  
-@@ -2549,17 +2551,18 @@ private lemma shiftedExps_eq_toFinsupp_add_rhoShift
+@@ -2549,17 +2553,18 @@ private lemma shiftedExps_eq_toFinsupp_add_rhoShift
    exact (sortedParts_getD_eq_of_antitone n bp.parts bp.parts_antitone i).symm
  
  
@@ -380,7 +588,7 @@ index 60b0342..4feeb9f 100644
  
  
  private lemma psumPart_fullCycleType_eq_cycleTypePsumProduct
-@@ -2570,12 +2573,17 @@ private lemma psumPart_fullCycleType_eq_cycleTypePsumProduct
+@@ -2570,12 +2575,17 @@ private lemma psumPart_fullCycleType_eq_cycleTypePsumProduct
    simp only [MvPolynomial.psumPart, cycleType]
  
  
@@ -399,7 +607,15 @@ index 60b0342..4feeb9f 100644
  
  set_option linter.style.maxHeartbeats false in
  set_option maxHeartbeats 800000 in
-@@ -3558,6 +3566,7 @@ noncomputable def schurDimension (N : ℕ) (lam : Fin N → ℕ) : ℚ :=
+@@ -2847,7 +2857,6 @@ private lemma coeff_restrictLastVar (N : ℕ) (p : MvPolynomial (Fin (N + 1)) 
+     simp only [restrictLastVar, MvPolynomial.aeval_C]
+     change MvPolynomial.coeff g (MvPolynomial.C a) = _
+     rw [MvPolynomial.coeff_C, MvPolynomial.coeff_C]
+-    simp only [eq_comm (a := (0 : _ →₀ ℕ))]
+     congr 1; ext1; constructor
+     · rintro rfl; ext i; simp [ext_e, Finsupp.equivFunOnFinite]
+     · intro h; ext j; have := DFunLike.congr_fun h (Fin.castSucc j)
+@@ -3558,6 +3567,7 @@ noncomputable def schurDimension (N : ℕ) (lam : Fin N → ℕ) : ℚ :=
        ((((j : ℕ) : ℚ) - ((i : ℕ) : ℚ)))
  
  
@@ -407,7 +623,7 @@ index 60b0342..4feeb9f 100644
  /-- Evaluating a weight character at all variables equal to one sums the dimensions of its nonzero weight spaces. -/
  theorem Auxiliary.eval_one_eq_weightMultiplicitySum (N : ℕ)
      (M : FDRep k (Matrix.GeneralLinearGroup (Fin N) k)) :
-@@ -3565,7 +3574,7 @@ theorem Auxiliary.eval_one_eq_weightMultiplicitySum (N : ℕ)
+@@ -3565,7 +3575,7 @@ theorem Auxiliary.eval_one_eq_weightMultiplicitySum (N : ℕ)
        (finite_support_weightSpace k N M).toFinset.sum
          (fun μ => (Module.finrank k (weightSpace k N M (fun i => μ i)) : ℚ)) := by
    unfold weightCharacter
@@ -416,7 +632,7 @@ index 60b0342..4feeb9f 100644
    apply Finset.sum_congr rfl
    intro μ _
    rw [MvPolynomial.smul_monomial, smul_eq_mul, mul_one, MvPolynomial.eval_monomial]
-@@ -3831,12 +3840,17 @@ private lemma eval_one_aeval_pow (N : ℕ) (p : MvPolynomial (Fin N) ℚ) :
+@@ -3831,12 +3841,17 @@ private lemma eval_one_aeval_pow (N : ℕ) (p : MvPolynomial (Fin N) ℚ) :
      Polynomial.eval 1 (MvPolynomial.aeval
          (fun i : Fin N => (Polynomial.X : Polynomial ℚ) ^ (i : ℕ)) p)
        = MvPolynomial.eval (fun _ => (1 : ℚ)) p := by
@@ -464,6 +680,19 @@ index b1b6bbe..6dab34a 100644
      rw [Algebra.mul_smul_comm, Algebra.smul_mul_assoc, hb]
  
  omit [IsAlgClosed k] [NeZero (Nat.card G : k)] in
+diff --git a/RepresentationTheory/InductionAndCoinduction.lean b/RepresentationTheory/InductionAndCoinduction.lean
+index 183040b..1ead880 100644
+--- a/RepresentationTheory/InductionAndCoinduction.lean
++++ b/RepresentationTheory/InductionAndCoinduction.lean
+@@ -51,7 +51,7 @@ theorem RepresentationTheory.InductionAndCoinduction.mem_coinducedSpace_iff
+     (ρ : Representation ℂ H V) (f : G → V) :
+     f ∈ Representation.coindV H.subtype ρ ↔
+       ∀ (h : H) (x : G), f (h * x) = ρ h (f x) :=
+-  Representation.mem_coindV H.subtype ρ f
++  Representation.mem_coindV
+ 
+ /-- A function in the coinduced space intertwines left multiplication by a subgroup element with the subgroup action. -/
+ @[source_ref "Chapter5/Definition5.8.1" (role := supporting),
 diff --git a/RepresentationTheory/Module/PartitionComponentsAndTraces.lean b/RepresentationTheory/Module/PartitionComponentsAndTraces.lean
 index 882478f..07f0889 100644
 --- a/RepresentationTheory/Module/PartitionComponentsAndTraces.lean
@@ -547,6 +776,24 @@ index 0000000..98753fa
 +
 +macro_rules
 +  | `(MvPolynomial.coeff $s:term) => `(fun p => p.coeff $s)
+diff --git a/RepresentationTheory/MvPowerSeries/AuxiliaryExponentCoefficients.lean b/RepresentationTheory/MvPowerSeries/AuxiliaryExponentCoefficients.lean
+index 2f44780..51c94f1 100644
+--- a/RepresentationTheory/MvPowerSeries/AuxiliaryExponentCoefficients.lean
++++ b/RepresentationTheory/MvPowerSeries/AuxiliaryExponentCoefficients.lean
+@@ -132,11 +132,11 @@ private theorem one_sub_mul_partialTarget (σ : Equiv.Perm (Fin N)) (S : Finset
+         | inl i =>
+           by_cases h : i = j
+           · subst h; simp; omega
+-          · simp [Ne.symm h]
++          · simp [h]
+         | inr i =>
+           by_cases h : i = σ j
+           · subst h; simp; omega
+-          · simp [Ne.symm h]
++          · simp [h]
+       simp only [if_pos hle]
+       have hA' : (∀ i ∈ insert j S,
+           (d - xyMon N σ j) (Sum.inl i) = (d - xyMon N σ j) (Sum.inr (σ i))) ∧
 diff --git a/RepresentationTheory/PartitionLinearEquivBoundsAndMonoidAlgebra.lean b/RepresentationTheory/PartitionLinearEquivBoundsAndMonoidAlgebra.lean
 index bf6714d..10573a8 100644
 --- a/RepresentationTheory/PartitionLinearEquivBoundsAndMonoidAlgebra.lean
@@ -609,9 +856,41 @@ index 5476907..398ae6c 100644
  
  end
 diff --git a/RepresentationTheory/Permutation/PartitionIndexedAuxiliary.lean b/RepresentationTheory/Permutation/PartitionIndexedAuxiliary.lean
-index f9408ae..a004a71 100644
+index f9408ae..e00cb4b 100644
 --- a/RepresentationTheory/Permutation/PartitionIndexedAuxiliary.lean
 +++ b/RepresentationTheory/Permutation/PartitionIndexedAuxiliary.lean
+@@ -1101,7 +1101,7 @@ theorem objectToAuxiliaryType2_apply_objectValue (T : RepresentationTheory.Symme
+     have hne : (q : Equiv.Perm (Fin n)) ≠ 1 := fun h => hq (Subtype.ext h)
+     have := permutationToAuxiliaryType_inv_mul_ne_objectValue T q.val q.prop hne
+     simp only [objectToAuxiliaryType] at this
+-    rw [if_neg this, mul_zero]
++    rw [if_neg (Ne.symm this), mul_zero]
+   · intro h; exact absurd (Finset.mem_univ _) h
+ 
+ 
+@@ -1126,7 +1126,7 @@ theorem permutationRel_of_objectToAuxiliaryType2_apply_ne_zero (T : Representati
+ 
+     have hdom := permutationRel_inv_mul_of_mem T q.val q.prop
+ 
+-    exact permutationRel_congr rfl heq hdom
++    exact permutationRel_congr rfl heq.symm hdom
+   · simp at hq_term
+ 
+ 
+@@ -1481,11 +1481,11 @@ theorem auxiliaryLinearMap_specifiedElement_ne_zero :
+     rwa [inv_eq_one] at this
+ 
+   simp only [show ∀ (q : ↥(RepresentationTheory.SymmetricGroup.PartitionAuxiliaryConstructions.auxiliaryPartitionPermutationSubgroupA n la)),
+-      (if permutationToAuxiliaryType n la q.val⁻¹ = permutationToAuxiliaryType n la 1 then (1 : ℂ) else 0) =
++      (if permutationToAuxiliaryType n la 1 = permutationToAuxiliaryType n la q.val⁻¹ then (1 : ℂ) else 0) =
+       (if q.val = 1 then 1 else 0) from fun q => by
+         split_ifs with h1 h2 h2
+         · rfl
+-        · exact absurd (h_filter q h1) h2
++        · exact absurd (h_filter q h1.symm) h2
+         · exact absurd (by simp [h2]) h1
+         · rfl] at h0
+ 
 @@ -1512,9 +1512,9 @@ theorem auxiliaryLinearMap_mul_eq_zero
      (a : RepresentationTheory.PartitionAuxiliary.natIndexedType n) :
      auxiliaryLinearMap (n := n) (la := la) (a * v) = 0 := by
@@ -655,7 +934,7 @@ index 4888d90..36de183 100644
        rw [Submodule.coe_smul, Submodule.coe_zero] at hcoe
        exact hcoe
 diff --git a/RepresentationTheory/PermutationPolynomialAuxiliary.lean b/RepresentationTheory/PermutationPolynomialAuxiliary.lean
-index b90a0b5..6dce4fb 100644
+index b90a0b5..c5e5eaf 100644
 --- a/RepresentationTheory/PermutationPolynomialAuxiliary.lean
 +++ b/RepresentationTheory/PermutationPolynomialAuxiliary.lean
 @@ -5,6 +5,7 @@ Authors: mathlib-initiative
@@ -666,8 +945,116 @@ index b90a0b5..6dce4fb 100644
  import RepresentationTheory.Alignment.Attribute
  import RepresentationTheory.PartitionLinearMapVanishing
  set_option backward.isDefEq.respectTransparency false
+@@ -26,7 +27,7 @@ noncomputable def partitionPermutationValue (n : ℕ) (la : Nat.Partition n)
+ noncomputable def permutationPolynomialAuxiliary (n : ℕ) (σ : Equiv.Perm (Fin n)) :
+     MvPolynomial (Fin n) ℂ :=
+   (σ.cycleType.map (MvPolynomial.psum (Fin n) ℂ)).prod *
+-    MvPolynomial.psum (Fin n) ℂ 1 ^ (n - σ.support.card)
++    MvPolynomial.psum (Fin n) ℂ 1 ^ (n - σ.supportFinset.card)
+ /-- The permutation polynomial is unchanged on taking the inverse permutation. -/
+ theorem permutationPolynomialAuxiliary_inv (n : ℕ) (σ : Equiv.Perm (Fin n)) :
+     permutationPolynomialAuxiliary n σ⁻¹ = permutationPolynomialAuxiliary n σ := by
+@@ -34,14 +35,14 @@ theorem permutationPolynomialAuxiliary_inv (n : ℕ) (σ : Equiv.Perm (Fin n)) :
+   rw [Equiv.Perm.cycleType_inv, Equiv.Perm.support_inv]
+ /-- A multiset of natural numbers associated with a permutation. -/
+ noncomputable def permutationNatMultiset (n : ℕ) (σ : Equiv.Perm (Fin n)) : Multiset ℕ :=
+-  σ.cycleType + Multiset.replicate (n - σ.support.card) 1
++  σ.cycleType + Multiset.replicate (n - σ.supportFinset.card) 1
+ /-- The sum of the natural-number multiset associated with a permutation is the ambient size. -/
+ theorem permutationNatMultiset_sum (n : ℕ) (σ : Equiv.Perm (Fin n)) :
+     (permutationNatMultiset n σ).sum = n := by
+   simp only [permutationNatMultiset, Multiset.sum_add, Multiset.sum_replicate]
+   have h1 := σ.sum_cycleType
+-  have h2 : σ.support.card ≤ n :=
+-    (σ.support.card_le_univ).trans_eq (Fintype.card_fin n)
++  have h2 : σ.supportFinset.card ≤ n :=
++    (σ.supportFinset.card_le_univ).trans_eq (Fintype.card_fin n)
+   simp only [smul_eq_mul, mul_one] at *
+   omega
+ /-- An auxiliary family indexed by a partition and a permutation. -/
+@@ -74,12 +75,15 @@ private lemma finsupp_sum_single_iff (n : ℕ) (la : Nat.Partition n) (σ : Equi
+     simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.single_apply,
+       partitionNatFinsupp, Finsupp.coe_equivFunOnFinite_symm] at hj
+     rw [← hj, Finset.sum_filter]
++    exact Finset.sum_congr rfl fun x _ => if_congr eq_comm rfl rfl
+   · intro hall
+     ext j
+     simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.single_apply,
+       partitionNatFinsupp, Finsupp.coe_equivFunOnFinite_symm]
+-    rw [← Finset.sum_filter]
+-    exact hall j
++    have hj := hall j
++    rw [Finset.sum_filter] at hj
++    rw [← hj]
++    exact Finset.sum_congr rfl fun x _ => if_congr eq_comm rfl rfl
+ /-- Expresses the indicated coefficient as the cardinality of the auxiliary family. -/
+ @[source_ref "Chapter5/Theorem5.14.3" (role := supporting)]
+ theorem partitionPolynomialCoeff_eq_card_auxiliary (n : ℕ) (la : Nat.Partition n)
+@@ -103,6 +107,8 @@ theorem partitionPolynomialCoeff_eq_card_auxiliary (n : ℕ) (la : Nat.Partition
+   rw [Nat.card_congr equiv]
+   simp only [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.card_filter]
+   congr
++  funext i
++  exact if_congr eq_comm rfl rfl
+ noncomputable section fixedCosets_helpers
+ open scoped Classical
+ open Finset
+@@ -407,20 +413,20 @@ private abbrev orbitSizes (σ : Equiv.Perm (Fin n)) : Multiset ℕ :=
+ private lemma orbitSizes_eq_permutationNatMultiset (σ : Equiv.Perm (Fin n)) :
+     orbitSizes σ = permutationNatMultiset n σ := by
+   classical
+-  have horbS : ∀ x, x ∈ σ.support → orbOf σ x = (σ.cycleOf x).support := by
++  have horbS : ∀ x, x ∈ σ.supportFinset → orbOf σ x = (σ.cycleOf x).supportFinset := by
+     intro x hx; ext y; simp only [orbOf, mem_filter, mem_univ, true_and]
+     exact (Equiv.Perm.mem_support_cycleOf_iff' (Equiv.Perm.mem_support.mp hx)).symm
+-  have horbF : ∀ x, x ∉ σ.support → orbOf σ x = {x} := by
++  have horbF : ∀ x, x ∉ σ.supportFinset → orbOf σ x = {x} := by
+     intro x hx; ext y; simp only [orbOf, mem_filter, mem_univ, true_and, mem_singleton]
+     exact ⟨fun h => (h.eq_of_left (Equiv.Perm.notMem_support.mp hx)).symm,
+            fun h => h ▸ Equiv.Perm.SameCycle.refl σ x⟩
+-  set F := σ.cycleFactorsFinset.image (fun c => c.support) with hF_def
+-  set G := (univ \ σ.support).image (fun x => ({x} : Finset (Fin n))) with hG_def
++  set F := σ.cycleFactorsFinset.image (fun c => c.supportFinset) with hF_def
++  set G := (univ \ σ.supportFinset).image (fun x => ({x} : Finset (Fin n))) with hG_def
+   have horbit_eq : univ.image (orbOf σ) = F ∪ G := by
+     ext S; simp only [mem_image, mem_univ, true_and, mem_union, hF_def, hG_def]
+     constructor
+     · rintro ⟨x, rfl⟩
+-      by_cases hx : x ∈ σ.support
++      by_cases hx : x ∈ σ.supportFinset
+       · left; rw [horbS x hx]
+         exact ⟨σ.cycleOf x, Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr hx, rfl⟩
+       · right; rw [horbF x hx]
+@@ -429,7 +435,7 @@ private lemma orbitSizes_eq_permutationNatMultiset (σ : Equiv.Perm (Fin n)) :
+       · obtain ⟨y, hy⟩ := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).1.nonempty_support
+         refine ⟨y, ?_⟩
+         rw [horbS y (Equiv.Perm.mem_cycleFactorsFinset_support_le hc hy)]
+-        exact congr_arg Equiv.Perm.support (Equiv.Perm.cycle_is_cycleOf hy hc).symm
++        exact congr_arg Equiv.Perm.supportFinset (Equiv.Perm.cycle_is_cycleOf hy hc).symm
+       · exact ⟨x, horbF x (mem_sdiff.mp hx).2⟩
+   have hdisj : Disjoint F G := by
+     rw [Finset.disjoint_left]; intro S hSF hSG
+@@ -442,15 +448,15 @@ private lemma orbitSizes_eq_permutationNatMultiset (σ : Equiv.Perm (Fin n)) :
+   rw [horbit_eq, Finset.union_val,
+     ← Multiset.add_eq_union_iff_disjoint.mpr (Finset.disjoint_val.mpr hdisj),
+     Multiset.map_add]
+-  have hF_inj : Set.InjOn (fun c : Equiv.Perm (Fin n) => c.support) ↑σ.cycleFactorsFinset := by
++  have hF_inj : Set.InjOn (fun c : Equiv.Perm (Fin n) => c.supportFinset) ↑σ.cycleFactorsFinset := by
+     intro c₁ hc₁ c₂ hc₂ heq
+     have hc₁' : c₁ ∈ σ.cycleFactorsFinset := Finset.mem_coe.mp hc₁
+     have hc₂' : c₂ ∈ σ.cycleFactorsFinset := Finset.mem_coe.mp hc₂
+     have ⟨y, hy⟩ := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc₁').1.nonempty_support
+-    have heq' : c₁.support = c₂.support := heq
++    have heq' : c₁.supportFinset = c₂.supportFinset := heq
+     exact (Equiv.Perm.cycle_is_cycleOf hy hc₁').trans
+       (Equiv.Perm.cycle_is_cycleOf (heq' ▸ hy) hc₂').symm
+-  have hG_inj : Set.InjOn (fun x : Fin n => ({x} : Finset (Fin n))) ↑(univ \ σ.support) := by
++  have hG_inj : Set.InjOn (fun x : Fin n => ({x} : Finset (Fin n))) ↑(univ \ σ.supportFinset) := by
+     intro x _ y _ h; simpa using h
+   rw [Finset.image_val_of_injOn hF_inj, Multiset.map_map,
+     Finset.image_val_of_injOn hG_inj, Multiset.map_map]
 diff --git a/RepresentationTheory/PiTensorProduct/Constructions.lean b/RepresentationTheory/PiTensorProduct/Constructions.lean
-index 937dde8..a324ba3 100644
+index 937dde8..49141ee 100644
 --- a/RepresentationTheory/PiTensorProduct/Constructions.lean
 +++ b/RepresentationTheory/PiTensorProduct/Constructions.lean
 @@ -26,7 +26,7 @@ variable (k : Type) [Field k]
@@ -679,6 +1066,15 @@ index 937dde8..a324ba3 100644
    Set.range (fun u : U => SymmetricPower.tprod k (fun (_ : Fin n) => u))
  
  private lemma sum_powerset_neg_one_pow_card_eq_zero
+@@ -370,7 +370,7 @@ private lemma diag_le_fullDiag [CharZero k] :
+   · subst hn; simp [Finset.sum_empty]
+   · push Not at hn; have hn' : 0 < n := Nat.pos_of_ne_zero hn
+ 
+-    let mm := PiTensorProduct.mapMultilinear k (fun _ : Fin n => V) (fun _ => V)
++    let mm := PiTensorProduct.mapMultilinear k (fun _ : Fin n => V) (fun _ => V) (R₂ := k) (σ₁₂ := RingHom.id k)
+ 
+     set a : Fin (n + 1) → Module.End k (⨂[k] (_ : Fin n), V) :=
+       fun m => ∑ S ∈ (Finset.univ : Finset (Finset (Fin n))).filter
 @@ -391,7 +391,7 @@ private lemma diag_le_fullDiag [CharZero k] :
        apply Finset.sum_congr rfl; intro S _
        set base := S.piecewise (fun _ : Fin n => LinearMap.id) (fun _ => b)
@@ -740,6 +1136,31 @@ index 9ead8ca..fe91e8a 100644
        have h4 : (↑(q • z) : ρ.asModule) = ↑(0 : W) := by rw [h3]
        rwa [Submodule.coe_smul, Submodule.coe_zero, show (↑z : ρ.asModule) = w from rfl] at h4
      intro x
+diff --git a/RepresentationTheory/RepresentationAveragingTrace.lean b/RepresentationTheory/RepresentationAveragingTrace.lean
+index 94aee06..da4102e 100644
+--- a/RepresentationTheory/RepresentationAveragingTrace.lean
++++ b/RepresentationTheory/RepresentationAveragingTrace.lean
+@@ -143,7 +143,7 @@ lemma trace_finsupp_lmapDomain_eq_sum_fixedPoints {k : Type*} [Field k] {ι : Ty
+   rw [LinearMap.trace_eq_matrix_trace k Finsupp.basisSingleOne, Matrix.trace]
+   refine Finset.sum_congr rfl fun x _ => ?_
+   rw [Matrix.diag_apply, LinearMap.toMatrix_apply, Finsupp.coe_basisSingleOne]
+-  simp [Finsupp.lmapDomain_apply, Finsupp.mapDomain_single, Finsupp.single_apply]
++  simp [Finsupp.lmapDomain_apply, Finsupp.mapDomain_single, Finsupp.single_apply, eq_comm]
+ 
+ /-- The trace of a domain map on a monoid algebra is the sum of one over its fixed points. -/
+ lemma trace_monoidAlgebra_mapDomain_eq_sum_fixedPoints {k : Type*} [Field k] {ι : Type*}
+@@ -154,8 +154,9 @@ lemma trace_monoidAlgebra_mapDomain_eq_sum_fixedPoints {k : Type*} [Field k] {ι
+   refine Finset.sum_congr rfl fun x _ ↦ ?_
+   rw [Matrix.diag_apply, LinearMap.toMatrix_apply]
+   rw [MonoidAlgebra.basis_apply, MonoidAlgebra.mapDomainLinearMap_single]
+-  change (Finsupp.single (φ x) 1) x = _
+-  exact Finsupp.single_apply
++  change (Finsupp.single (φ x) (1 : k)) x = _
++  rw [Finsupp.single_apply]
++  exact if_congr eq_comm rfl rfl
+ 
+ /-- An auxiliary result whose formal statement is unavailable. -/
+ lemma auxiliary_theorem {G : Type*} [Group G] [DecidableEq G] (H : Subgroup G) [Fintype H]
 diff --git a/RepresentationTheory/SimpleModule/SubtypeRepresentation.lean b/RepresentationTheory/SimpleModule/SubtypeRepresentation.lean
 index 6c13331..6e33b50 100644
 --- a/RepresentationTheory/SimpleModule/SubtypeRepresentation.lean
@@ -859,7 +1280,7 @@ index af866d3..81c8239 100644
  /-- The square of the group-element sum is zero when the group cardinality vanishes in the field. -/
  lemma groupElementSum_sq (hcard : (Fintype.card G : k) = 0) :
 diff --git a/RepresentationTheory/SymmetricGroup/PartitionCharacterPolynomial.lean b/RepresentationTheory/SymmetricGroup/PartitionCharacterPolynomial.lean
-index b0821e6..9448433 100644
+index b0821e6..1cdb0bc 100644
 --- a/RepresentationTheory/SymmetricGroup/PartitionCharacterPolynomial.lean
 +++ b/RepresentationTheory/SymmetricGroup/PartitionCharacterPolynomial.lean
 @@ -5,6 +5,7 @@ Authors: mathlib-initiative
@@ -889,7 +1310,17 @@ index b0821e6..9448433 100644
        rw [smul_assoc, hx, smul_assoc]
  
    haveI : IsSimpleModule (MonoidAlgebra ℂ (Equiv.Perm (Fin n)))
-@@ -361,7 +362,7 @@ theorem partitionFDRep_iso_iff (n : ℕ) (ν₁ ν₂ : Nat.Partition n) :
+@@ -309,6 +310,9 @@ theorem natCast_auxiliary_eq_trace (n : ℕ) (la : Nat.Partition n)
+   simp only [hb, hr]
+   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+   simp [Finsupp.single_apply, Finset.sum_boole, MulAction.mem_fixedBy]
++  congr 1
++  ext x
++  simp [eq_comm]
+ 
+ private lemma permMod_smul_eq' (n : ℕ) (la : Nat.Partition n)
+     (a : natIndexedType n) (x : partitionIndexedType n la) :
+@@ -361,7 +365,7 @@ theorem partitionFDRep_iso_iff (n : ℕ) (ν₁ ν₂ : Nat.Partition n) :
          φ (a • v) = a • (φ v) := by
        intro a
        induction a using MonoidAlgebra.induction_on with
@@ -898,7 +1329,7 @@ index b0821e6..9448433 100644
          intro v
  
          have e1 : (MonoidAlgebra.of ℂ _ g : natIndexedType n) • v =
-@@ -369,8 +370,8 @@ theorem partitionFDRep_iso_iff (n : ℕ) (ν₁ ν₂ : Nat.Partition n) :
+@@ -369,8 +373,8 @@ theorem partitionFDRep_iso_iff (n : ℕ) (ν₁ ν₂ : Nat.Partition n) :
          have e2 : (MonoidAlgebra.of ℂ _ g : natIndexedType n) • (φ v) =
              auxiliarySubtypePermutationEndomorphism n ν₂ g (φ v) := rfl
          rw [e1, e2, hφ_group g v]
@@ -909,7 +1340,7 @@ index b0821e6..9448433 100644
      exact (isEmpty_linearEquiv_of_ne n ν₁ ν₂ hne).false
        { φ with map_smul' := hφ_smul }
    · rintro rfl; exact ⟨CategoryTheory.Iso.refl _⟩
-@@ -439,70 +440,54 @@ private theorem iSup_isotypicComponent_eq_top (n : ℕ) (mu : Nat.Partition n) :
+@@ -439,70 +443,54 @@ private theorem iSup_isotypicComponent_eq_top (n : ℕ) (mu : Nat.Partition n) :
    exact le_iSup (fun nu => isotypicComponent (natIndexedType n) (partitionIndexedType n mu)
      (partitionSubmodule n nu)) nu
  
@@ -1023,7 +1454,7 @@ index b0821e6..9448433 100644
  
  /-- The family of partition components gives an internal direct sum. -/
  theorem partitionComponent_isInternal (n : ℕ)
-@@ -673,6 +658,7 @@ set_option linter.style.maxHeartbeats false in
+@@ -673,6 +661,7 @@ set_option linter.style.maxHeartbeats false in
  set_option maxHeartbeats 800000 in
  set_option synthInstance.maxHeartbeats 40000 in
  
@@ -1031,7 +1462,7 @@ index b0821e6..9448433 100644
  private lemma multiplicity_eq_spechtMultiplicity (n : ℕ) (mu nu : Nat.Partition n)
      (k : ℕ) (e_R : ↥(isotypicComponent (natIndexedType n) (partitionIndexedType n mu)
        (partitionSubmodule n nu)) ≃ₗ[natIndexedType n] (Fin k → ↥(partitionSubmodule n nu))) :
-@@ -725,7 +711,7 @@ private lemma multiplicity_eq_spechtMultiplicity (n : ℕ) (mu nu : Nat.Partitio
+@@ -725,7 +714,7 @@ private lemma multiplicity_eq_spechtMultiplicity (n : ℕ) (mu nu : Nat.Partitio
        isotypicComponent R U (partitionSubmodule n la) with hD_def
  
      have h_disj : Disjoint C D := by
@@ -1040,7 +1471,7 @@ index b0821e6..9448433 100644
      have h_codisj : Codisjoint C D := by
        rw [codisjoint_iff, eq_top_iff, ← iSup_isotypicComponent_eq_top n mu]
        apply iSup_le; intro la
-@@ -2018,6 +2004,7 @@ theorem eq_of_auxiliaryPartitionPermutationValue_eq (n : ℕ) {μ ν : Nat.Parti
+@@ -2018,6 +2007,7 @@ theorem eq_of_auxiliaryPartitionPermutationValue_eq (n : ℕ) {μ ν : Nat.Parti
    rw [key, h2] at h1
    exact Nat.factorial_ne_zero n (by exact_mod_cast h1)
  
@@ -1048,7 +1479,7 @@ index b0821e6..9448433 100644
  private theorem alternatingKostka_norm_sq_eq_one {n : ℕ} (la : Nat.Partition n) :
      ∑ nu : Nat.Partition n, alternatingKostkaInt la nu ^ 2 = 1 := by
  
-@@ -2125,6 +2112,7 @@ private theorem alternatingKostka_norm_sq_eq_one {n : ℕ} (la : Nat.Partition n
+@@ -2125,6 +2115,7 @@ private theorem alternatingKostka_norm_sq_eq_one {n : ℕ} (la : Nat.Partition n
        intro σ; ext i
        simp [α_fun, auxiliaryPermutationFinsupp, Finsupp.equivFunOnFinite, Finsupp.coe_tsub,
          Pi.sub_apply, Finsupp.coe_add, Pi.add_apply]
@@ -1056,7 +1487,7 @@ index b0821e6..9448433 100644
  
      by_cases hπ : auxiliaryPermutationFinsupp n π ≤ partitionNatFinsupp la + auxiliaryFinsupp n <;>
      by_cases hτ : auxiliaryPermutationFinsupp n τ ≤ partitionNatFinsupp la + auxiliaryFinsupp n
-@@ -2177,11 +2165,11 @@ private theorem alternatingKostka_norm_sq_eq_one {n : ℕ} (la : Nat.Partition n
+@@ -2177,11 +2168,11 @@ private theorem alternatingKostka_norm_sq_eq_one {n : ℕ} (la : Nat.Partition n
      simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
  
      simp_rw [← sq, ← Finset.sum_mul]
@@ -1082,8 +1513,21 @@ index a47e11c..f97a0dc 100644
    rw [← mul_assoc, mul_perm_eq_self_of_mem p hp]
  
  open Pointwise in
+diff --git a/RepresentationTheory/SymmetricGroupAlgebra/SignTwist.lean b/RepresentationTheory/SymmetricGroupAlgebra/SignTwist.lean
+index c12834a..e64bff4 100644
+--- a/RepresentationTheory/SymmetricGroupAlgebra/SignTwist.lean
++++ b/RepresentationTheory/SymmetricGroupAlgebra/SignTwist.lean
+@@ -140,7 +140,7 @@ theorem signTwistAlgHom_map_span_singleton (n : ℕ) (a : RepresentationTheory.P
+     Ideal.map (signTwistAlgHom n) (Ideal.span {a})
+       = Ideal.span {signTwistAlgHom n a} := by
+   rw [Ideal.map_span, Set.image_singleton]
+-
++  rfl
+ 
+ 
+ /-- The sign twist sends the indicated partition-indexed element to a sign-weighted sum over all finite permutations. -/
 diff --git a/RepresentationTheory/SymmetricPolynomials/Alternant.lean b/RepresentationTheory/SymmetricPolynomials/Alternant.lean
-index 84c5b85..881e32b 100644
+index 84c5b85..e0a8547 100644
 --- a/RepresentationTheory/SymmetricPolynomials/Alternant.lean
 +++ b/RepresentationTheory/SymmetricPolynomials/Alternant.lean
 @@ -5,6 +5,7 @@ Authors: mathlib-initiative
@@ -1103,8 +1547,61 @@ index 84c5b85..881e32b 100644
      omega
    rw [h1, Matrix.det_permute', Matrix.det_vandermonde]
    have hu : IsUnit (↑↑(@Fin.revPerm N).sign : MvPolynomial (Fin N) ℚ) :=
+@@ -482,14 +485,14 @@ theorem coeff_det_alternantMatrix_of_strictAnti {N : ℕ}
+       subst heq
+       have hident : Finsupp.equivFunOnFinite.symm (e ∘ ⇑(1 : Equiv.Perm (Fin N)).symm) =
+           Finsupp.equivFunOnFinite.symm e := (key 1).2 (by rfl)
+-      rw [if_pos hident]
++      rw [if_pos hident.symm]
+       simp
+-    · intro σ _ hne; simp only [key]; split_ifs with h
++    · intro σ _ hne; simp only [eq_comm (a := Finsupp.equivFunOnFinite.symm e'), key]; split_ifs with h
+       · exact absurd (unique σ h).2 hne
+       · exact smul_zero _
+     · intro h; exact absurd (Finset.mem_univ _) h
+   · exact Finset.sum_eq_zero fun σ _ => by
+-      simp only [key]; split_ifs with h
++      simp only [eq_comm (a := Finsupp.equivFunOnFinite.symm e'), key]; split_ifs with h
+       · exact absurd (unique σ h).1 heq
+       · exact smul_zero _
+ 
+diff --git a/RepresentationTheory/TensorPower.lean b/RepresentationTheory/TensorPower.lean
+index 8bbdab0..06fc39d 100644
+--- a/RepresentationTheory/TensorPower.lean
++++ b/RepresentationTheory/TensorPower.lean
+@@ -128,7 +128,7 @@ private theorem map_piecewise_neg_smul_eq (n : ℕ) (f : Module.End k V) (c : k)
+     · simp [hj]
+     · simp [hj]
+ 
+-  set ml := PiTensorProduct.mapMultilinear k (fun _ : Fin n => V) (fun _ : Fin n => V)
++  set ml := PiTensorProduct.mapMultilinear k (fun _ : Fin n => V) (fun _ : Fin n => V) (R₂ := k) (σ₁₂ := RingHom.id k)
+   have h_lhs : PiTensorProduct.map (R := k)
+       (s.piecewise (fun _ : Fin n => f)
+         (fun _ : Fin n => (-c) • (1 : Module.End k V))) =
+@@ -166,7 +166,7 @@ theorem piTensorProductMap_sub_smul_one_eq_auxiliary_sum (n : ℕ)
+       ∑ i ∈ Finset.range (n + 1), c ^ i • auxiliaryEndomorphismByIndex k n f i := by
+   classical
+ 
+-  set ml := PiTensorProduct.mapMultilinear k (fun _ : Fin n => V) (fun _ : Fin n => V)
++  set ml := PiTensorProduct.mapMultilinear k (fun _ : Fin n => V) (fun _ : Fin n => V) (R₂ := k) (σ₁₂ := RingHom.id k)
+   have h_eq : (fun _ : Fin n => f - c • (1 : Module.End k V))
+       = (fun _ : Fin n => f) + (fun _ : Fin n => (-c) • (1 : Module.End k V)) := by
+     funext i; simp [neg_smul, sub_eq_add_neg]
+diff --git a/RepresentationTheory/TensorProducts/Auxiliary.lean b/RepresentationTheory/TensorProducts/Auxiliary.lean
+index 63b05a3..3647d7c 100644
+--- a/RepresentationTheory/TensorProducts/Auxiliary.lean
++++ b/RepresentationTheory/TensorProducts/Auxiliary.lean
+@@ -174,7 +174,7 @@ private lemma multilinear_polarization (f : Fin n → Module.End k V) :
+       ((-1 : k) ^ (n - S.card)) •
+         PiTensorProduct.map (fun (_ : Fin n) => ∑ i ∈ S, f i) := by
+   classical
+-  set F := PiTensorProduct.mapMultilinear k (fun _ : Fin n => V) (fun _ => V)
++  set F := PiTensorProduct.mapMultilinear k (fun _ : Fin n => V) (fun _ => V) (R₂ := k) (σ₁₂ := RingHom.id k)
+   conv_rhs =>
+     arg 2; ext S
+     rw [show (-1 : k) ^ (n - S.card) • PiTensorProduct.map (fun _ => ∑ i ∈ S, f i) =
 diff --git a/RepresentationTheory/YoungDiagram/PartitionFormulas.lean b/RepresentationTheory/YoungDiagram/PartitionFormulas.lean
-index a4ddced..4e2cf0b 100644
+index a4ddced..127585d 100644
 --- a/RepresentationTheory/YoungDiagram/PartitionFormulas.lean
 +++ b/RepresentationTheory/YoungDiagram/PartitionFormulas.lean
 @@ -5,6 +5,7 @@ Authors: mathlib-initiative
@@ -1115,6 +1612,15 @@ index a4ddced..4e2cf0b 100644
  import RepresentationTheory.Combinatorics.PartitionPolynomialAuxiliary
  import RepresentationTheory.Combinatorics.YoungDiagram.CornerStatistics
  import RepresentationTheory.Alignment.Attribute
+@@ -399,7 +400,7 @@ private lemma coeff_sum_X_pow_eq_multinomial (N n : ℕ) (γ : Fin N → ℕ)
+           = MvPolynomial.C ((Nat.multinomial Finset.univ k : ℚ)) from
+         (map_natCast MvPolynomial.C _).symm,
+       MvPolynomial.coeff_C_mul, RepresentationTheory.SymmetricPolynomials.Alternant.prod_X_pow_eq_monomial, MvPolynomial.coeff_monomial,
+-      if_neg (fun h => hkne (Finsupp.equivFunOnFinite.symm.injective h)), mul_zero]
++      if_neg (fun h => hkne (Finsupp.equivFunOnFinite.symm.injective h.symm)), mul_zero]
+   · intro hmem
+     exact absurd (Finset.mem_piAntidiag.mpr ⟨hγ, fun i _ => Finset.mem_univ i⟩) hmem
+ 
 @@ -490,7 +491,7 @@ theorem auxiliary_partition_value_eq_descPochhammer_determinant_formula
    rw [hD, Finset.sum_mul, MvPolynomial.coeff_sum, hdet, Finset.mul_sum]
    refine Finset.sum_congr rfl (fun σ _ => ?_)
@@ -1124,3 +1630,15 @@ index a4ddced..4e2cf0b 100644
    rw [MvPolynomial.coeff_smul, MvPolynomial.coeff_monomial_mul', one_mul,
        mul_smul_comm]
    congr 1
+diff --git a/lakefile.toml b/lakefile.toml
+index 23c2ee7..96f85c5 100644
+--- a/lakefile.toml
++++ b/lakefile.toml
+@@ -1,6 +1,7 @@
+ name = "RepresentationTheoryFormalization"
+ version = "0.1.0"
+ defaultTargets = ["RepresentationTheory"]
++allowNonModules = true
+ enableArtifactCache = true
+ 
+ [leanOptions]

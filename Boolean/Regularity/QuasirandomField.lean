@@ -625,7 +625,7 @@ lemma basis_sum_ne_zero {k L : ℕ} {F : Type} [Field F] [Module (ZMod 2) F]
     by_cases h : j = j0
     · subst h; simp
     · rw [ite_eq_right h, ite_eq_right]
-      exact fun hc => h (Fin.castLE_injective hLk hc)
+      exact fun hc => h (Fin.castLE_injective hLk hc.symm)
   have hrepr : B.repr (∑ j ∈ S, B (Fin.castLE hLk j)) (Fin.castLE hLk j0) = 1 := by
     rw [map_sum, Finset.sum_apply', Finset.sum_congr rfl hpt, Finset.sum_ite_eq' S j0]
     simp [hj0]

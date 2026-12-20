@@ -61,7 +61,8 @@ lemma eq_affinePart_of_hasDegreeAtMost_one
   ext S
   by_cases hS0 : S = ∅
   · subst hS0
-    simp [Gaussian.SmallBall.affinePart, MultilinearPoly.const, MultilinearPoly.coord]
+    simp [Gaussian.SmallBall.affinePart, MultilinearPoly.const, MultilinearPoly.coord,
+      Finset.empty_ne_singleton]
   · by_cases hS1 : ∃ i : Fin n, S = ({i} : Finset (Fin n))
     · rcases hS1 with ⟨i, rfl⟩
       simp [Gaussian.SmallBall.affinePart, MultilinearPoly.const, MultilinearPoly.coord]

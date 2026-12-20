@@ -160,7 +160,7 @@ theorem ornsteinUhlenbeck'_mem_Ioo_of_gaussianMean_mem_Ioo
   have hvσ : vσ ≠ 0 := by
     intro h
     have hsq : σ ^ 2 = 0 := by
-      exact congrArg Subtype.val h
+      exact congrArg NNReal.toReal h
     exact hσne (sq_eq_zero_iff.mp hsq)
 
   let A : (Fin n → ℝ) → (Fin n → ℝ) := fun z i => ρ * x i + σ * z i

@@ -28,7 +28,7 @@ theorem completeGraph_internalEdgeCount
   let K : SimpleGraph Q := SimpleGraph.comap (fun v : Q => v.1) (⊤ : SimpleGraph V)
   have hK : K.edgeFinset = (⊤ : SimpleGraph Q).edgeFinset := by
     ext e
-    induction e using Sym2.ind with | h v w =>
+    induction e using Sym2.ind with | mk v w =>
       simp [K, SimpleGraph.comap_adj]
   change K.edgeFinset.card = Q.card.choose 2
   rw [hK, SimpleGraph.card_edgeFinset_top_eq_card_choose_two]

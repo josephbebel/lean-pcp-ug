@@ -1408,10 +1408,10 @@ theorem edgeProb_mul_le_innerAvg_of_degree {n ell : ℕ} (hell : 2 ≤ ell) (hn 
     have hd2 := (mem_grAmbient.1 h2).2
     have e1 : Grassmann.MZ.colIndicator ell 𝓛 t.1 = 1 := by
       unfold Grassmann.MZ.colIndicator
-      rw [if_pos ⟨hd1, h𝓛.1⟩]
+      rw [if_pos ⟨by rw [← Matrix.finrank_range_mulVecLin]; exact hd1, h𝓛.1⟩]
     have e2 : Grassmann.MZ.colIndicator ell 𝓛 (t.1 + t.2.1 * t.2.2) = 1 := by
       unfold Grassmann.MZ.colIndicator
-      rw [if_pos ⟨hd2, h𝓛.2⟩]
+      rw [if_pos ⟨by rw [← Matrix.finrank_range_mulVecLin]; exact hd2, h𝓛.2⟩]
     rw [e1, e2, mul_one]
   -- (b) the fibre lower bound, summed over the edges
   have hcard : glCard ell * 2 ^ (ell - 1) * E.card ≤ S.card := by

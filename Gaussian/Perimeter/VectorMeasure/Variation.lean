@@ -264,7 +264,7 @@ theorem exists_measurableFinpartition_inter_left
         have : x ∉ f u := by simp only [hempty, Set.mem_empty_iff_false, not_false_eq_true]
         exact this ⟨hxu, hx⟩
       have hu_filter : u ∈ Q.P.parts.filter (fun u => f u ≠ ∅) := by
-        simp [Finset.mem_filter, hu, hne]
+        exact Finset.mem_filter.2 ⟨hu, hne⟩
       have ha : f u ∈ partsS := by
         exact Finset.mem_image.2 ⟨u, hu_filter, rfl⟩
       have hxfu : x ∈ f u := ⟨hxu, hx⟩

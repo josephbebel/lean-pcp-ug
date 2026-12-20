@@ -186,7 +186,7 @@ theorem Eq29.SecondRowRouting.eq29AmbientResidualEquiv_apply_exact_w
         (NormalForm.BlockCounts.fourwiseIntersectionCount A)
         (NormalForm.BlockCounts.firstThreeIntersectionCount A + 0 + 0 + 0)
         v deltaTail omega1 omega2 gamma gammaBar w psi7b i0) := by
-  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting]
+  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting.eq_def]
   exact Eq29.SecondRowRouting.eq29ResidualRouting_abstract_exact_pureRight
     _ _ _ _ _ _ _ _ _ _ _ _ _ _
     (Eq29.AmbientRenaming.vBlockBasisIndexEquiv A) _
@@ -225,7 +225,7 @@ theorem Eq29.SecondRowRouting.eq29AmbientResidualEquiv_apply_exact_psi7b
         (NormalForm.BlockCounts.fourwiseIntersectionCount A)
         (NormalForm.BlockCounts.firstThreeIntersectionCount A + 0 + 0 + 0)
         v deltaTail omega1 omega2 gamma gammaBar w psi7b i0) := by
-  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting]
+  simp only [Eq29.AmbientRenaming.eq29AmbientResidualEquivOfSplitsWithRouting.eq_def]
   exact Eq29.SecondRowRouting.eq29ResidualRouting_abstract_exact_psi7b
     _ _ _ _ _ _ _ _ _ _ _ _ _ _
     (Eq29.AmbientRenaming.vBlockBasisIndexEquiv A) _

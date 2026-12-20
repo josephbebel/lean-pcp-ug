@@ -213,7 +213,10 @@ theorem hybridDerivative_composition
     simp [Finsupp.single_apply]
     apply Finset.sum_congr rfl
     intro X hX
-    by_cases he : restrictionFrequency X V₂ W₂ = Y <;> simp [he]
+    by_cases he : restrictionFrequency X V₂ W₂ = Y
+    · simp [he]
+    · have he' : ¬ Y = restrictionFrequency X V₂ W₂ := fun h => he h.symm
+      simp [he, he']
   change (∑ X ∈ Finset.univ.filter (fun X : W₂ →ₗ[K] (V ⧸ V₂) =>
       derivativeRetained X (V₁.map V₂.mkQ) (W₁.comap W₂.subtype)),
       semanticCoeff ψ hψ (hybridDerivative ψ hψ V₂ W₂ T f) X *

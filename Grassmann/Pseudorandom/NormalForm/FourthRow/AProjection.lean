@@ -249,7 +249,7 @@ theorem linearIndependentSpanBasis_block_surjective
       rw [Finsupp.smul_apply, hcwitVal k₀ k, Finsupp.single_apply]
       by_cases hk : k₀ = k
       · subst hk; simp
-      · rw [ite_eq_right (fun h => hk (hg h)), ite_eq_right hk, smul_zero]
+      · rw [ite_eq_right (fun h => hk (hg h).symm), ite_eq_right hk, smul_zero]
     rw [Finset.sum_congr rfl hval]
     by_cases hk : k ∈ x.support
     · rw [Finset.sum_ite_eq' x.support k]; simp [hk]

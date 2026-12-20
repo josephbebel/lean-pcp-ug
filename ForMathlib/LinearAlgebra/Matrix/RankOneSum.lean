@@ -18,7 +18,7 @@ theorem rank_vecMulVec_of_ne_zero {u : m → K} {v : n → K} (hu : u ≠ 0) (hv
   refine le_antisymm (rank_vecMulVec_le u v) ?_
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hu
   obtain ⟨j, hj⟩ := Function.ne_iff.mp hv
-  rw [Nat.succ_le_iff, rank_eq_finrank_span_cols, Module.finrank_pos_iff_exists_ne_zero]
+  rw [Nat.succ_le_iff, ← Matrix.finrank_span_range_col, Module.finrank_pos_iff_exists_ne_zero]
   refine ⟨⟨(vecMulVec u v).col j, Submodule.subset_span (Set.mem_range_self j)⟩, ?_⟩
   intro h
   have hz := congrFun (congrArg Subtype.val h) i

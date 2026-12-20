@@ -222,7 +222,7 @@ theorem decodeCoefficientBox_encode {K : Type} [Field K] [Fintype K] {n dd : ℕ
     intro x hx
     by_cases hxs : coeffBoxMonomial x = s
     · simp [hxs, hs]
-    · simp [hxs]
+    · simp [hxs, Ne.symm hxs]
   · have hsupp : s ∈ P.support := MvPolynomial.mem_support_iff.mpr hs
     have hsi : ∀ i, s i ≤ dd := fun i =>
       (by
@@ -243,7 +243,7 @@ theorem decodeCoefficientBox_encode {K : Type} [Field K] [Fintype K] {n dd : ℕ
     · intro x _ hx
       have hne : coeffBoxMonomial x ≠ s := fun h =>
         hx (coeffBoxMonomial_injective (h.trans he.symm))
-      simp [hne]
+      simp [hne, Ne.symm hne]
     · simp
 
 /-- A fixed enumeration of the coefficient box.  Its only role is wire placement: changing this
@@ -1140,7 +1140,7 @@ theorem curveOfCoeffs_curveCoeffs {m : ℕ} (k : ℕ) (c : Fin m → MvPolynomia
             else 0) := by
     simp only [curveOfCoeffs, MvPolynomial.coeff_sum, MvPolynomial.C_mul_X_pow_eq_monomial,
       MvPolynomial.coeff_monomial, curveCoeffs]
-    exact Finset.sum_congr rfl fun i _ => by rw [if_congr (hsingle i) rfl rfl]
+    exact Finset.sum_congr rfl fun i _ => by rw [if_congr (eq_comm.trans (hsingle i)) rfl rfl]
   rw [hcoeff]
   by_cases hle : e ≤ k
   · rw [Finset.sum_eq_single (⟨e, Nat.lt_succ_of_le hle⟩ : Fin (k + 1))]

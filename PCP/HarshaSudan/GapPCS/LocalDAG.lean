@@ -369,7 +369,7 @@ theorem sliceCoord_localSelector (fs : Fin N → F) (hfs : Function.Injective fs
         MvPolynomial.C ((fs i' - fs j)⁻¹ * (fs i - fs j)) := by
     rw [localSelector, sliceCoord, map_prod]
     refine Finset.prod_congr rfl fun j _ => ?_
-    simp [sliceCoord, map_mul, map_sub, mul_comm]
+    simp [sliceCoord, map_mul, map_sub, mul_comm, MvPolynomial.bind₁_X_right]
   rw [hprod]
   by_cases hii : i' = i
   · subst hii
@@ -406,7 +406,7 @@ theorem localNodeSlice_bundleLocalNodes (fs : Fin N → F) (hfs : Function.Injec
         simp
       rw [show ((Fin.cases (MvPolynomial.C (fs i)) MvPolynomial.X :
         Fin (M + 1) → MvPolynomial (Fin M) F) ∘ Fin.succ) = MvPolynomial.X from hX]
-      simp
+      simp [MvPolynomial.bind₁_X_left]
   rw [Finset.sum_congr rfl fun i' _ => hterm i']
   simp
 

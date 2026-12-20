@@ -47,7 +47,7 @@ local instance instNormedAddCommGroupC0C1cDense : NormedAddCommGroup (C₀(E, �
   ZeroAtInftyContinuousMap.instNormedAddCommGroup
 
 lemma isCompact_closure_support_toContinuousMap (f : C_c(E, ℝ)) :
-    IsCompact (closure (Function.support (f : C(E, ℝ)))) := by
+    IsCompact (closure (Function.support (ContinuousMap.ofClass f))) := by
   simpa [HasCompactSupport, tsupport] using (f.hasCompactSupport' : HasCompactSupport (f : E → ℝ))
 
 lemma exists_closedBall_subset_of_isCompact {K : Set E} (hK : IsCompact K) :
@@ -58,7 +58,7 @@ lemma exists_closedBall_subset_of_isCompact {K : Set E} (hK : IsCompact K) :
 /-- Every `C_c` function on `ℝⁿ` is approximated in `C₀` norm within any `ε > 0` by a `C¹_c`
 function, namely its convolution with a normalized smooth bump of small radius. -/
 lemma exists_c1c_norm_sub_lt_of_cc (f : C_c(E, ℝ)) {ε : ℝ} (hε : 0 < ε) :
-    ∃ φ : C1cScalar n, ‖(f : C₀(E, ℝ)) - C1cScalar.toC0 (n := n) φ‖ < ε := by
+    ∃ φ : C1cScalar n, ‖(ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ‖ < ε := by
   classical
   borelize E
   let μ : MeasureTheory.Measure E := .addHaar
@@ -169,19 +169,19 @@ lemma exists_c1c_norm_sub_lt_of_cc (f : C_c(E, ℝ)) {ε : ℝ} (hε : 0 < ε) :
   refine ⟨φ, ?_⟩
 
   -- Convert pointwise bound to a `C₀`-norm bound.
-  have hnorm : ‖((f : C₀(E, ℝ)) - C1cScalar.toC0 (n := n) φ).toBCF‖ ≤ ε / 2 := by
+  have hnorm : ‖((ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ).toBCF‖ ≤ ε / 2 := by
     refine (BoundedContinuousFunction.norm_le
-      (f := ((f : C₀(E, ℝ)) - C1cScalar.toC0 (n := n) φ).toBCF) (le_of_lt hε2)).2 ?_
+      (f := ((ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ).toBCF) (le_of_lt hε2)).2 ?_
     intro x
     have h := hdist x
     have h' : ‖g x - f x‖ ≤ ε / 2 := by
       simpa [dist_eq_norm] using h
-    have : ‖((f : C₀(E, ℝ)) - C1cScalar.toC0 (n := n) φ) x‖ ≤ ε / 2 := by
+    have : ‖((ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ) x‖ ≤ ε / 2 := by
       have h'' : ‖f x - g x‖ ≤ ε / 2 := by
         simpa [norm_sub_rev] using h'
       simpa [C1cScalar.toC0, φ, g, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h''
     simpa using this
-  have : ‖(f : C₀(E, ℝ)) - C1cScalar.toC0 (n := n) φ‖ ≤ ε / 2 := by
+  have : ‖(ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ‖ ≤ ε / 2 := by
     simpa using hnorm
   exact lt_of_le_of_lt this (half_lt_self hε)
 
@@ -193,7 +193,7 @@ replaced by `C¹_c` bumps (`C1cScalar.exists_c1c_of_cc_pairwiseDisjoint_tsupport
 lemma exists_c1c_norm_sub_lt_of_cc_tsupport_subset_cthickening
     (f : C_c(E, ℝ)) {ε δ : ℝ} (hε : 0 < ε) (hδ : 0 < δ) :
     ∃ φ : C1cScalar n,
-      ‖(f : C₀(E, ℝ)) - C1cScalar.toC0 (n := n) φ‖ < ε ∧
+      ‖(ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ‖ < ε ∧
         tsupport (φ : E → ℝ) ⊆ _root_.Metric.cthickening δ (tsupport (f : E → ℝ)) := by
   classical
   borelize E
@@ -325,19 +325,19 @@ lemma exists_c1c_norm_sub_lt_of_cc_tsupport_subset_cthickening
   let φ : C1cScalar n := ⟨g, hg_smooth, hg_comp⟩
   refine ⟨φ, ?_, ?_⟩
   · -- convert pointwise bound to a `C₀`-norm bound as in `exists_c1c_norm_sub_lt_of_cc`
-    have hnorm : ‖((f : C₀(E, ℝ)) - C1cScalar.toC0 (n := n) φ).toBCF‖ ≤ ε / 2 := by
+    have hnorm : ‖((ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ).toBCF‖ ≤ ε / 2 := by
       refine (BoundedContinuousFunction.norm_le
-        (f := ((f : C₀(E, ℝ)) - C1cScalar.toC0 (n := n) φ).toBCF) (le_of_lt hε2)).2 ?_
+        (f := ((ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ).toBCF) (le_of_lt hε2)).2 ?_
       intro x
       have h := hdist x
       have h' : ‖g x - f x‖ ≤ ε / 2 := by
         simpa [dist_eq_norm] using h
-      have : ‖((f : C₀(E, ℝ)) - C1cScalar.toC0 (n := n) φ) x‖ ≤ ε / 2 := by
+      have : ‖((ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ) x‖ ≤ ε / 2 := by
         have h'' : ‖f x - g x‖ ≤ ε / 2 := by
           simpa [norm_sub_rev] using h'
         simpa [C1cScalar.toC0, φ, g, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h''
       simpa using this
-    have : ‖(f : C₀(E, ℝ)) - C1cScalar.toC0 (n := n) φ‖ ≤ ε / 2 := by
+    have : ‖(ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ‖ ≤ ε / 2 := by
       simpa using hnorm
     exact lt_of_le_of_lt this (half_lt_self hε)
   · -- support control
@@ -355,8 +355,8 @@ theorem denseRange_toC0 :
   refine ⟨φ, ?_⟩
   have htri :
       dist f (C1cScalar.toC0 (n := n) φ) ≤
-        dist f (g : C₀(E, ℝ)) + dist (g : C₀(E, ℝ)) (C1cScalar.toC0 (n := n) φ) := by
-    simpa using dist_triangle f (g : C₀(E, ℝ)) (C1cScalar.toC0 (n := n) φ)
+        dist f (ZeroAtInftyContinuousMap.ofClass g) + dist (ZeroAtInftyContinuousMap.ofClass g) (C1cScalar.toC0 (n := n) φ) := by
+    simpa using dist_triangle f (ZeroAtInftyContinuousMap.ofClass g) (C1cScalar.toC0 (n := n) φ)
   have : dist f (C1cScalar.toC0 (n := n) φ) < ε / 2 + ε / 2 := by
     refine lt_of_le_of_lt htri ?_
     exact add_lt_add_of_lt_of_lt (by simpa [dist_eq_norm] using hg) (by simpa [dist_eq_norm] using hφ)

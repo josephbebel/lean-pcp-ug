@@ -40,7 +40,7 @@ theorem tailDegree_single_zero {n : ℕ} (e : ℕ) :
   intro i _
   rw [Finsupp.single_apply, ite_eq_right_iff]
   intro h
-  exact absurd h.symm (Fin.succ_ne_zero i)
+  exact absurd h (Fin.succ_ne_zero i)
 
 theorem tailDegree_single_succ {n : ℕ} (i : Fin n) (e : ℕ) :
     tailDegree (Finsupp.single i.succ e) = e := by

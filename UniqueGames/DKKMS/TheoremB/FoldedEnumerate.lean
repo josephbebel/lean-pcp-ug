@@ -475,7 +475,7 @@ theorem canon_eq_of_rel (hthin : inst.PairwiseThin) {p q : PVertex inst k ell}
     (h : PFoldRel p q) : canon hthin p = canon hthin q := by
   have hcongr : ((repList hthin k ell).find? fun r => decide (PFoldRel r p))
       = (repList hthin k ell).find? fun r => decide (PFoldRel r q) := by
-    refine List.find?_congr ?_
+    refine List.find?_congr rfl ?_
     intro r _
     have : PFoldRel r p ↔ PFoldRel r q :=
       ⟨fun hr => hr.trans hthin h, fun hr => hr.trans hthin h.symm⟩

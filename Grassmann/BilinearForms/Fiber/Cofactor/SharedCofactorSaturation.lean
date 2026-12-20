@@ -179,14 +179,14 @@ theorem tensor_sharedCofactor_RWindow_saturation {p q r r' : ℕ}
   have hBA := hsub EA hs.2.1 hmapA
   have hBA' := hsub EA' hs'.2.1 hmapA'
   have hrBb : Bb.rank = 2 := by
-    rw [Matrix.rank_eq_finrank_span_row, hshared.1, ← Matrix.rank_eq_finrank_span_row]
+    rw [← Matrix.finrank_span_range_row, hshared.1, Matrix.finrank_span_range_row]
     exact hs.2.2
   have hcolEq : Submodule.span F2 (Set.range Bb.col) =
       Submodule.span F2 ({b.val,b'.val} : Set (Fin q → F2)) := by
     apply Submodule.eq_of_le_of_finrank_le hshared.2
     have hc := finrank_span_finset_le_card (R := F2) ({b.val,b'.val} : Finset (Fin q → F2))
     simp only [Finset.coe_insert, Finset.coe_singleton] at hc
-    rw [← Matrix.rank_eq_finrank_span_cols, hrBb]
+    rw [Matrix.finrank_span_range_col, hrBb]
     exact hc.trans Finset.card_le_two
   let QB := Submodule.span F2 (Set.range B.col)
   have hcolLift : Submodule.span F2 (Set.range Bb.col) ≤ QB := by
@@ -220,17 +220,17 @@ theorem tensor_sharedCofactor_RWindow_saturation {p q r r' : ℕ}
     have hlo := Submodule.finrank_mono hQ
     change Module.finrank F2 (Submodule.span F2 (Set.range B.row)) ≤
       Module.finrank F2 (Submodule.span F2 (Set.range (tensorFlattenUV p q r A).row)) at hup
-    rw [← Matrix.rank_eq_finrank_span_row, ← Matrix.rank_eq_finrank_span_row, hs.1] at hup
+    rw [Matrix.finrank_span_range_row, Matrix.finrank_span_range_row, hs.1] at hup
     change Module.finrank F2 (Submodule.span F2 (Set.range (tensorFlattenV p q r A).col)) ≤
       Module.finrank F2 (Submodule.span F2 (Set.range B.col)) at hlo
-    rw [← Matrix.rank_eq_finrank_span_cols, ← Matrix.rank_eq_finrank_span_cols] at hlo
+    rw [Matrix.finrank_span_range_col, Matrix.finrank_span_range_col] at hlo
     omega
   refine ⟨hrB, Submodule.eq_of_le_of_finrank_eq hBA ?_, Submodule.eq_of_le_of_finrank_eq hBA' ?_⟩
   · change Module.finrank F2 (Submodule.span F2 (Set.range B.row)) =
       Module.finrank F2 (Submodule.span F2 (Set.range (tensorFlattenUV p q r A).row))
-    rw [← Matrix.rank_eq_finrank_span_row, ← Matrix.rank_eq_finrank_span_row, hrB, hs.1]
+    rw [Matrix.finrank_span_range_row, Matrix.finrank_span_range_row, hrB, hs.1]
   · change Module.finrank F2 (Submodule.span F2 (Set.range B.row)) =
       Module.finrank F2 (Submodule.span F2 (Set.range (tensorFlattenUV p q r A').row))
-    rw [← Matrix.rank_eq_finrank_span_row, ← Matrix.rank_eq_finrank_span_row, hrB, hs'.1]
+    rw [Matrix.finrank_span_range_row, Matrix.finrank_span_range_row, hrB, hs'.1]
 
 end Grassmann.BilinearForms

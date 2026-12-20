@@ -461,7 +461,7 @@ theorem eq_rowIndicator_or_colIndicator_three
     refine ⟨1, ?_⟩
     have hrep1 : ∀ π : Equiv.Perm (Fin 3), π = a ∨ π = r ∨ π = c ∨ π = e ∨ π = b ∨ π = d := by
       intro π
-      simpa [or_comm, or_left_comm, or_assoc] using hrep π
+      rcases hrep π with h | h | h | h | h | h <;> simp only [h, eq_self_iff_true, true_or, or_true]
     exact column_indicator_of_pair_equalities f 1 a r c e b d hrep1
       ⟨hR1.2.1, hR1.1, hR1.2.2⟩ hbool
       (by decide)
@@ -474,7 +474,7 @@ theorem eq_rowIndicator_or_colIndicator_three
     refine ⟨2, ?_⟩
     have hrep2 : ∀ π : Equiv.Perm (Fin 3), π = b ∨ π = c ∨ π = r ∨ π = d ∨ π = e ∨ π = a := by
       intro π
-      simpa [or_comm, or_left_comm, or_assoc] using hrep π
+      rcases hrep π with h | h | h | h | h | h <;> simp only [h, eq_self_iff_true, true_or, or_true]
     exact column_indicator_of_pair_equalities f 2 b c r d e a hrep2
       ⟨hR2.2.1, hR2.2.2, hR2.1⟩ hbool
       (by decide)
@@ -486,7 +486,7 @@ theorem eq_rowIndicator_or_colIndicator_three
   · left
     have hrep0 : ∀ π : Equiv.Perm (Fin 3), π = r ∨ π = a ∨ π = b ∨ π = c ∨ π = e ∨ π = d := by
       intro π
-      simpa [or_comm, or_left_comm, or_assoc] using hrep π
+      rcases hrep π with h | h | h | h | h | h <;> simp only [h, eq_self_iff_true, true_or, or_true]
     exact row_indicator_of_pair_equalities f r a b c e d hrep0 hC0 hbool 0
       (by decide)
       (by decide)
@@ -497,7 +497,7 @@ theorem eq_rowIndicator_or_colIndicator_three
   · left
     have hrep1 : ∀ π : Equiv.Perm (Fin 3), π = a ∨ π = r ∨ π = c ∨ π = d ∨ π = b ∨ π = e := by
       intro π
-      simpa [or_comm, or_left_comm, or_assoc] using hrep π
+      rcases hrep π with h | h | h | h | h | h <;> simp only [h, eq_self_iff_true, true_or, or_true]
     exact row_indicator_of_pair_equalities f a r c d b e hrep1
       ⟨hC1.2.1, hC1.1, hC1.2.2⟩ hbool 1
       (by decide)
@@ -509,7 +509,7 @@ theorem eq_rowIndicator_or_colIndicator_three
   · left
     have hrep2 : ∀ π : Equiv.Perm (Fin 3), π = b ∨ π = c ∨ π = r ∨ π = e ∨ π = d ∨ π = a := by
       intro π
-      simpa [or_comm, or_left_comm, or_assoc] using hrep π
+      rcases hrep π with h | h | h | h | h | h <;> simp only [h, eq_self_iff_true, true_or, or_true]
     exact row_indicator_of_pair_equalities f b c r e d a hrep2
       ⟨hC2.2.1, hC2.2.2, hC2.1⟩ hbool 2
       (by decide)

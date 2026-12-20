@@ -49,13 +49,13 @@ theorem depthRoute_eq_filterMap (value : ℕ → ℕ) (state : DepthFetchState) 
   have hfst : result.map Prod.fst = (depthRoute state entries).map Prod.fst := by
     rw [depthRoute_map_destination]
     simp only [result, List.map_filterMap]
-    apply List.filterMap_congr
+    apply List.filterMap_congr rfl
     intro e _
     rcases e with ⟨⟨a, _ | d⟩, dest⟩ <;> rfl
   have hsnd : result.map Prod.snd = (depthRoute state entries).map Prod.snd := by
     rw [depthRoute_map_depth, hfetch]
     simp only [result, List.map_filterMap, List.filterMap_map]
-    apply List.filterMap_congr
+    apply List.filterMap_congr rfl
     intro e _
     rcases e with ⟨⟨a, _ | d⟩, dest⟩ <;> rfl
   exact (List.zip_of_prod (xs := depthRoute state entries) rfl rfl).trans

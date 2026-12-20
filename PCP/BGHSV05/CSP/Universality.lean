@@ -2767,7 +2767,7 @@ theorem fieldBasisBitsEquiv_designatedSum_eq {F : Type} [Field F] [Algebra (ZMod
     cases c k <;> simp [PCP.BenSassonSudan.boolCoefficient, finTwoEquiv, ZMod.finEquiv]
   · intro j _ hjk
     simp only [Finsupp.smul_apply, Finsupp.single_apply]
-    rw [ite_eq_right (fun h => hjk (hidx h))]; simp
+    rw [ite_eq_right (fun h => hjk (hidx h.symm))]; simp
   · intro h; exact absurd (Finset.mem_univ k) h
 
 /-- **The same, off the designated positions**: such a combination's coordinate vanishes
@@ -2787,7 +2787,7 @@ theorem fieldBasisBitsEquiv_designatedSum_eq_of_not_mem {F : Type} [Field F] [Al
       (PCP.BenSassonSudan.boolCoefficient (c j) • (Finsupp.single (idx j) (1 : ZMod 2))) l = 0 := by
     intro j
     simp only [Finsupp.smul_apply, Finsupp.single_apply]
-    rw [ite_eq_right (fun h => hl ⟨j, h⟩)]; simp
+    rw [ite_eq_right (fun h => hl ⟨j, h.symm⟩)]; simp
   rw [Finset.sum_congr rfl (fun j _ => hz j), Finset.sum_const_zero]
   simp [finTwoEquiv, ZMod.finEquiv]
 

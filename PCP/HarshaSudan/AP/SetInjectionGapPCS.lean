@@ -944,7 +944,7 @@ theorem baseNormalizePolynomial_setInjectionBaseRaw
       MvPolynomial.bind₁ f (imageGridExtend j (fun y => j (A y))))
   funext i
   simp [Function.update, Fin.castSucc_ne_last]
-
+  simp [Function.update, Fin.castSucc_ne_last, MvPolynomial.bind₁_X_right]
 def setInjectionScaleState (A : (Fin (mm + 1) → H) → H) :
     ℕ → MvPolynomial (Fin (mm + 2) ⊕ Fin e) F
   | 0 => setInjectionBaseRaw j A

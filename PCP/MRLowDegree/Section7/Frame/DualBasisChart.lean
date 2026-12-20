@@ -104,7 +104,7 @@ theorem frameDualBasis_repr_linearCombo_castSucc
   · intro a _ hai
     have hne : ¬ (Fin.castSucc a = Fin.castSucc i) :=
       fun h => hai (Fin.castSucc_injective _ h)
-    simp [hne]
+    simp [hne, Ne.symm hne, Ne.symm hai]
   · intro hnot; exact False.elim (hnot (Finset.mem_univ i))
 
 /-- The basis coordinate of a `v`-combination at the outer `last` axis is `0`. -/
@@ -123,7 +123,7 @@ theorem frameDualBasis_repr_linearCombo_last
     smul_eq_mul, Module.Basis.repr_self, Finsupp.single_apply]
   refine Finset.sum_eq_zero (fun a _ => ?_)
   have hne : ¬ (Fin.castSucc a = Fin.last (n + 1)) := (Fin.castSucc_lt_last a).ne
-  simp [hne]
+  simp [hne, Ne.symm hne]
 
 /-- The basis coordinate of the transverse vector `w` at a `castSucc i` axis is `0`. -/
 @[simp]

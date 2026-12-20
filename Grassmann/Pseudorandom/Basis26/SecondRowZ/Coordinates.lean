@@ -218,7 +218,7 @@ theorem corePProj_fullZAxisMap
   apply Finsupp.mapDomain_of_notMem_range
   rintro ⟨zIndex, hzIndex⟩
   simp [Basis26.FullZIndex,
-    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl] at hzIndex
+    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def] at hzIndex
 
 /-- The Step-1 `p`-pivot shear fixes the `z` axis. -/
 theorem step1AmbientShear_apply_zAxis

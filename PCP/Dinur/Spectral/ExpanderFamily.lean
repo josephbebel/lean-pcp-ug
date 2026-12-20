@@ -294,6 +294,7 @@ theorem edgeExpansion_le_degree {V S : Type*} [DecidableEq V] [Fintype V]
     {G : ConstraintGraph V S} {d : ℕ} (hreg : G.IsRegularWithLoops d) :
     G.edgeExpansion ≤ (d : ℝ) := by
   rw [edgeExpansion]
+  dsimp only
   split_ifs with h
   · obtain ⟨X, hX⟩ := h
     refine le_trans (Finset.inf'_le _ hX) ?_
@@ -311,6 +312,7 @@ nonnegative quantities (`cutEdgeCount ≥ 0`, `card > 0` on the admissible cuts)
 theorem edgeExpansion_nonneg {V S : Type*} [DecidableEq V] [Fintype V]
     (G : ConstraintGraph V S) : 0 ≤ G.edgeExpansion := by
   rw [edgeExpansion]
+  dsimp only
   split_ifs with h
   · refine Finset.le_inf' h _ ?_
     intro X _

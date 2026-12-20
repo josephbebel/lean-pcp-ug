@@ -16,9 +16,9 @@ omit [Fintype m] in
 /-- A matrix over a field has rank zero exactly when every entry vanishes. -/
 theorem rank_eq_zero_iff_eq_zero (A : Matrix m n K) : A.rank = 0 ↔ A = 0 := by
   classical
-  change Module.finrank K (toLin' A).range = 0 ↔ A = 0
-  rw [Submodule.finrank_eq_zero, LinearMap.range_eq_bot, ← toLin'.map_zero,
-    toLin'.injective.eq_iff]
+  rw [← Matrix.finrank_range_mulVecLin, Submodule.finrank_eq_zero, LinearMap.range_eq_bot]
+  change toLin' A = 0 ↔ A = 0
+  rw [← toLin'.map_zero, toLin'.injective.eq_iff]
 
 /-- Every matrix of rank one is an outer product of two nonzero vectors. -/
 theorem exists_vecMulVec_eq_of_rank_one {A : Matrix m n K} (hA : A.rank = 1) :
@@ -26,7 +26,7 @@ theorem exists_vecMulVec_eq_of_rank_one {A : Matrix m n K} (hA : A.rank = 1) :
   let e : (Fin 1 → K) ≃ₗ[K] A.mulVecLin.range :=
     LinearEquiv.ofFinrankEq _ _ (by
       rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
-      exact hA.symm)
+      rw [Matrix.finrank_range_mulVecLin, hA])
   let f := (rankOneVectorFactorizationsEquiv A 1 hA).symm
     ((rankFactorizationsEquiv A 1 hA).symm e)
   let u := (f.val 0).1

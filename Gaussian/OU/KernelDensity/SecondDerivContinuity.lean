@@ -93,7 +93,7 @@ lemma ouKernelDensity_fderiv_fderiv_continuous_uncurry {n : ℕ} {t : ℝ} (ht :
     simpa [Function.uncurry] using
       ContinuousLinearMap.continuous₂ (𝕜 := ℝ) (E := StrongDual ℝ (Fin n → ℝ))
         (F := (Fin n → ℝ) →L[ℝ] ℝ) (G := (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) →L[ℝ] ℝ)
-        (ContinuousLinearMap.smulRightL ℝ (Fin n → ℝ) ((Fin n → ℝ) →L[ℝ] ℝ))
+        (StrongDual.smulRightL ℝ (Fin n → ℝ) ((Fin n → ℝ) →L[ℝ] ℝ))
   have hterm1 :
       Continuous (fun p : (Fin n → ℝ) × (Fin n → ℝ) =>
         (fderiv ℝ (fun x' => ouKernelDensity t x' p.1) p.2).smulRight

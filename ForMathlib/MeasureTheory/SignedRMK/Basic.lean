@@ -59,7 +59,7 @@ This section provides the "restriction + positive RMK" lemmas.
 
 /-- The linear map `C_c(X,ℝ) →ₗ[ℝ] C₀(X,ℝ)` given by the canonical coercion. -/
 def ccToC0Linear : C_c(X, ℝ) →ₗ[ℝ] C₀(X, ℝ) where
-  toFun f := (f : C₀(X, ℝ))
+  toFun f := (ZeroAtInftyContinuousMap.ofClass f)
   map_add' f g := by
     ext x
     simp
@@ -68,7 +68,7 @@ def ccToC0Linear : C_c(X, ℝ) →ₗ[ℝ] C₀(X, ℝ) where
     simp
 
 @[simp] lemma ccToC0Linear_apply (f : C_c(X, ℝ)) :
-    ccToC0Linear (X := X) f = (f : C₀(X, ℝ)) := rfl
+    ccToC0Linear (X := X) f = (ZeroAtInftyContinuousMap.ofClass f) := rfl
 
 /-- Restrict a bounded linear functional `C₀(X,ℝ) →L ℝ` to `C_c(X,ℝ)` via the coercion
 `C_c(X,ℝ) → C₀(X,ℝ)`. -/
@@ -76,12 +76,12 @@ def restrictToCc (Λ : C₀(X, ℝ) →L[ℝ] ℝ) : C_c(X, ℝ) →ₗ[ℝ] ℝ
   Λ.toLinearMap.comp (ccToC0Linear (X := X))
 
 @[simp] lemma restrictToCc_apply (Λ : C₀(X, ℝ) →L[ℝ] ℝ) (f : C_c(X, ℝ)) :
-    restrictToCc (X := X) Λ f = Λ (f : C₀(X, ℝ)) := rfl
+    restrictToCc (X := X) Λ f = Λ (ZeroAtInftyContinuousMap.ofClass f) := rfl
 
 lemma IsPositiveCLM.restrictToCc_nonneg {Λ : C₀(X, ℝ) →L[ℝ] ℝ} (hΛ : IsPositiveCLM (X := X) Λ)
     (f : C_c(X, ℝ)) (hf : ∀ x, 0 ≤ f x) :
     0 ≤ restrictToCc (X := X) Λ f := by
-  exact hΛ (f : C₀(X, ℝ)) hf
+  exact hΛ (ZeroAtInftyContinuousMap.ofClass f) hf
 
 /-- If `Λ : C₀(X,ℝ) →L ℝ` is positive, then its restriction to `C_c(X,ℝ)` is a positive linear map,
 so it admits a Riesz measure representation on `C_c`. -/
@@ -89,12 +89,12 @@ noncomputable def restrictToCcPositive (Λ : C₀(X, ℝ) →L[ℝ] ℝ) (hΛ : 
     C_c(X, ℝ) →ₚ[ℝ] ℝ :=
   PositiveLinearMap.mk (restrictToCc (X := X) Λ) (by
     intro f g hfg
-    exact IsPositiveCLM.apply_le_apply_of_le (X := X) hΛ (f := (f : C₀(X, ℝ))) (g := (g : C₀(X, ℝ)))
+    exact IsPositiveCLM.apply_le_apply_of_le (X := X) hΛ (f := (ZeroAtInftyContinuousMap.ofClass f)) (g := (ZeroAtInftyContinuousMap.ofClass g))
       (by intro x; exact hfg x))
 
 @[simp] lemma restrictToCcPositive_apply (Λ : C₀(X, ℝ) →L[ℝ] ℝ) (hΛ : IsPositiveCLM (X := X) Λ)
     (f : C_c(X, ℝ)) :
-    restrictToCcPositive (X := X) Λ hΛ f = Λ (f : C₀(X, ℝ)) := by
+    restrictToCcPositive (X := X) Λ hΛ f = Λ (ZeroAtInftyContinuousMap.ofClass f) := by
   rfl
 
 /-- **Positive RMK step (via `C_c`)**: if `Λ : C₀(X,ℝ) →L ℝ` is positive, then there exists a
@@ -105,7 +105,7 @@ theorem exists_regular_measure_of_positive_clm
     (Λ : C₀(X, ℝ) →L[ℝ] ℝ) (hΛ : IsPositiveCLM (X := X) Λ) :
     ∃ μ : Measure X,
       μ.Regular ∧
-        (∀ f : C_c(X, ℝ), Λ (f : C₀(X, ℝ)) = ∫ x, f x ∂μ) := by
+        (∀ f : C_c(X, ℝ), Λ (ZeroAtInftyContinuousMap.ofClass f) = ∫ x, f x ∂μ) := by
   classical
   let Λcc : C_c(X, ℝ) →ₚ[ℝ] ℝ := restrictToCcPositive (X := X) Λ hΛ
   refine ⟨RealRMK.rieszMeasure Λcc, by infer_instance, ?_⟩
@@ -118,7 +118,7 @@ theorem rieszMeasure_eq_of_eq_integral_of_positive_clm
     [T2Space X] [LocallyCompactSpace X] [MeasurableSpace X] [BorelSpace X]
     (Λ : C₀(X, ℝ) →L[ℝ] ℝ) (hΛ : IsPositiveCLM (X := X) Λ)
     (μ : Measure X) [μ.Regular]
-    (hμ : ∀ f : C_c(X, ℝ), Λ (f : C₀(X, ℝ)) = ∫ x, f x ∂μ) :
+    (hμ : ∀ f : C_c(X, ℝ), Λ (ZeroAtInftyContinuousMap.ofClass f) = ∫ x, f x ∂μ) :
     RealRMK.rieszMeasure (restrictToCcPositive (X := X) Λ hΛ) = μ := by
   classical
   let Λcc : C_c(X, ℝ) →ₚ[ℝ] ℝ := restrictToCcPositive (X := X) Λ hΛ
@@ -178,7 +178,7 @@ omit [T2Space X] [LocallyCompactSpace X] in
 
 omit [T2Space X] [LocallyCompactSpace X] in
 lemma c0IntegralCLM_apply_cc (μ : Measure X) [IsFiniteMeasure μ] (f : C_c(X, ℝ)) :
-    c0IntegralCLM (X := X) μ (f : C₀(X, ℝ)) = ∫ x, f x ∂μ := rfl
+    c0IntegralCLM (X := X) μ (ZeroAtInftyContinuousMap.ofClass f) = ∫ x, f x ∂μ := rfl
 
 /-- For a finite **regular** measure `μ`, the operator norm of the integral functional on `C₀(X,ℝ)`
 is exactly `μ.real univ`.
@@ -215,62 +215,62 @@ theorem opNorm_c0IntegralCLM_eq_measureReal_univ
         intro hK
         -- Choose a bump `φ` with `φ = 1` on `K` and `0 ≤ φ ≤ 1`.
         rcases SignedRMK.exists_bump_one_of_isCompact (X := X) K hK with ⟨φ, hφK, hφIcc⟩
-        have hφnonneg : ∀ x, 0 ≤ (φ : C(X, ℝ)) x := fun x => (hφIcc x).1
-        have hφnorm : ‖(φ : C₀(X, ℝ))‖ ≤ 1 := by
-          have : ‖(φ : C₀(X, ℝ)).toBCF‖ ≤ 1 := by
-            refine (BoundedContinuousFunction.norm_le (f := (φ : C₀(X, ℝ)).toBCF) (by positivity)).2 ?_
+        have hφnonneg : ∀ x, 0 ≤ (ContinuousMap.ofClass φ) x := fun x => (hφIcc x).1
+        have hφnorm : ‖(ZeroAtInftyContinuousMap.ofClass φ)‖ ≤ 1 := by
+          have : ‖(ZeroAtInftyContinuousMap.ofClass φ).toBCF‖ ≤ 1 := by
+            refine (BoundedContinuousFunction.norm_le (f := (ZeroAtInftyContinuousMap.ofClass φ).toBCF) (by positivity)).2 ?_
             intro x
             have hx := hφIcc x
-            have hpos : 0 ≤ (φ : C(X, ℝ)) x := hx.1
-            have hle : (φ : C(X, ℝ)) x ≤ 1 := hx.2
-            have habs : |(φ : C(X, ℝ)) x| ≤ 1 := by
+            have hpos : 0 ≤ (ContinuousMap.ofClass φ) x := hx.1
+            have hle : (ContinuousMap.ofClass φ) x ≤ 1 := hx.2
+            have habs : |(ContinuousMap.ofClass φ) x| ≤ 1 := by
               refine abs_le.2 ?_
               constructor <;> linarith
             simpa [Real.norm_eq_abs] using habs
           simpa [ZeroAtInftyContinuousMap.norm_toBCF_eq_norm] using this
         -- Compare `μ.real K` to `∫ φ dμ` via monotonicity of the integral.
-        have hμK_le_int : μ.real K ≤ ∫ x, (φ : C(X, ℝ)) x ∂μ := by
+        have hμK_le_int : μ.real K ≤ ∫ x, (ContinuousMap.ofClass φ) x ∂μ := by
           -- `μ.real K = ∫ 1_K dμ`
           have hμK :
               μ.real K = ∫ x, K.indicator (1 : X → ℝ) x ∂μ :=
             (integral_indicator_one (μ := μ) hK.measurableSet).symm
           -- `1_K ≤ φ` pointwise because `φ = 1` on `K` and `0 ≤ φ` everywhere
-          have hle : ∀ x, K.indicator (1 : X → ℝ) x ≤ (φ : C(X, ℝ)) x := by
+          have hle : ∀ x, K.indicator (1 : X → ℝ) x ≤ (ContinuousMap.ofClass φ) x := by
             intro x
             by_cases hx : x ∈ K
             · simp only [hx, Set.indicator_of_mem, Pi.one_apply, hφK x hx, le_refl]
-            · have : 0 ≤ (φ : C(X, ℝ)) x := hφnonneg x
+            · have : 0 ≤ (ContinuousMap.ofClass φ) x := hφnonneg x
               simpa [Set.indicator, hx] using this
           have hint :
-              (∫ x, K.indicator (1 : X → ℝ) x ∂μ) ≤ ∫ x, (φ : C(X, ℝ)) x ∂μ := by
+              (∫ x, K.indicator (1 : X → ℝ) x ∂μ) ≤ ∫ x, (ContinuousMap.ofClass φ) x ∂μ := by
             refine integral_mono ?_ ?_ hle
             · -- integrability of the indicator of a compact set
               exact (continuousOn_const.integrableOn_compact hK).integrable_indicator hK.measurableSet
             · exact φ.integrable
           simpa [hμK] using hint
-        have hΛφ : ‖∫ x, (φ : C₀(X, ℝ)) x ∂μ‖ ≤ N * ‖(φ : C₀(X, ℝ))‖ := by
-          simpa [Λ] using hN (φ : C₀(X, ℝ))
-        have hΛφ' : (∫ x, (φ : C₀(X, ℝ)) x ∂μ) ≤ N := by
+        have hΛφ : ‖∫ x, (ZeroAtInftyContinuousMap.ofClass φ) x ∂μ‖ ≤ N * ‖(ZeroAtInftyContinuousMap.ofClass φ)‖ := by
+          simpa [Λ] using hN (ZeroAtInftyContinuousMap.ofClass φ)
+        have hΛφ' : (∫ x, (ZeroAtInftyContinuousMap.ofClass φ) x ∂μ) ≤ N := by
           -- positivity of the integrand implies `∫ φ ≥ 0`, so we can drop `‖·‖` and use `‖φ‖ ≤ 1`
-          have hposInt : 0 ≤ ∫ x, (φ : C₀(X, ℝ)) x ∂μ := by
-            have hpos : 0 ≤ᵐ[μ] fun x => (φ : C₀(X, ℝ)) x := by
+          have hposInt : 0 ≤ ∫ x, (ZeroAtInftyContinuousMap.ofClass φ) x ∂μ := by
+            have hpos : 0 ≤ᵐ[μ] fun x => (ZeroAtInftyContinuousMap.ofClass φ) x := by
               refine Filter.Eventually.of_forall ?_
               intro x
               simpa using hφnonneg x
             simpa using integral_nonneg_of_ae hpos
-          have habs : |∫ x, (φ : C₀(X, ℝ)) x ∂μ| ≤ N * ‖(φ : C₀(X, ℝ))‖ := by
+          have habs : |∫ x, (ZeroAtInftyContinuousMap.ofClass φ) x ∂μ| ≤ N * ‖(ZeroAtInftyContinuousMap.ofClass φ)‖ := by
             simpa [Real.norm_eq_abs] using hΛφ
-          have hA : (∫ x, (φ : C₀(X, ℝ)) x ∂μ) ≤ N * ‖(φ : C₀(X, ℝ))‖ := by
+          have hA : (∫ x, (ZeroAtInftyContinuousMap.ofClass φ) x ∂μ) ≤ N * ‖(ZeroAtInftyContinuousMap.ofClass φ)‖ := by
             have := (abs_le.mp habs).2
             simpa [abs_of_nonneg hposInt] using this
-          have hB : N * ‖(φ : C₀(X, ℝ))‖ ≤ N := by
-            have : N * ‖(φ : C₀(X, ℝ))‖ ≤ N * (1 : ℝ) :=
+          have hB : N * ‖(ZeroAtInftyContinuousMap.ofClass φ)‖ ≤ N := by
+            have : N * ‖(ZeroAtInftyContinuousMap.ofClass φ)‖ ≤ N * (1 : ℝ) :=
               mul_le_mul_of_nonneg_left hφnorm hN0
             simpa using this
           exact le_trans hA hB
         have hμK_le : μ.real K ≤ N := by
-          have hsame : (∫ x, (φ : C(X, ℝ)) x ∂μ) = ∫ x, (φ : C₀(X, ℝ)) x ∂μ := rfl
-          have : μ.real K ≤ ∫ x, (φ : C₀(X, ℝ)) x ∂μ := by simpa [hsame] using hμK_le_int
+          have hsame : (∫ x, (ContinuousMap.ofClass φ) x ∂μ) = ∫ x, (ZeroAtInftyContinuousMap.ofClass φ) x ∂μ := rfl
+          have : μ.real K ≤ ∫ x, (ZeroAtInftyContinuousMap.ofClass φ) x ∂μ := by simpa [hsame] using hμK_le_int
           exact le_trans this hΛφ'
         have hμK_neTop : μ K ≠ ⊤ := by
           have : μ K < ⊤ := (measure_lt_top μ K)
@@ -300,10 +300,10 @@ theorem isFiniteMeasure_rieszMeasure_of_positive_clm
     have hμK : μ K ≤ ENNReal.ofReal (Λcc φ) := by
       simpa [μ, Λcc] using (RealRMK.rieszMeasure_le_of_eq_one (Λ := Λcc) hφnonneg hK hφK)
     have hΛφ : Λcc φ ≤ ‖Λ‖ := by
-      have hnorm : ‖(φ : C₀(X, ℝ))‖ ≤ 1 := by
+      have hnorm : ‖(ZeroAtInftyContinuousMap.ofClass φ)‖ ≤ 1 := by
         have h0 : (0 : ℝ) ≤ (1 : ℝ) := by positivity
-        have : ‖(φ : C₀(X, ℝ)).toBCF‖ ≤ 1 := by
-          refine (BoundedContinuousFunction.norm_le (f := (φ : C₀(X, ℝ)).toBCF) h0).2 ?_
+        have : ‖(ZeroAtInftyContinuousMap.ofClass φ).toBCF‖ ≤ 1 := by
+          refine (BoundedContinuousFunction.norm_le (f := (ZeroAtInftyContinuousMap.ofClass φ).toBCF) h0).2 ?_
           intro x
           have hx := hφIcc x
           have hpos : 0 ≤ (φ : C_c(X, ℝ)) x := hx.1
@@ -312,16 +312,16 @@ theorem isFiniteMeasure_rieszMeasure_of_positive_clm
             simpa [abs_of_nonneg hpos] using hle
           simpa [Real.norm_eq_abs] using habs
         simpa [ZeroAtInftyContinuousMap.norm_toBCF_eq_norm] using this
-      have habs : |Λ (φ : C₀(X, ℝ))| ≤ ‖Λ‖ * ‖(φ : C₀(X, ℝ))‖ := by
-        simpa [Real.norm_eq_abs] using (ContinuousLinearMap.le_opNorm Λ (φ : C₀(X, ℝ)))
+      have habs : |Λ (ZeroAtInftyContinuousMap.ofClass φ)| ≤ ‖Λ‖ * ‖(ZeroAtInftyContinuousMap.ofClass φ)‖ := by
+        simpa [Real.norm_eq_abs] using (ContinuousLinearMap.le_opNorm Λ (ZeroAtInftyContinuousMap.ofClass φ))
       -- positivity gives nonneg, so drop abs and use `‖φ‖ ≤ 1`
-      have hposΛ : 0 ≤ Λ (φ : C₀(X, ℝ)) := hΛ (φ : C₀(X, ℝ)) hφnonneg
-      have : Λ (φ : C₀(X, ℝ)) ≤ ‖Λ‖ := by
-        have hA : Λ (φ : C₀(X, ℝ)) ≤ ‖Λ‖ * ‖(φ : C₀(X, ℝ))‖ := by
+      have hposΛ : 0 ≤ Λ (ZeroAtInftyContinuousMap.ofClass φ) := hΛ (ZeroAtInftyContinuousMap.ofClass φ) hφnonneg
+      have : Λ (ZeroAtInftyContinuousMap.ofClass φ) ≤ ‖Λ‖ := by
+        have hA : Λ (ZeroAtInftyContinuousMap.ofClass φ) ≤ ‖Λ‖ * ‖(ZeroAtInftyContinuousMap.ofClass φ)‖ := by
           have := (abs_le.mp habs).2
           simpa [abs_of_nonneg hposΛ] using this
-        have hB : ‖Λ‖ * ‖(φ : C₀(X, ℝ))‖ ≤ ‖Λ‖ := by
-          have : ‖Λ‖ * ‖(φ : C₀(X, ℝ))‖ ≤ ‖Λ‖ * (1 : ℝ) :=
+        have hB : ‖Λ‖ * ‖(ZeroAtInftyContinuousMap.ofClass φ)‖ ≤ ‖Λ‖ := by
+          have : ‖Λ‖ * ‖(ZeroAtInftyContinuousMap.ofClass φ)‖ ≤ ‖Λ‖ * (1 : ℝ) :=
             mul_le_mul_of_nonneg_left hnorm (by positivity)
           simpa using this
         exact le_trans hA hB
@@ -366,18 +366,18 @@ theorem exists_finite_regular_measure_of_positive_clm
       linarith
     have hε' : 0 < ε / C := div_pos hε hCpos
     rcases SignedRMK.exists_cc_norm_sub_lt (X := X) f hε' with ⟨g, hg⟩
-    have hΛg : Λ (g : C₀(X, ℝ)) = ∫ x, g x ∂μ := by
+    have hΛg : Λ (ZeroAtInftyContinuousMap.ofClass g) = ∫ x, g x ∂μ := by
       simp only [RealRMK.integral_rieszMeasure, restrictToCcPositive_apply, μ, Λcc]
-    have h1 : |Λ f - ∫ x, f x ∂μ| ≤ C * ‖f - (g : C₀(X, ℝ))‖ := by
+    have h1 : |Λ f - ∫ x, f x ∂μ| ≤ C * ‖f - (ZeroAtInftyContinuousMap.ofClass g)‖ := by
       have hfint : Integrable (fun x => f x) μ := by
         change Integrable (f.toBCF : X → ℝ) μ
         exact BoundedContinuousFunction.integrable (μ := μ) f.toBCF
-      have hgint : Integrable (fun x => (g : C₀(X, ℝ)) x) μ := by
-        change Integrable ((g : C₀(X, ℝ)).toBCF : X → ℝ) μ
-        exact BoundedContinuousFunction.integrable (μ := μ) (g : C₀(X, ℝ)).toBCF
+      have hgint : Integrable (fun x => (ZeroAtInftyContinuousMap.ofClass g) x) μ := by
+        change Integrable ((ZeroAtInftyContinuousMap.ofClass g).toBCF : X → ℝ) μ
+        exact BoundedContinuousFunction.integrable (μ := μ) (ZeroAtInftyContinuousMap.ofClass g).toBCF
       have hdiff : Λ f - ∫ x, f x ∂μ =
-          (Λ (f - (g : C₀(X, ℝ))) - ∫ x, (f - (g : C₀(X, ℝ))) x ∂μ) := by
-        set g0 : C₀(X, ℝ) := (g : C₀(X, ℝ))
+          (Λ (f - (ZeroAtInftyContinuousMap.ofClass g)) - ∫ x, (f - (ZeroAtInftyContinuousMap.ofClass g)) x ∂μ) := by
+        set g0 : C₀(X, ℝ) := (ZeroAtInftyContinuousMap.ofClass g)
         have h1 : Λ (f - g0) - ∫ x, (f - g0) x ∂μ =
             (Λ f - Λ g0) - (∫ x, f x ∂μ - ∫ x, g0 x ∂μ) := by
           have hLin : Λ (f - g0) = Λ f - Λ g0 := by simp [map_sub]
@@ -397,34 +397,34 @@ theorem exists_finite_regular_measure_of_positive_clm
             _ = Λ f - ∫ x, f x ∂μ + (∫ x, g0 x ∂μ - Λ g0) := h2
             _ = Λ f - ∫ x, f x ∂μ := by simp [h3]
         simpa [g0] using this.symm
-      have hΛdiff : ‖Λ (f - (g : C₀(X, ℝ)))‖ ≤ ‖Λ‖ * ‖f - (g : C₀(X, ℝ))‖ :=
-        by simpa using (ContinuousLinearMap.le_opNorm Λ (f - (g : C₀(X, ℝ))))
+      have hΛdiff : ‖Λ (f - (ZeroAtInftyContinuousMap.ofClass g))‖ ≤ ‖Λ‖ * ‖f - (ZeroAtInftyContinuousMap.ofClass g)‖ :=
+        by simpa using (ContinuousLinearMap.le_opNorm Λ (f - (ZeroAtInftyContinuousMap.ofClass g)))
       have hIdiff :
-          ‖∫ x, (f - (g : C₀(X, ℝ))) x ∂μ‖ ≤ μ.real Set.univ * ‖f - (g : C₀(X, ℝ))‖ := by
+          ‖∫ x, (f - (ZeroAtInftyContinuousMap.ofClass g)) x ∂μ‖ ≤ μ.real Set.univ * ‖f - (ZeroAtInftyContinuousMap.ofClass g)‖ := by
         have h :=
           (BoundedContinuousFunction.norm_integral_le_mul_norm (μ := μ)
-            (f := (f - (g : C₀(X, ℝ))).toBCF))
+            (f := (f - (ZeroAtInftyContinuousMap.ofClass g)).toBCF))
         simpa [ZeroAtInftyContinuousMap.norm_toBCF_eq_norm] using h
       have hsum :
-          ‖Λ (f - (g : C₀(X, ℝ))) - ∫ x, (f - (g : C₀(X, ℝ))) x ∂μ‖ ≤
-            (‖Λ‖ + μ.real Set.univ) * ‖f - (g : C₀(X, ℝ))‖ := by
+          ‖Λ (f - (ZeroAtInftyContinuousMap.ofClass g)) - ∫ x, (f - (ZeroAtInftyContinuousMap.ofClass g)) x ∂μ‖ ≤
+            (‖Λ‖ + μ.real Set.univ) * ‖f - (ZeroAtInftyContinuousMap.ofClass g)‖ := by
         calc
-          ‖Λ (f - (g : C₀(X, ℝ))) - ∫ x, (f - (g : C₀(X, ℝ))) x ∂μ‖
-              ≤ ‖Λ (f - (g : C₀(X, ℝ)))‖ + ‖∫ x, (f - (g : C₀(X, ℝ))) x ∂μ‖ := norm_sub_le _ _
-          _ ≤ ‖Λ‖ * ‖f - (g : C₀(X, ℝ))‖ + μ.real Set.univ * ‖f - (g : C₀(X, ℝ))‖ :=
+          ‖Λ (f - (ZeroAtInftyContinuousMap.ofClass g)) - ∫ x, (f - (ZeroAtInftyContinuousMap.ofClass g)) x ∂μ‖
+              ≤ ‖Λ (f - (ZeroAtInftyContinuousMap.ofClass g))‖ + ‖∫ x, (f - (ZeroAtInftyContinuousMap.ofClass g)) x ∂μ‖ := norm_sub_le _ _
+          _ ≤ ‖Λ‖ * ‖f - (ZeroAtInftyContinuousMap.ofClass g)‖ + μ.real Set.univ * ‖f - (ZeroAtInftyContinuousMap.ofClass g)‖ :=
             add_le_add hΛdiff hIdiff
-          _ = (‖Λ‖ + μ.real Set.univ) * ‖f - (g : C₀(X, ℝ))‖ := by ring
+          _ = (‖Λ‖ + μ.real Set.univ) * ‖f - (ZeroAtInftyContinuousMap.ofClass g)‖ := by ring
       have hC :
-          (‖Λ‖ + μ.real Set.univ) * ‖f - (g : C₀(X, ℝ))‖ ≤ C * ‖f - (g : C₀(X, ℝ))‖ := by
+          (‖Λ‖ + μ.real Set.univ) * ‖f - (ZeroAtInftyContinuousMap.ofClass g)‖ ≤ C * ‖f - (ZeroAtInftyContinuousMap.ofClass g)‖ := by
         have : (‖Λ‖ + μ.real Set.univ) ≤ C := by
           simp [C, le_add_of_nonneg_right (show 0 ≤ (1 : ℝ) by positivity)]
         exact mul_le_mul_of_nonneg_right this (by positivity)
-      have : ‖Λ f - ∫ x, f x ∂μ‖ ≤ C * ‖f - (g : C₀(X, ℝ))‖ := by
+      have : ‖Λ f - ∫ x, f x ∂μ‖ ≤ C * ‖f - (ZeroAtInftyContinuousMap.ofClass g)‖ := by
         simpa [hdiff] using le_trans hsum hC
       simpa [Real.norm_eq_abs] using this
-    have h2 : C * ‖f - (g : C₀(X, ℝ))‖ < ε := by
-      have hnorm : ‖f - (g : C₀(X, ℝ))‖ < ε / C := by simpa using hg
-      have : C * ‖f - (g : C₀(X, ℝ))‖ < C * (ε / C) := by nlinarith [hnorm, hCpos]
+    have h2 : C * ‖f - (ZeroAtInftyContinuousMap.ofClass g)‖ < ε := by
+      have hnorm : ‖f - (ZeroAtInftyContinuousMap.ofClass g)‖ < ε / C := by simpa using hg
+      have : C * ‖f - (ZeroAtInftyContinuousMap.ofClass g)‖ < C * (ε / C) := by nlinarith [hnorm, hCpos]
       simpa [mul_div_cancel₀ ε (ne_of_gt hCpos)] using this
     exact lt_of_le_of_lt h1 h2
   have hzero : |Λ f - ∫ x, f x ∂μ| = 0 := by

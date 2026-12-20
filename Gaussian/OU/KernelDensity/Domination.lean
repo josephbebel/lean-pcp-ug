@@ -345,7 +345,7 @@ lemma integrable_prod_exp_mul_abs_mul_ouKernelDensity {n : ℕ} {t : ℝ} (ht : 
   have hv : v ≠ 0 := by
     intro hv0
     have hσsq : (σ : ℝ)^2 = 0 := by
-      exact congrArg Subtype.val hv0
+      exact congrArg NNReal.toReal hv0
     have hσ0 : (σ : ℝ) = 0 := by nlinarith
     exact (ne_of_gt hσ_pos) hσ0
   let μ : Fin n → ℝ := fun i => ρ * x i

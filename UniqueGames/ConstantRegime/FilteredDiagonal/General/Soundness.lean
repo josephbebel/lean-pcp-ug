@@ -98,7 +98,7 @@ theorem filteredDiagSingletonMass_add_filteredDiagOtherMass_eq_sum_sub_empty
         have hneSet : S ≠ ∅ := by
           intro hEmpty
           simp [hEmpty] at hcard
-        simp [Finset.card_eq_zero, hneSet, hcard]
+        simp [Finset.card_eq_zero, Finset.nonempty_iff_ne_empty.2 hneSet, hcard]
     rw [hset]
     rfl
   have hother :
@@ -220,7 +220,7 @@ theorem filteredDiagWeightedAcceptance_le_empty_singleton_other
             have hne : S ≠ ∅ := by
               intro hEmpty
               simp [hEmpty] at hcard
-            simp [hne, hcard]
+            simp [Finset.nonempty_iff_ne_empty.2 hne, hcard]
         rw [hset]
         unfold filteredDiagSingletonMass
         have hsumEq :

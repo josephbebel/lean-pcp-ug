@@ -100,7 +100,7 @@ theorem rankQ_le_two_of_mem_tensorCommonPFamilySpace_inter {p q r : ℕ}
       (R := F2) ({b.val, b'.val} : Finset (Fin q → F2))
     simp only [Finset.coe_insert, Finset.coe_singleton] at h
     exact h.trans Finset.card_le_two
-  rw [Matrix.rank_eq_finrank_span_cols]
+  rw [← Matrix.finrank_span_range_col]
   change Module.finrank F2 (tensorQModeSpace X) ≤ 2
   exact hdim.trans hV
 

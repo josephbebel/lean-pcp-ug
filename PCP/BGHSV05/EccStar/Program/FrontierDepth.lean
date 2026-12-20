@@ -87,7 +87,9 @@ theorem sparseDepthGather_eq_map (table : List (ℕ × ℕ)) (requests : List �
   | nil => rfl
   | cons a requests ih =>
     have ⟨hmin, htail⟩ := List.pairwise_cons.mp hs
-    rw [sparseDepthGather, List.map_cons, sparseDepthHead_dropBelow table a ht,
+    rw [sparseDepthGather]
+    dsimp only
+    rw [List.map_cons, sparseDepthHead_dropBelow table a ht,
       ih _ (ht.sublist (List.dropWhile_sublist _)) htail]
     congr 1
     apply List.map_congr_left

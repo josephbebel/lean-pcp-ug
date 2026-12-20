@@ -16862,13 +16862,13 @@ theorem mckayWormald_finitePairingOn_card_even {α : Type*} [Fintype α]
     ext x
     change p.1 (p.1 x) = x
     exact p.property.1 x
-  have hsupport : σ.support = (Finset.univ : Finset α) := by
+  have hsupport : σ.supportFinset = (Finset.univ : Finset α) := by
     apply Finset.eq_univ_of_forall
     intro x
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     exact p.property.2 x
   rw [even_iff_two_dvd]
-  simpa [hsupport] using Equiv.Perm.two_dvd_card_support hσ
+  simpa [hsupport] using Equiv.Perm.two_dvd_card_supportFinset hσ
 
 /-- The denominator condition of McKay (1985) Theorem 3.3. Under the little-o hypotheses,
 `e(H) + Δ + e(J) < (∑_v k_v) / 2` eventually, where `Δ = k_max (k_max + l_max - 3)`; the

@@ -137,8 +137,8 @@ theorem coreQProj_corePAxisMap
   apply Finsupp.mapDomain_of_notMem_range
   rintro ⟨p, hp⟩
   simp [corePVariableIncl,
-    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl,
-    NormalForm.BlockCount.coreQIndexIncl] at hp
+    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def,
+    NormalForm.BlockCount.coreQIndexIncl.eq_def] at hp
 
 /-- A core-`p` axis lift has no pure-left component. -/
 theorem pureLeftProj_corePAxisMap
@@ -152,7 +152,7 @@ theorem pureLeftProj_corePAxisMap
   apply Finsupp.mapDomain_of_notMem_range
   rintro ⟨p, hp⟩
   simp [corePVariableIncl,
-    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl,
+    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def,
     FinePartition.FourthRowRank.pureLeftVariableIncl,
     NormalForm.Assembly.GeneratedFactorFirstThreePureLeftVariable] at hp
 

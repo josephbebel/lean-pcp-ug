@@ -335,7 +335,7 @@ lemma _root_.exp_half_lt_two : Real.exp (1/2) < 2 := by
   have hsq : Real.exp (1/2) ^ 2 = Real.exp 1 := by
     calc
       Real.exp (1 / 2) ^ 2 = Real.exp ((1 / 2) * 2) := by
-        simpa using (Real.exp_nat_mul (1 / 2) 2).symm
+        rw [← Real.exp_nat_mul]; norm_num
       _ = Real.exp 1 := by
         congr 1
         ring

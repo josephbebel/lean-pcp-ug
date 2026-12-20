@@ -126,7 +126,7 @@ lemma cubeSemigroup_eq_Tρ_spec (t : ℝ) (f : Ω ι → ℝ) :
   intro S _
   -- `exp (-t*|S|) = (exp (-t))^|S|`
   have hExp : Real.exp (-t * (S.card : ℝ)) = (Real.exp (-t)) ^ (S.card : ℕ) := by
-    simpa [mul_assoc, mul_comm, mul_left_comm] using (Real.exp_nat_mul (-t) S.card)
+    simpa [mul_assoc, mul_comm, mul_left_comm] using (Real.exp_natCast_mul S.card (-t))
   rw [hExp]
 
 /-- The cube semigroup is the noise operator: `Pₜ = Tρ` with `ρ = exp(-t)`. -/
@@ -147,7 +147,7 @@ lemma cubeSemigroup_eq_Tρ (t : ℝ) (f : Ω ι → ℝ) :
   rw [fhat_Tρ]
   -- rewrite `(exp (-t))^|S|` as `exp(-t*|S|)`
   have hExp : (Real.exp (-t)) ^ (S.card : ℕ) = Real.exp (-t * (S.card : ℝ)) := by
-    simpa [mul_assoc, mul_comm, mul_left_comm] using (Real.exp_nat_mul (-t) S.card).symm
+    simpa [mul_assoc, mul_comm, mul_left_comm] using (Real.exp_natCast_mul S.card (-t)).symm
   rw [hExp]
 
 /-! ## A two-point power inequality (Stroock–Varopoulos) -/

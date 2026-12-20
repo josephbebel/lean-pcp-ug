@@ -2543,7 +2543,7 @@ theorem exists_almssRestrictNodes_barycentricMoments_ne_zero
       · simp
       · intro s hs hne
         simp
-        exact hne
+        exact fun h => hne h.symm
       · intro hnot
         exact (hnot (Finset.mem_univ s0)).elim
     intro hz
@@ -2912,8 +2912,9 @@ theorem almssRestrictScalePolynomial_coeff_degree
           rw [Polynomial.coeff_add]
           have hn0 : n ≠ 0 := by omega
           have hn1 : 1 ≠ n := by omega
+          have hn1' : n ≠ 1 := by omega
           simp [Polynomial.coeff_C, hn0, Polynomial.coeff_C_mul,
-            Polynomial.coeff_X, hn1]
+            Polynomial.coeff_X, hn1, hn1']
         nlinarith
   exact ⟨hScoeff, hSdegree⟩
 

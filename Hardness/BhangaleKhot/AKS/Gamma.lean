@@ -167,7 +167,7 @@ theorem aksLambda_hasDerivAt {r μ : ℝ} (hr0 : 0 < r) (hr1 : r < 1) (hμ0 : 0 
   show HasDerivAt (fun x => x - borellJ x (1 - x) r) _ μ
   refine h.congr_deriv ?_
   rw [stdNormalQuantile_one_sub μ hμ0 hμ1]
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+  simp only [FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
     ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul, id]
   set t := stdNormalQuantile μ
   set c := Real.sqrt (1 - r ^ 2)

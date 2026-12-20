@@ -1347,7 +1347,9 @@ lemma rank_fromBlocks_diag {n l o m : Type*}
       _ = Module.finrank ℝ (LinearMap.range B.mulVecLin) +
             Module.finrank ℝ (LinearMap.range D.mulVecLin) := by
             simpa using h_prod
-  simpa [Matrix.rank, M] using h_total
+  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin B,
+    ← Matrix.finrank_range_mulVecLin D]
+  exact h_total
 
 lemma rank_smul_ne_zero {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
     (c : ℝ) (hc : c ≠ 0) (A : Matrix m n ℝ) :

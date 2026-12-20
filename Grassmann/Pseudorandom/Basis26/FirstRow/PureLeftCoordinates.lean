@@ -108,7 +108,7 @@ theorem FinePartition.A11.Support.fineA11Generator_matchedCore_p_eq_zero
     ext k
     have hpAt := congrArg (fun p => p k) hp
     simpa [pCoord, left, sides, core, NormalForm.BlockCount.corePProj,
-      NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl] using hpAt
+      NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def] using hpAt
   rw [FinePartition.MatchedCoreCoordinates.fineMatchedCoreCoordinateEquiv_apply]
   change H.pBasis.repr pCoord (H.partition.symm j) = 0
   rw [hpCoord]
@@ -146,7 +146,7 @@ theorem FinePartition.A11.Support.fineA11Generator_matchedCore_q_eq_omega2
     ext k
     have hqAt := congrArg (fun q => q k) hq
     simpa [qCoord, right, sides, core, NormalForm.BlockCount.coreQProj,
-      NormalForm.BlockCount.coreQIndexIncl] using hqAt
+      NormalForm.BlockCount.coreQIndexIncl.eq_def] using hqAt
   rw [FinePartition.MatchedCoreCoordinates.fineMatchedCoreCoordinateEquiv_apply]
   change (Finsupp.domLCongr (R := F2) (M := F2) H.partition
       (H.qBasis.repr qCoord)) j = _
@@ -239,7 +239,7 @@ theorem Basis26.PureLeft.matchedCore_single
     ⟨Sum.inl (Sum.inr u)⟩
   simp [FinePartition.MatchedCoreCoordinates.fineMatchedCoreCoordinates,
     FinePartition.MatchedCoreCoordinates.changeCoreBases,
-    Basis26.PureLeft.coreIndex, Basis26.PureLeft.matchedCoreIndex, Set.range_inl, Set.range_inr]
+    Basis26.PureLeft.coreIndex.eq_def, Basis26.PureLeft.matchedCoreIndex, Set.range_inl, Set.range_inr]
 
 /-- The displayed Lemma A.2 change leaves a pure-left coordinate vector in the core block. -/
 theorem Basis26.PureLeft.displayedA2_single

@@ -152,8 +152,8 @@ theorem corePProj_coreQAxisMap
   apply Finsupp.mapDomain_of_notMem_range
   rintro ⟨q, hq⟩
   simp [coreQVariableIncl,
-    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl,
-    NormalForm.BlockCount.coreQIndexIncl] at hq
+    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def,
+    NormalForm.BlockCount.coreQIndexIncl.eq_def] at hq
 
 /-- A core-`q` axis lift has no pure-left component. -/
 theorem pureLeftProj_coreQAxisMap
@@ -167,7 +167,7 @@ theorem pureLeftProj_coreQAxisMap
   apply Finsupp.mapDomain_of_notMem_range
   rintro ⟨q, hq⟩
   simp [coreQVariableIncl,
-    NormalForm.BlockCount.coreQIndexIncl,
+    NormalForm.BlockCount.coreQIndexIncl.eq_def,
     FinePartition.FourthRowRank.pureLeftVariableIncl,
     NormalForm.Assembly.GeneratedFactorFirstThreePureLeftVariable] at hq
 

@@ -235,7 +235,7 @@ theorem Basis26.Source.thirdRowMixed_privateStatic_eq
       Basis26.fullPAxisMap A U (Finsupp.single mixed 1) +
         Basis26.fullQAxisMap A U (Finsupp.single mixed 1) := by
     simp [Basis26.fullPAxisMap, Basis26.FullPIndex,
-      NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl,
+      NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def,
       Basis26.fullQAxisMap, Basis26.FullQIndex]
   rw [haxis]
   rw [← Finsupp.embDomain_eq_mapDomain]

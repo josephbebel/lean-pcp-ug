@@ -142,7 +142,7 @@ theorem mixedUG_decode_soundness_oneThird
     change (0 : ℝ) < (1 / 3 : ℝ)
     norm_num
   have hpSum : p + p + p = 1 := by
-    apply Subtype.ext
+    apply NNReal.eq
     change (1 / 3 : ℝ) + (1 / 3 : ℝ) + (1 / 3 : ℝ) = (1 : ℝ)
     norm_num
   rcases

@@ -153,10 +153,10 @@ theorem Basis26.Source.fullBasis26_aAxis_psi_eq_zero
   rcases j with clean | a4
   · have hcoordinates := source.cleanAAtomCoordinates A hnormal hUsup clean
     have hpsi := congrArg (fun x => x (Sum.inl (Sum.inr psi))) hcoordinates
-    simpa [readPsi, S] using hpsi
+    simpa [readPsi, S, Finsupp.lapply_apply] using hpsi
   · have hcoordinates := source.a4AtomCoordinates A hnormal hUsup a4
     have hpsi := congrArg (fun x => x (Sum.inl (Sum.inr psi))) hcoordinates
     rw [Finsupp.single_eq_of_ne (by simp)] at hpsi
-    simpa [readPsi, S, AppendixA2.aFamily] using hpsi
+    simpa [readPsi, S, Finsupp.lapply_apply, AppendixA2.aFamily] using hpsi
 
 end Grassmann.Pseudorandom

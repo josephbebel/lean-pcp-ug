@@ -92,11 +92,11 @@ theorem finitePairingOn_card_even {α : Type*} [Fintype α]
     ext x
     change q.val (q.val x) = x
     exact q.property.1 x
-  have hdiv : 2 ∣ e.support.card :=
-    Equiv.Perm.two_dvd_card_support hpow
-  have hsupport : e.support = Finset.univ := by
+  have hdiv : 2 ∣ e.supportFinset.card :=
+    Equiv.Perm.two_dvd_card_supportFinset hpow
+  have hsupport : e.supportFinset = Finset.univ := by
     ext x
-    simp only [Equiv.Perm.mem_support]
+    simp only [Equiv.Perm.mem_supportFinset_iff]
     constructor
     · intro _
       simp only [Finset.mem_univ]

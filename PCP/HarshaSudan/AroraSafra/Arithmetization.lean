@@ -1142,7 +1142,7 @@ theorem cubeBlockProjection_pullback_glue {u p : ℕ} (H : Finset F) (hH : H.Non
         ((cubeCircuit.split H hH (u + 1) lit pol).glue P₀ M) =
       (cubeBlockProjection tag).pullback i P₀ := by
   simp [BlockProjection.pullback, ArithCircuit.Split.glue, cubeCircuit.split,
-    cubeBlockProjection]
+    cubeBlockProjection, MvPolynomial.bind₁_X_right]
 
 /-- Embed an input-preserving 3CNF into the honest block-placed cube proof. -/
 theorem exists_cubeCircuit_block_harith_honest_of_threeCNF {u p aa : ℕ} [NeZero (p * aa)]

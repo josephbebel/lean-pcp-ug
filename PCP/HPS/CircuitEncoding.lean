@@ -261,40 +261,36 @@ theorem hpsEquationCoefficient_eq {n : ℕ} (C : Circuit n) (index : GadgetIndex
       (X v : MvPolynomial (Fin (2 * C.m)) (ZMod 3)).coeff slot.exponent =
         hpsLinearCoefficient v slot := by
     rw [coeff_X]
-    have heq : Finsupp.single v 1 = slot.exponent ↔ slot = .linear v := by
-      change (QS3Slot.linear v).exponent = slot.exponent ↔ slot = .linear v
+    have heq : slot.exponent = Finsupp.single v 1 ↔ slot = .linear v := by
+      change slot.exponent = (QS3Slot.linear v).exponent ↔ slot = .linear v
       rw [QS3Slot.exponent_injective.eq_iff]
-      exact eq_comm
     simp only [hpsLinearCoefficient, heq]
   have hconstant : (1 : MvPolynomial (Fin (2 * C.m)) (ZMod 3)).coeff slot.exponent =
       hpsConstantCoefficient slot := by
     rw [coeff_one]
-    have heq : 0 = slot.exponent ↔ slot = .constant := by
-      change (QS3Slot.constant : QS3Slot (2 * C.m)).exponent = slot.exponent ↔
+    have heq : slot.exponent = 0 ↔ slot = .constant := by
+      change slot.exponent = (QS3Slot.constant : QS3Slot (2 * C.m)).exponent ↔
         slot = .constant
       rw [QS3Slot.exponent_injective.eq_iff]
-      exact eq_comm
     simp only [hpsConstantCoefficient, heq]
   have hproduct (j k : Fin (2 * C.m)) (hne : j ≠ k) :
       (X j * X k : MvPolynomial (Fin (2 * C.m)) (ZMod 3)).coeff slot.exponent =
         hpsProductCoefficient j k slot := by
     rw [X, X, monomial_mul_monomial, one_mul, coeff_monomial]
     by_cases hjk : j < k
-    · have heq : Finsupp.single j 1 + Finsupp.single k 1 = slot.exponent ↔
+    · have heq : slot.exponent = Finsupp.single j 1 + Finsupp.single k 1 ↔
           slot = .quadratic j k hjk := by
-        change (QS3Slot.quadratic j k hjk).exponent = slot.exponent ↔
+        change slot.exponent = (QS3Slot.quadratic j k hjk).exponent ↔
           slot = .quadratic j k hjk
         rw [QS3Slot.exponent_injective.eq_iff]
-        exact eq_comm
       simp only [hpsProductCoefficient, hjk, dite_true, heq]
     · have hkj : k < j := by omega
       rw [add_comm]
-      have heq : Finsupp.single k 1 + Finsupp.single j 1 = slot.exponent ↔
+      have heq : slot.exponent = Finsupp.single k 1 + Finsupp.single j 1 ↔
           slot = .quadratic k j hkj := by
-        change (QS3Slot.quadratic k j hkj).exponent = slot.exponent ↔
+        change slot.exponent = (QS3Slot.quadratic k j hkj).exponent ↔
           slot = .quadratic k j hkj
         rw [QS3Slot.exponent_injective.eq_iff]
-        exact eq_comm
       simp only [hpsProductCoefficient, hjk, dite_false, hkj, dite_true, heq]
   cases index with
   | gate t =>

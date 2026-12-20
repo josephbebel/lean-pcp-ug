@@ -385,7 +385,7 @@ theorem basisInversePullback_basisPullbackPolynomial
     exact aeval_basisInverseCoordinate_embeddedBasisCoordinatePolynomial
       (K := K) (F := F) β i
   rw [hcoord]
-  simp
+  exact MvPolynomial.aeval_X_left_apply P
 
 theorem aeval_ambientLineCoordinate_embeddedBasisCoordinatePolynomial
     (β : Module.Basis (Fin m) K (Fin m → K)) (a : Fin m)

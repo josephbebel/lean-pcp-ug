@@ -70,8 +70,7 @@ theorem twoRowSketch_surjective {p q : ℕ} (U : InjectiveTwoRowMap p) :
     simp
   have hrange : LinearMap.range U.1.transpose.mulVecLin = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
-    change U.1.transpose.rank = Module.finrank F2 (Fin 2 → F2)
-    rw [hrankTranspose, Module.finrank_fintype_fun_eq_card]
+    rw [Matrix.finrank_range_mulVecLin, hrankTranspose, Module.finrank_fintype_fun_eq_card]
     simp
   have hsurj : Function.Surjective U.1.transpose.mulVecLin :=
     LinearMap.range_eq_top.mp hrange
@@ -191,8 +190,7 @@ theorem rank_mul_injectiveTwoRowMap {p q : ℕ} (U : InjectiveTwoRowMap p)
   have hcomp := (U.1.mulVecLin.comp B.mulVecLin).finrank_range_add_finrank_ker
   have hbase := B.mulVecLin.finrank_range_add_finrank_ker
   rw [hker] at hcomp
-  unfold Matrix.rank
-  rw [Matrix.mulVecLin_mul]
+  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin, Matrix.mulVecLin_mul]
   omega
 
 /-- Supported ambient frequencies are canonically the local `2 × q`
@@ -310,7 +308,7 @@ theorem matrix_eq_zero_of_rank_eq_zero {p q : ℕ} (A : MatrixSpace p q)
     A = 0 := by
   have hspan : Submodule.span F2 (Set.range A.col) = ⊥ := by
     apply Submodule.finrank_eq_zero.mp
-    rw [← A.rank_eq_finrank_span_cols]
+    rw [Matrix.finrank_span_range_col]
     exact hA
   ext i j
   have hcol : A.col j = 0 := by

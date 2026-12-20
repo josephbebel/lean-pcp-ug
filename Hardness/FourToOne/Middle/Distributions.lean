@@ -1014,14 +1014,14 @@ theorem exists_ambient_transport (U U' W : Submodule (ZMod 2) (F2Vec ι))
     (Submodule.comapSubtypeEquivOfLe hWU').finrank_eq
   obtain ⟨e, he⟩ := exists_linearEquiv_map_eq P P' (by rw [hPrank, hP'rank]) hrank
   obtain ⟨D, hD⟩ := Submodule.exists_isCompl U
-  set pr := U.linearProjOfIsCompl D hD with hpr
+  set pr := U.projectionOnto D hD with hpr
   refine ⟨U'.subtype ∘ₗ ((e : ↥U →ₗ[ZMod 2] ↥U') ∘ₗ pr), ?_, ?_, ?_⟩ <;>
     (have hkey : ∀ (x : F2Vec ι) (hx : x ∈ U),
         (U'.subtype ∘ₗ ((e : ↥U →ₗ[ZMod 2] ↥U') ∘ₗ pr)) x = ((e ⟨x, hx⟩ : ↥U') : F2Vec ι) := by
       intro x hx
       simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_coe]
       congr 2
-      exact Submodule.linearProjOfIsCompl_apply_left hD ⟨x, hx⟩)
+      exact Submodule.projectionOnto_apply_left hD ⟨x, hx⟩)
   · refine le_antisymm ?_ ?_
     · rintro y ⟨x, hx, rfl⟩
       rw [hkey x hx]

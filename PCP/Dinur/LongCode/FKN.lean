@@ -588,7 +588,7 @@ theorem Dcoeff_singleton {I : Type*} [Fintype I] [DecidableEq I] (A : (I → Boo
         exact Finset.singleton_inj.mp hsym
       · -- {a}, {b}: ∆ = {a}∆{b} = {i}: impossible if a=b (∆=∅); if a≠b card 2
         by_cases hab : a = b
-        · subst hab; simp at hsym
+        · subst hab; simp at hsym; exact Finset.singleton_ne_empty i hsym.symm
         · exfalso
           have hcard : ({a} ∆ {b} : Finset (I)).card = 1 := by rw [hsym]; simp
           have hpair : ({a} ∆ {b} : Finset (I)) = {a, b} := by

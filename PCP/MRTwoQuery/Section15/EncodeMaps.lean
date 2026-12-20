@@ -479,7 +479,7 @@ theorem fixedDegreePolynomialOfCoefficients_coeff (d : ℕ)
           refine Finset.sum_eq_single m ?_ ?_
           · intro m' _hm' hm_ne
             rw [MvPolynomial.coeff_monomial]
-            exact ite_eq_right (fun hmono => hm_ne (Subtype.ext hmono))
+            exact ite_eq_right (fun hmono => hm_ne (Subtype.ext hmono).symm)
           · intro hm_not_mem
             exact (hm_not_mem (Finset.mem_univ m)).elim
     _ = coeff m := by

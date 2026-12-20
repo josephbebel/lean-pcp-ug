@@ -49,7 +49,7 @@ lemma _root_.ForMathlib.memLp_normSq_of_memLp_three
     (f : α → ℂ)
     (hf : MemLp f 3 μ) :
     MemLp (fun x => Complex.normSq (f x)) (ENNReal.ofReal (3 / 2 : ℝ)) μ := by
-  have hpow := hf.norm_rpow_div (ENNReal.ofReal (2 : ℝ))
+  have hpow := hf.norm_rpow_div (q := ENNReal.ofReal (2 : ℝ)) (Or.inl (by norm_num)) ENNReal.ofReal_ne_top
   convert hpow using 1
   · funext x
     simp [Complex.normSq_eq_norm_sq]

@@ -1273,7 +1273,7 @@ theorem densityAgainstRef_le (E : Finset ι) (ℓ : ℕ) (ν : FDist (Fin ℓ �
     have hnum : (ν.p T : ℝ) ≤ 1 := by
       have h1 : ν.p T ≤ 1 := by
         rw [← ν.mass_one]
-        exact Finset.single_le_sum (f := ν.p) (fun _ _ => zero_le') (Finset.mem_univ T)
+        exact Finset.single_le_sum (f := ν.p) (fun _ _ => zero_le) (Finset.mem_univ T)
       exact_mod_cast h1
     rw [refTensorLaw_apply_of_ne_zero h,
       div_le_iff₀ (by positivity : (0 : ℝ) < ((2 : ℝ) ^ (E.card ^ 2 * ℓ))⁻¹),

@@ -2853,14 +2853,14 @@ lemma scratch_gaussian_linear_hyperplane_null
   have hvar : (⟨∑ i : Fin n, (a i) ^ 2,
       Finset.sum_nonneg (fun i _ => sq_nonneg (a i))⟩ : NNReal) ≠ 0 := by
     intro h
-    exact hsum (congrArg Subtype.val h)
+    exact hsum (congrArg NNReal.toReal h)
   have hmap :
       Measure.map (fun x : Fin n → ℝ => ∑ i, a i * x i) (_root_.gaussianPi n) =
         gaussianReal 0 (⟨∑ i : Fin n, (a i) ^ 2,
           Finset.sum_nonneg (fun i _ => sq_nonneg (a i))⟩ : NNReal) := by
     convert Gaussian.gaussianReal_map_linearForm n a using 1
     apply congrArg (fun v : NNReal => gaussianReal 0 v)
-    apply Subtype.ext
+    apply NNReal.eq
     rfl
   have hset :
       {x : Fin n → ℝ | ∑ i, a i * x i = 0} =

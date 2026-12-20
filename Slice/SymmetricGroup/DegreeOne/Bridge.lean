@@ -756,8 +756,8 @@ lemma degreeOne_conditional_mean {n : ℕ} (hn : 2 ≤ n) (c : ℝ)
       _ = C * c + ∑ π ∈ U, ∑ r, A r (π r) := by
         simp [C, nsmul_eq_mul]
   rw [hsumF, hlinear]
+  show (C * c + C * ((B + 1) / B * A i j)) / C = c + (B + 1) / B * A i j
   field_simp [hCne, hBne]
-  ring
 
 /-- Injective `1`-tuples in `Fin n` are the elements of `Fin n`. -/
 def injectiveOneEquiv {n : ℕ} : InjectiveTuple 1 n ≃ Fin n where

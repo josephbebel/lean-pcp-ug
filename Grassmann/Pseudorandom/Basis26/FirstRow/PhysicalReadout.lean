@@ -186,7 +186,7 @@ theorem Basis26.finalPureLeftAmbientReadout_ambientBasis_eq_zero
     rw [Finsupp.lcomapDomain_apply, Finsupp.comapDomain_apply]
     rw [Finsupp.single_apply, ite_eq_right]
     intro h
-    exact hcoreP s h
+    exact hcoreP s h.symm
   have hraw :
       Basis26.physicalPureLeftReadout
           (NormalForm.ambientBasis A hnormal hPairDis hUsup) H

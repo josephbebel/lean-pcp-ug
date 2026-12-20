@@ -148,7 +148,7 @@ theorem linearizationScalePolynomial_coeff {d : ℕ}
               linearizationScaleExponent m := by
             intro h
             exact hnm (linearizationScaleExponent_injective h)
-          simp [hne])
+          simp [hne, hne.symm])
         (by
           intro hnot
           exact (hnot hm).elim)
@@ -165,7 +165,7 @@ theorem linearizationScalePolynomial_coeff {d : ℕ}
           intro h
           have hnm : n = m := linearizationScaleExponent_injective h
           exact hm (hnm ▸ hn)
-        simp [hne])
+        simp [hne, hne.symm])
     rw [hsum]
     exact (MvPolynomial.notMem_support_iff.mp hm).symm
 
@@ -202,7 +202,7 @@ theorem linearizationScalarPolynomial_coeff {d : ℕ}
             intro i
             have hi := congrArg (fun z => z i.succ) hEq
             simpa using hi
-          simp [linearizationScaleExponent, hne])
+          simp [linearizationScaleExponent, hne, hne.symm])
         (by
           intro hnot
           have hcoeff : (p).coeff (m) = 0 :=
@@ -222,7 +222,7 @@ theorem linearizationScalarPolynomial_coeff {d : ℕ}
           have h0 := congrArg (fun z => z 0) hEq
           simp only [Finsupp.cons_zero] at h0
           exact hdeg h0.symm
-        simp [linearizationScaleExponent, hne])
+        simp [linearizationScaleExponent, hne, hne.symm])
     rw [hsum]
     simp [hdeg]
 

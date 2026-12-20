@@ -441,7 +441,7 @@ theorem mckayWormald_one_add_pow_sub_one_le (x : ℝ) (m : ℕ)
   have hpow : (1 + x) ^ m ≤ Real.exp x ^ m :=
     pow_le_pow_left₀ (by positivity) hbase m
   have hexp : Real.exp ((m : ℝ) * x) = Real.exp x ^ m :=
-    Real.exp_nat_mul x m
+    Real.exp_natCast_mul m x
   have hmx0 : 0 ≤ (m : ℝ) * x := mul_nonneg (by positivity) hx
   have habsArg : |(m : ℝ) * x| ≤ 1 := by
     rw [abs_of_nonneg hmx0]

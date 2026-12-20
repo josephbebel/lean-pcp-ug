@@ -272,8 +272,6 @@ theorem frontierWindowMachine_step
   | none =>
     rw [tm.step_of_halt hstate]
     simp [frontierWindowMachine, frontierRunningState, hstate, TMDir.toInt]
-    intro cell j h
-    rw [h]
   | some q =>
     rw [tm.step_of_state hstate, frontierWindowMachine_live tm cfg origin hstate]
     let action := tm.tr q cfg.inputSymbol cfg.workTapeSymbols

@@ -300,7 +300,7 @@ theorem mem_iff_quotientCoordinate_eq_zero {ell m : ℕ}
     apply (quotientCodimBasis B).repr.injective
     apply Finsupp.ext
     intro i
-    simpa [quotientCoordinate] using h i
+    simpa [quotientCoordinate, Finsupp.lapply_apply] using h i
 
 /-- The codimension-sized list of right constraints which cuts out `B`. -/
 def rightConstraintsOfSubmodule {ell m : ℕ}

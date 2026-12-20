@@ -542,13 +542,13 @@ theorem squareFreeQuadraticExpansion_coeff_of_not_shape {F : Type}
   simp_rw [MvPolynomial.coeff_sum]
   have hconst : ((MvPolynomial.monomial 0 (squareFreeCst P))).coeff (m) = 0 := by
     rw [MvPolynomial.coeff_monomial]
-    exact ite_eq_right (fun h => h0 (Eq.symm h))
+    exact ite_eq_right (fun h => h0 h)
   have hlin : (∑ x : Fin n,
       ((MvPolynomial.monomial (Finsupp.single x 1) (squareFreeLin P x))).coeff (m)) = 0 := by
     refine Finset.sum_eq_zero ?_
     intro x _
     rw [MvPolynomial.coeff_monomial]
-    exact ite_eq_right (fun h => h1 x (Eq.symm h))
+    exact ite_eq_right (fun h => h1 x h)
   have hquad : (∑ x : Fin n, ∑ x_1 : Fin n,
       ((if (x : ℕ) < (x_1 : ℕ) then
           MvPolynomial.monomial (Finsupp.single x 1 + Finsupp.single x_1 1)
@@ -561,7 +561,7 @@ theorem squareFreeQuadraticExpansion_coeff_of_not_shape {F : Type}
     intro y _
     by_cases hxy : (x : ℕ) < (y : ℕ)
     · rw [ite_eq_left hxy, MvPolynomial.coeff_monomial]
-      exact ite_eq_right (fun h => h2 x y hxy (Eq.symm h))
+      exact ite_eq_right (fun h => h2 x y hxy h)
     · simp [hxy]
   rw [hconst, hlin, hquad]
   simp
@@ -577,7 +577,7 @@ theorem squareFreeQuadraticExpansion_coeff_zero {F : Type}
     refine Finset.sum_eq_zero ?_
     intro x _
     rw [MvPolynomial.coeff_monomial]
-    exact ite_eq_right (fun h => finsupp_zero_ne_single x (Eq.symm h))
+    exact ite_eq_right (fun h => finsupp_zero_ne_single x h)
   have hquad : (∑ x : Fin n, ∑ y : Fin n,
       ((if (x : ℕ) < (y : ℕ) then
           MvPolynomial.monomial (Finsupp.single x 1 + Finsupp.single y 1)
@@ -594,7 +594,7 @@ theorem squareFreeQuadraticExpansion_coeff_zero {F : Type}
         rw [hxy_eq] at hxy
         exact (lt_irrefl (y : ℕ)) hxy
       rw [ite_eq_left hxy, MvPolynomial.coeff_monomial]
-      exact ite_eq_right (fun h => finsupp_zero_ne_orderedPair hxy_ne (Eq.symm h))
+      exact ite_eq_right (fun h => finsupp_zero_ne_orderedPair hxy_ne h)
     · simp [hxy]
   rw [hlin, hquad]
   simp [squareFreeCst]
@@ -610,7 +610,7 @@ theorem squareFreeQuadraticExpansion_coeff_single {F : Type}
   simp_rw [MvPolynomial.coeff_sum]
   have hconst : ((MvPolynomial.monomial 0 (squareFreeCst P))).coeff ((Finsupp.single i 1)) = 0 := by
     rw [MvPolynomial.coeff_monomial]
-    exact ite_eq_right (fun h => finsupp_zero_ne_single i h)
+    exact ite_eq_right (fun h => finsupp_zero_ne_single i h.symm)
   have hlin : (∑ x : Fin n,
       ((MvPolynomial.monomial (Finsupp.single x 1) (squareFreeLin P x))).coeff ((Finsupp.single i 1))) =
       P.coeff (Finsupp.single i 1) := by
@@ -627,7 +627,7 @@ theorem squareFreeQuadraticExpansion_coeff_single {F : Type}
             intro h
             exact hx ((Finsupp.single_left_injective
               (one_ne_zero : (1 : ℕ) ≠ 0)) h)
-          exact ite_eq_right hneq)
+          exact ite_eq_right hneq.symm)
         (by
           intro hi_not
           exact absurd (Finset.mem_univ i) hi_not))
@@ -648,7 +648,7 @@ theorem squareFreeQuadraticExpansion_coeff_single {F : Type}
         exact (lt_irrefl (y : ℕ)) hxy
       rw [ite_eq_left hxy, MvPolynomial.coeff_monomial]
       exact ite_eq_right (fun h =>
-        finsupp_single_ne_orderedPair i x y hxy_ne (Eq.symm h))
+        finsupp_single_ne_orderedPair i x y hxy_ne h)
     · simp [hxy]
   rw [hconst, hlin, hquad]
   simp
@@ -669,13 +669,13 @@ theorem squareFreeQuadraticExpansion_coeff_orderedPair {F : Type}
   simp_rw [MvPolynomial.coeff_sum]
   have hconst : ((MvPolynomial.monomial 0 (squareFreeCst P))).coeff ((Finsupp.single i 1 + Finsupp.single j 1)) = 0 := by
     rw [MvPolynomial.coeff_monomial]
-    exact ite_eq_right (finsupp_zero_ne_orderedPair hij_ne)
+    exact ite_eq_right (finsupp_zero_ne_orderedPair hij_ne).symm
   have hlin : (∑ x : Fin n,
       ((MvPolynomial.monomial (Finsupp.single x 1) (squareFreeLin P x))).coeff ((Finsupp.single i 1 + Finsupp.single j 1))) = 0 := by
     refine Finset.sum_eq_zero ?_
     intro x _
     rw [MvPolynomial.coeff_monomial]
-    exact ite_eq_right (finsupp_single_ne_orderedPair x i j hij_ne)
+    exact ite_eq_right (finsupp_single_ne_orderedPair x i j hij_ne).symm
   have hquad : (∑ x : Fin n, ∑ y : Fin n,
       ((if (x : ℕ) < (y : ℕ) then
           MvPolynomial.monomial (Finsupp.single x 1 + Finsupp.single y 1)
@@ -720,7 +720,7 @@ theorem squareFreeQuadraticExpansion_coeff_orderedPair {F : Type}
                       0)).coeff ((Finsupp.single i 1 + Finsupp.single j 1)) = 0
                   rw [ite_eq_left hiy, MvPolynomial.coeff_monomial]
                   exact ite_eq_right (fun h => by
-                    have hiy_eq := (finsupp_orderedPair_eq_iff hiy hij).mp h
+                    have hiy_eq := (finsupp_orderedPair_eq_iff hiy hij).mp h.symm
                     exact hyj hiy_eq.2)
                 · simp [hiy])
               (by
@@ -763,7 +763,7 @@ theorem squareFreeQuadraticExpansion_coeff_orderedPair {F : Type}
                     0)).coeff ((Finsupp.single i 1 + Finsupp.single j 1)) = 0
                 rw [ite_eq_left hxy, MvPolynomial.coeff_monomial]
                 exact ite_eq_right (fun h => by
-                  have hxy_eq := (finsupp_orderedPair_eq_iff hxy hij).mp h
+                  have hxy_eq := (finsupp_orderedPair_eq_iff hxy hij).mp h.symm
                   exact hxi hxy_eq.1)
               · simp [hxy])
             (by

@@ -30,7 +30,7 @@ theorem uniformObservationWeight_equiv
     {α β : Type*} [Fintype α] [Fintype β] (e : α ≃ β) (a : α) :
     uniformObservationWeight a = uniformObservationWeight (e a) := by
   unfold uniformObservationWeight
-  apply Subtype.ext
+  apply NNReal.eq
   simp [Fintype.card_congr e]
 
 theorem weightedMass_uniformObservationWeight_equiv_eventMass

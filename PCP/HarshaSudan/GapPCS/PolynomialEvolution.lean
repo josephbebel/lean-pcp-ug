@@ -145,7 +145,7 @@ theorem eval_bind₁' {σ τ : Type*} (f : σ → MvPolynomial τ F) (p : MvPoly
   induction p using MvPolynomial.induction_on with
   | C a => simp
   | add p q hp hq => simp [hp, hq]
-  | mul_X p i hp => simp [hp]
+  | mul_X p i hp => simp [hp, MvPolynomial.bind₁_X_right]
 
 @[simp] theorem eval_substCoord (i : Fin m) (c : F) (p : MvPolynomial (Fin m) F)
     (x : Fin m → F) :

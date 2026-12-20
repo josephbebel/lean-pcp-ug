@@ -140,7 +140,7 @@ lemma semanticCoeff_traceChar
     exact traceCharBasis_apply ψ hψ Y]
   change (b.repr (b Y)) X = if Y = X then 1 else 0
   rw [Module.Basis.repr_self]
-  simp [Finsupp.single_apply]
+  simp [Finsupp.single_apply, eq_comm]
 
 lemma hybridDerivative_traceChar
     (ψ : AddChar K ℂ) (hψ : ψ ≠ 1) (V₁ : Submodule K V)
@@ -181,7 +181,7 @@ lemma semanticCoeff_scaled_traceChar
     exact traceCharBasis_apply ψ hψ Y]
   change (b.repr (c • b Y)) X = if Y = X then c else 0
   rw [map_smul, Module.Basis.repr_self]
-  simp [Finsupp.single_apply]
+  simp [Finsupp.single_apply, eq_comm]
 
 lemma semanticCoeff_laplacianV
     (ψ : AddChar K ℂ) (hψ : ψ ≠ 1) (V₁ : Submodule K V)

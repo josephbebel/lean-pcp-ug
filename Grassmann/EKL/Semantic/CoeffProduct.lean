@@ -110,7 +110,7 @@ theorem semanticCoeff_mul
       calc
         Z = (Y + Z) - Y := by abel
         _ = X - Y := by rw [he]
-    simp [hsum]
+    simp [hsum, hsum.symm]
   · simp
 
 end Grassmann.EKL

@@ -2146,7 +2146,9 @@ theorem degreeHadamardQuery_degree_one_normalForm {t : ℕ}
         MvPolynomial.X i).coeff 0 = Q.1.coeff 0
     rw [AddMonoidAlgebra.coeff_add, coeff_fintype_sum]
     simp_rw [MvPolynomial.C_mul_X_eq_monomial]
-    simp [MvPolynomial.coeff_monomial]
+    have h0 : ∀ i : Fin t, (0 : Fin t →₀ ℕ) ≠ Finsupp.single i 1 := fun i =>
+      (Finsupp.single_ne_zero.mpr one_ne_zero).symm
+    simp [MvPolynomial.coeff_monomial, h0]
   · by_cases hdsingle : ∃ i : Fin t, d = Finsupp.single i 1
     · rcases hdsingle with ⟨i, rfl⟩
       have hsingle : Finsupp.single i 1 ≠ (0 : Fin t →₀ ℕ) :=
@@ -2175,7 +2177,8 @@ theorem degreeHadamardQuery_degree_one_normalForm {t : ℕ}
           MvPolynomial.X i).coeff d = Q.1.coeff d
       rw [AddMonoidAlgebra.coeff_add, coeff_fintype_sum]
       simp_rw [MvPolynomial.C_mul_X_eq_monomial]
-      simp [MvPolynomial.coeff_monomial, hsingle, hzero, hcoeff]
+      simp [MvPolynomial.coeff_monomial, hsingle, hzero, hcoeff, hdzero,
+        fun i => (hsingle i).symm]
 
 /-- The degree-one query space is equivalent to the product of a constant bit and a
 homogeneous linear query. This equivalence gives the two equal fibers used in Lemma 4.7. -/
@@ -2193,7 +2196,9 @@ noncomputable def degreeOneHadamardQueryEquiv (t : ℕ) :
         MvPolynomial.X i).coeff 0 = b
       rw [AddMonoidAlgebra.coeff_add, coeff_fintype_sum]
       simp_rw [MvPolynomial.C_mul_X_eq_monomial]
-      simp [MvPolynomial.coeff_monomial]
+      have h0 : ∀ i : Fin t, (0 : Fin t →₀ ℕ) ≠ Finsupp.single i 1 := fun i =>
+        (Finsupp.single_ne_zero.mpr one_ne_zero).symm
+      simp [MvPolynomial.coeff_monomial, h0]
     · funext i
       have hsingle : Finsupp.single i 1 ≠ (0 : Fin t →₀ ℕ) :=
         Finsupp.single_ne_zero.mpr one_ne_zero

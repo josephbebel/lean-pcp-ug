@@ -28,7 +28,7 @@ assumptions.
 
 ## Building
 
-Install Lean `leanprover/lean4:v4.36.0` with elan. This export uses mathlib `v4.36.0`.
+Install Lean `leanprover/lean4:v4.37.0` with elan. This export uses mathlib `v4.37.0`.
 
 Run `python3 scripts/frontier_compat.py` to prepare the pinned CSLib Frontier
 and Representation Theory checkouts for this toolchain and register them with Lake.
@@ -40,12 +40,12 @@ Dependencies besides mathlib:
 - `cslib`: CSLib's stable release for the repository's Lean toolchain.
 - `cslib-frontier`: CSLib Frontier's computability and complexity libraries.
 - `grassmann-degree-one`: Yuval Filmus's formalization, pinned to the
-  Lean 4.36-compatible fork. Its restriction theorem extends the binary
+  Lean 4.37-compatible fork. Its restriction theorem extends the binary
   rank-four base case.
-  [Compatibility release](https://github.com/josephbebel/grassmann-degree-one/tree/v4.36.0)
+  [Compatibility release](https://github.com/josephbebel/grassmann-degree-one/tree/v4.37.0)
 - `RepresentationTheoryFormalization`: the Apache-2.0 formalization of
   Etingof's representation theory used for Young's rule and Specht
-  branching. This repository ships a Lean 4.36 compatibility patch.
+  branching. This repository ships a Lean 4.37 compatibility patch.
   [Pinned source](https://github.com/mathlib-initiative/EtingofRepresentationTheory/tree/f2a70d2fc4095b97b76c176f2353b8e5e8545f45)
 
 ## Proof scope
@@ -976,20 +976,22 @@ To build a single result and its dependencies, use a target such as
 The project code is licensed under [Apache License 2.0](LICENSE).
 The compatibility patches modify excerpts from the following pinned sources.
 
-- The [CSLib Frontier patch](patches/cslib-frontier-lean-4.36.patch) updates a
-  proof in `CslibFrontier/Foundations/Data/Nat/Log.lean` for Lean 4.36.
-  Copyright (c) 2026 Bolton Bailey, Samuel Schlesinger. All rights reserved.
-  The upstream file is licensed under Apache 2.0.
-  [Pinned source file](https://github.com/cslib-community/cslib-frontier/blob/2e77de090fe3586e02a7dbdb62b5f9be6fd904ed/CslibFrontier/Foundations/Data/Nat/Log.lean)
-- The [EtingofRepresentationTheory patch](patches/RepresentationTheoryFormalization-lean-4.36.patch)
-  adapts that library to Lean 4.36. EtingofRepresentationTheory, copyright 2026
+- The [CSLib Frontier patch](patches/cslib-frontier-lean-4.37.patch) adapts 17
+  files under `CslibFrontier/` to Lean 4.37 and CSLib v4.37.0. It adds imports
+  that are no longer transitive, removes three declarations that CSLib and
+  Batteries now provide, and updates a few proofs. The patched files are
+  copyright (c) 2026 Bolton Bailey, Erik Demaine, Christian Reitwiessner, and
+  Samuel Schlesinger. The upstream files are licensed under Apache 2.0.
+  [Pinned source](https://github.com/cslib-community/cslib-frontier/tree/2e77de090fe3586e02a7dbdb62b5f9be6fd904ed)
+- The [EtingofRepresentationTheory patch](patches/RepresentationTheoryFormalization-lean-4.37.patch)
+  adapts that library to Lean 4.37. EtingofRepresentationTheory, copyright 2026
   mathlib-initiative, is licensed under Apache 2.0.
   [Pinned upstream notice](https://github.com/mathlib-initiative/EtingofRepresentationTheory/blob/f2a70d2fc4095b97b76c176f2353b8e5e8545f45/NOTICE)
 
 The separate Grassmann dependency adapts Yuval Filmus's formalization to
-Lean 4.36 and is available under Apache 2.0 with his permission.
+Lean 4.37 and is available under Apache 2.0 with his permission.
 [Upstream formalization](https://github.com/YuvalFilmus/grassmann-degree-one)
-· [Compatibility release notice](https://github.com/josephbebel/grassmann-degree-one/blob/v4.36.0/NOTICE)
+· [Compatibility release notice](https://github.com/josephbebel/grassmann-degree-one/blob/v4.37.0/NOTICE)
 
 ## Upstream contributions
 

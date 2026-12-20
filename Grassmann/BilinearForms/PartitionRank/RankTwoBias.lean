@@ -124,8 +124,8 @@ theorem quarter_le_avg_tensorFactorPairKernel_indicator {r : ℕ}
 /-- Matrix rank is subadditive over the binary field. -/
 theorem matrixRank_add_le {p q : ℕ} (A B : MatrixSpace p q) :
     (A + B).rank ≤ A.rank + B.rank := by
-  unfold Matrix.rank
-  rw [Matrix.mulVecLin_add]
+  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin A,
+    ← Matrix.finrank_range_mulVecLin B, Matrix.mulVecLin_add]
   have hrange :
       LinearMap.range (A.mulVecLin + B.mulVecLin) ≤
         LinearMap.range A.mulVecLin ⊔ LinearMap.range B.mulVecLin := by

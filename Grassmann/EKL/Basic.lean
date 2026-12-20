@@ -261,7 +261,7 @@ theorem outerProduct_partition_indicator {n m : ℕ} (S : Finset (Bil K n m))
   have hrankzero : ∀ M : Bil K n m, M.rank = 0 → M = 0 := by
     intro M h
     have hs : Module.finrank K (Submodule.span K (Set.range M.col)) = 0 := by
-      rw [← Matrix.rank_eq_finrank_span_cols]
+      rw [Matrix.finrank_span_range_col]
       exact h
     have hbot : Submodule.span K (Set.range M.col) = ⊥ :=
       Submodule.finrank_eq_zero.mp hs
@@ -602,8 +602,9 @@ lemma card_kernel_mulVec (S : Bil K n l) :
   rw [Module.card_eq_pow_finrank (K := K) (V := LinearMap.ker S.mulVecLin)]
   congr 1
   have h := S.mulVecLin.finrank_range_add_finrank_ker
-  change S.rank + Module.finrank K (LinearMap.ker S.mulVecLin) =
+  change Module.finrank K (LinearMap.range S.mulVecLin) + Module.finrank K (LinearMap.ker S.mulVecLin) =
     Module.finrank K (Fin l → K) at h
+  rw [Matrix.finrank_range_mulVecLin] at h
   simp only [Module.finrank_pi, Fintype.card_fin] at h
   omega
 
@@ -737,7 +738,11 @@ theorem rankOnePerturb_fourier_expansion {n m : ℕ} (ψ : AddChar K ℂ) (hψ :
     simp_rw [hcoeff] at hrepr
     simp only [G, b, traceCharBasis_apply, smul_eq_mul] at hrepr
     rw [LinearMap.toMatrix'_toLin'] at hrepr
-    simpa [G, b, traceCharBasis_apply, matrix_traceChar_eq_bilChar] using hrepr.symm
+    have h2 (S : Bil K n m) : traceChar ψ (matrix_frequency_equiv S) (Matrix.mulVecLin Z) =
+        bilChar ψ S Z := by
+      rw [← Matrix.toLin'_apply']
+      exact matrix_traceChar_eq_bilChar ψ S Z
+    simpa [G, b, traceCharBasis_apply, h2] using hrepr.symm
   have hnum :
       (∑ Y₁ : Matrix (Fin n) (Fin 1) K, ∑ Y₂ : Matrix (Fin 1) (Fin m) K,
         F (X + Y₁ * Y₂)) =
@@ -827,7 +832,11 @@ theorem rankOnePerturb_fourier_quadratic {n m : ℕ} (ψ : AddChar K ℂ) (hψ :
     simp_rw [hcoeff] at hrepr
     simp only [G, b, traceCharBasis_apply] at hrepr
     rw [LinearMap.toMatrix'_toLin'] at hrepr
-    simpa [G, b, traceCharBasis_apply, matrix_traceChar_eq_bilChar] using hrepr.symm
+    have h2 (S : Bil K n m) : traceChar ψ (matrix_frequency_equiv S) (Matrix.mulVecLin Z) =
+        bilChar ψ S Z := by
+      rw [← Matrix.toLin'_apply']
+      exact matrix_traceChar_eq_bilChar ψ S Z
+    simpa [G, b, traceCharBasis_apply, h2] using hrepr.symm
   have hE (X : Bil K n m) :
       (∑ Y₁ : Matrix (Fin n) (Fin 1) K, ∑ Y₂ : Matrix (Fin 1) (Fin m) K,
         F (X + Y₁ * Y₂)) / (Fintype.card K : ℂ) ^ (n+m) =

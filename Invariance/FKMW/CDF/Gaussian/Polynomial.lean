@@ -55,7 +55,7 @@ def affinePoly {n : ℕ} (c : ℝ) (a : Fin n → ℝ) : MultilinearPoly n :=
 @[simp] lemma affinePoly_coeff_empty {n : ℕ} (c : ℝ) (a : Fin n → ℝ) :
     (affinePoly (n := n) c a).coeff ∅ = c := by
   classical
-  simp [affinePoly, MultilinearPoly.const, MultilinearPoly.coord]
+  simp [Finset.empty_ne_singleton, affinePoly, MultilinearPoly.const, MultilinearPoly.coord]
 
 @[simp] lemma affinePoly_coeff_singleton {n : ℕ} (c : ℝ) (a : Fin n → ℝ) (i : Fin n) :
     (affinePoly (n := n) c a).coeff ({i} : Finset (Fin n)) = a i := by

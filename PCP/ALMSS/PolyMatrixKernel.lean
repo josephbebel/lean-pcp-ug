@@ -361,7 +361,7 @@ theorem exists_col_bw_cert (r : ℕ) (a : Fin (5 * r + 1) → F) (hinj : Functio
       rw [hP, Polynomial.finsetSum_coeff, Finset.sum_eq_single col]
       · exact Polynomial.coeff_monomial_same _ _
       · intro b _ hb
-        rw [Polynomial.coeff_monomial_apply, ite_eq_right (fun hbc => hb (Fin.val_injective hbc))]
+        rw [Polynomial.coeff_monomial_apply, ite_eq_right (fun hbc => hb (Fin.val_injective hbc.symm))]
       · intro hcontra; exact absurd (Finset.mem_univ col) hcontra
     rw [← hcoeff, hP0, Polynomial.coeff_zero]
   · exact hcon col (by omega)

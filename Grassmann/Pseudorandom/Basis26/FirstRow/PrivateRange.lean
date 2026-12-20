@@ -112,7 +112,7 @@ theorem Basis26.ambientShear_apply_pAxis
   simp [Basis26.FullPIndex,
     FinePartition.FourthRowRank.pureLeftVariableIncl,
     NormalForm.Assembly.GeneratedFactorFirstThreePureLeftVariable,
-    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl] at hpIndex
+    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def] at hpIndex
 
 /-- The Lemma A.3 representation of the original `p` vector, embedded in the complete coefficient
 space after the Lemma A.2 coordinates. -/
@@ -587,8 +587,8 @@ theorem FinePartition.SevenBlockData.a7MatchedCoordinateEquiv_pMap
     LinearEquiv.refl_apply]
   rw [hpair]
   rw [S.a7PMap_rest H p]
-  simp [FinePartition.SevenBlockData.qDelta0CoordinateEquiv,
-    FinePartition.SevenBlockData.a7Delta0Coordinates,
+  simp [FinePartition.SevenBlockData.qDelta0CoordinateEquiv.eq_def,
+    FinePartition.SevenBlockData.a7Delta0Coordinates.eq_def,
     FinePartition.SevenBlockData.a7PFullCoordinateMap,
     FinePartition.SevenBlockData.a7PHeadCoordinateEquiv,
     Basis26.FinePartition.pFineCoordinates,

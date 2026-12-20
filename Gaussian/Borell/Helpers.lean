@@ -53,7 +53,7 @@ lemma exp_mul_eq_exp_add (a b : ℝ) : Real.exp a * Real.exp b = Real.exp (a + b
 
 /-- Power identity: (exp x)^n = exp(n*x) for natural numbers. -/
 lemma exp_pow_eq_exp_mul (x : ℝ) (n : ℕ) : (Real.exp x)^n = Real.exp (n * x) :=
-  (Real.exp_nat_mul x n).symm
+  (Real.exp_natCast_mul n x).symm
 
 /-- Power identity: (exp x)^r = exp(r*x) for real numbers. -/
 lemma exp_rpow_eq_exp_mul (x r : ℝ) : (Real.exp x) ^ r = Real.exp (r * x) := by

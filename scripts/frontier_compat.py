@@ -1,4 +1,4 @@
-"""Prepare the pinned dependencies that need compatibility patches for Lean 4.36.0."""
+"""Prepare the pinned dependencies that need compatibility patches for Lean 4.37.0."""
 
 import hashlib
 import json
@@ -15,7 +15,7 @@ def prepare_package(
     root: Path, manifest: dict, overrides: dict, name: str, prefix: str,
 ) -> None:
     entry = next(p for p in manifest["packages"] if p["name"].strip("«»") == name)
-    patch = root / "patches" / f"{name}-lean-4.36.patch"
+    patch = root / "patches" / f"{name}-lean-4.37.patch"
     patch_id = hashlib.sha256(patch.read_bytes()).hexdigest()[:12]
     lake = root / ".lake"
     checkout = lake / f"{prefix}-{entry['rev'][:12]}-{patch_id}"

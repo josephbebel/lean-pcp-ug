@@ -27,33 +27,33 @@ noncomputable section
 
 /-- At most `d^(2r)` permutations of `Fin d` move exactly `r` points. -/
 theorem card_perms_support_size_le (d r : ℕ) :
-    Fintype.card {σ : Equiv.Perm (Fin d) // σ.support.card = r} ≤ d^(2*r) := by
+    Fintype.card {σ : Equiv.Perm (Fin d) // σ.supportFinset.card = r} ≤ d^(2*r) := by
   classical
-  let f : {σ : Equiv.Perm (Fin d) // σ.support.card = r} →
+  let f : {σ : Equiv.Perm (Fin d) // σ.supportFinset.card = r} →
       (Fin r → Fin d) × (Fin r → Fin d) := fun σ =>
-    (fun i => σ.val.support.orderEmbOfFin σ.property i,
-     fun i => σ.val (σ.val.support.orderEmbOfFin σ.property i))
+    (fun i => σ.val.supportFinset.orderEmbOfFin σ.property i,
+     fun i => σ.val (σ.val.supportFinset.orderEmbOfFin σ.property i))
   have hf : Function.Injective f := by
     intro σ τ h
-    have hfirst : (fun i => σ.val.support.orderEmbOfFin σ.property i) =
-        (fun i => τ.val.support.orderEmbOfFin τ.property i) := congrArg Prod.fst h
-    have hsecond : (fun i => σ.val (σ.val.support.orderEmbOfFin σ.property i)) =
-        (fun i => τ.val (τ.val.support.orderEmbOfFin τ.property i)) := congrArg Prod.snd h
-    have hsupp : σ.val.support = τ.val.support := by
+    have hfirst : (fun i => σ.val.supportFinset.orderEmbOfFin σ.property i) =
+        (fun i => τ.val.supportFinset.orderEmbOfFin τ.property i) := congrArg Prod.fst h
+    have hsecond : (fun i => σ.val (σ.val.supportFinset.orderEmbOfFin σ.property i)) =
+        (fun i => τ.val (τ.val.supportFinset.orderEmbOfFin τ.property i)) := congrArg Prod.snd h
+    have hsupp : σ.val.supportFinset = τ.val.supportFinset := by
       apply Finset.coe_injective
       rw [← range_orderEmbOfFin _ σ.property, ← range_orderEmbOfFin _ τ.property]
       exact congrArg Set.range hfirst
     apply Subtype.ext
     apply Equiv.ext
     intro x
-    by_cases hx : x ∈ σ.val.support
-    · have hr : x ∈ Set.range (σ.val.support.orderEmbOfFin σ.property) := by
+    by_cases hx : x ∈ σ.val.supportFinset
+    · have hr : x ∈ Set.range (σ.val.supportFinset.orderEmbOfFin σ.property) := by
         rw [range_orderEmbOfFin]
         exact hx
       obtain ⟨i, rfl⟩ := hr
       exact (congrFun hsecond i).trans (congrArg τ.val (congrFun hfirst i).symm)
-    · have ht : x ∉ τ.val.support := by rwa [← hsupp]
-      exact (Equiv.Perm.notMem_support.mp hx).trans (Equiv.Perm.notMem_support.mp ht).symm
+    · have ht : x ∉ τ.val.supportFinset := by rwa [← hsupp]
+      exact (Equiv.Perm.notMem_supportFinset_iff.mp hx).trans (Equiv.Perm.notMem_supportFinset_iff.mp ht).symm
   have hc := Fintype.card_le_of_injective f hf
   simpa only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, pow_mul, pow_two,
     mul_pow] using hc
@@ -62,7 +62,7 @@ theorem card_perms_support_size_le (d r : ℕ) :
 `Fin d`. -/
 theorem perm_support_weight_sum_le (d : ℕ) {x : ℝ} (hx : 0 ≤ x)
     (hdx : (d : ℝ)^2*x ≤ 1/2) :
-    (∑ σ : Equiv.Perm (Fin d), if σ = 1 then 0 else x^σ.support.card) ≤
+    (∑ σ : Equiv.Perm (Fin d), if σ = 1 then 0 else x^σ.supportFinset.card) ≤
       2*(d : ℝ)^2*x := by
   classical
   let t : ℝ := (d : ℝ)^2*x
@@ -70,25 +70,25 @@ theorem perm_support_weight_sum_le (d : ℕ) {x : ℝ} (hx : 0 ≤ x)
   have htupper : t ≤ 1/2 := hdx
   have hfiber (r : Fin (d+1)) :
       (∑ σ ∈ (univ : Finset (Equiv.Perm (Fin d))).filter
-        (fun σ => σ.support.card = r.val), if σ = 1 then 0 else x^σ.support.card) ≤
+        (fun σ => σ.supportFinset.card = r.val), if σ = 1 then 0 else x^σ.supportFinset.card) ≤
       if r.val = 0 then 0 else t^r.val := by
     by_cases hr : r.val = 0
     · rw [ite_eq_left hr]
       apply le_of_eq
       apply sum_eq_zero
       intro σ hσ
-      have hs : σ = 1 := Equiv.Perm.card_support_eq_zero.mp (by
+      have hs : σ = 1 := Equiv.Perm.card_supportFinset_eq_zero.mp (by
         simpa only [hr] using (mem_filter.mp hσ).2)
       simp [hs]
     · rw [ite_eq_right hr]
       have hbound :
           (∑ σ ∈ (univ : Finset (Equiv.Perm (Fin d))).filter
-            (fun σ => σ.support.card = r.val), if σ = 1 then 0 else x^σ.support.card) ≤
-          ((univ.filter (fun σ : Equiv.Perm (Fin d) => σ.support.card = r.val)).card : ℝ)
+            (fun σ => σ.supportFinset.card = r.val), if σ = 1 then 0 else x^σ.supportFinset.card) ≤
+          ((univ.filter (fun σ : Equiv.Perm (Fin d) => σ.supportFinset.card = r.val)).card : ℝ)
             *x^r.val := by
         calc
           _ ≤ ∑ σ ∈ (univ : Finset (Equiv.Perm (Fin d))).filter
-              (fun σ => σ.support.card = r.val), x^r.val := by
+              (fun σ => σ.supportFinset.card = r.val), x^r.val := by
             apply sum_le_sum
             intro σ hσ
             rw [(mem_filter.mp hσ).2]
@@ -97,7 +97,7 @@ theorem perm_support_weight_sum_le (d : ℕ) {x : ℝ} (hx : 0 ≤ x)
             · exact le_rfl
           _ = _ := by simp only [sum_const, nsmul_eq_mul]
       have hc : ((univ.filter (fun σ : Equiv.Perm (Fin d) =>
-          σ.support.card = r.val)).card : ℝ) ≤ (d : ℝ)^(2*r.val) := by
+          σ.supportFinset.card = r.val)).card : ℝ) ≤ (d : ℝ)^(2*r.val) := by
         have hnat := card_perms_support_size_le d r.val
         rw [Fintype.card_subtype] at hnat
         exact_mod_cast hnat
@@ -106,13 +106,13 @@ theorem perm_support_weight_sum_le (d : ℕ) {x : ℝ} (hx : 0 ≤ x)
           hbound.trans (mul_le_mul_of_nonneg_right hc (pow_nonneg hx _))
         _ = t^r.val := by dsimp only [t]; rw [mul_pow, ← pow_mul]
   have hregroup :
-      (∑ σ : Equiv.Perm (Fin d), if σ = 1 then 0 else x^σ.support.card) =
+      (∑ σ : Equiv.Perm (Fin d), if σ = 1 then 0 else x^σ.supportFinset.card) =
         ∑ r : Fin (d+1), ∑ σ ∈ (univ : Finset (Equiv.Perm (Fin d))).filter
-          (fun σ => σ.support.card = r.val), if σ = 1 then 0 else x^σ.support.card := by
+          (fun σ => σ.supportFinset.card = r.val), if σ = 1 then 0 else x^σ.supportFinset.card := by
     let g : Equiv.Perm (Fin d) → Fin (d+1) := fun σ =>
-      ⟨σ.support.card, by have h := σ.support.card_le_univ; simp only [Fintype.card_fin] at h; omega⟩
+      ⟨σ.supportFinset.card, by have h := σ.supportFinset.card_le_univ; simp only [Fintype.card_fin] at h; omega⟩
     have h := sum_fiberwise (univ : Finset (Equiv.Perm (Fin d))) g
-      (fun σ => if σ = 1 then (0 : ℝ) else x^σ.support.card)
+      (fun σ => if σ = 1 then (0 : ℝ) else x^σ.supportFinset.card)
     simpa only [g, Fin.ext_iff] using h.symm
   rw [hregroup]
   have hsum := sum_le_sum (fun r (_ : r ∈ (univ : Finset (Fin (d+1)))) => hfiber r)
@@ -140,7 +140,7 @@ theorem matchingSubsetKernel_weighted_offdiagonal_le {d n : ℕ} (hn : 2*d ≤ n
     (∑ σ : Equiv.Perm (Fin d), if σ = 1 then 0 else
       matchingSubsetKernel d n
         (orderedTuplePairSupport S T ∩ orderedTuplePairSupport S (orderedTupleReindex σ T)) /
-        (Nat.factorial (n-d) : ℝ) / b^σ.support.card) ≤ 1/2 := by
+        (Nat.factorial (n-d) : ℝ) / b^σ.supportFinset.card) ≤ 1/2 := by
   classical
   let g : ℝ := (n-2*d+1 : ℕ)
   let B : ℝ := (2 : ℝ)^(d+2)*((d : ℝ)+1)^2
@@ -157,34 +157,34 @@ theorem matchingSubsetKernel_weighted_offdiagonal_le {d n : ℕ} (hn : 2*d ≤ n
   have hpoint (σ : Equiv.Perm (Fin d)) :
       matchingSubsetKernel d n
         (orderedTuplePairSupport S T ∩ orderedTuplePairSupport S (orderedTupleReindex σ T)) /
-        (Nat.factorial (n-d) : ℝ) / b^σ.support.card ≤
-      (2 : ℝ)^d * (1/B)^σ.support.card := by
+        (Nat.factorial (n-d) : ℝ) / b^σ.supportFinset.card ≤
+      (2 : ℝ)^d * (1/B)^σ.supportFinset.card := by
     let Q := orderedTuplePairSupport S T ∩
       orderedTuplePairSupport S (orderedTupleReindex σ T)
     have hQ : Q.card ≤ d := by
       exact (card_le_card inter_subset_left).trans (orderedTuplePairSupport_card S T).le
-    have hqr : Q.card+σ.support.card = d := by
+    have hqr : Q.card+σ.supportFinset.card = d := by
       rw [show Q.card = ((univ : Finset (Fin d)).filter (fun i => σ i = i)).card from
         card_pairSupport_inter_reindex S T σ]
-      simpa only [Equiv.Perm.support, card_univ, Fintype.card_fin] using
+      simpa only [Equiv.Perm.supportFinset, card_univ, Fintype.card_fin] using
         card_filter_add_card_filter_not (s := univ) (fun i : Fin d => σ i = i)
     have h := matchingSubsetKernel_div_factorial_le hn Q hQ
-    have hr : d-Q.card = σ.support.card := by omega
+    have hr : d-Q.card = σ.supportFinset.card := by omega
     rw [hr] at h
     have hp : (2 : ℝ)^Q.card ≤ 2^d := pow_le_pow_right₀ (by norm_num) hQ
     have hbound : matchingSubsetKernel d n Q/(Nat.factorial (n-d) : ℝ) ≤
-        (2 : ℝ)^d/g^σ.support.card :=
+        (2 : ℝ)^d/g^σ.supportFinset.card :=
       h.trans (div_le_div_of_nonneg_right hp (pow_nonneg hg.le _))
     calc
-      _ ≤ ((2 : ℝ)^d/g^σ.support.card)/b^σ.support.card :=
+      _ ≤ ((2 : ℝ)^d/g^σ.supportFinset.card)/b^σ.supportFinset.card :=
         div_le_div_of_nonneg_right hbound (pow_nonneg hb.le _)
       _ = _ := by dsimp only [b]; rw [div_pow, one_div_pow]; field_simp
   have hsum :
       (∑ σ : Equiv.Perm (Fin d), if σ = 1 then 0 else
         matchingSubsetKernel d n
           (orderedTuplePairSupport S T ∩ orderedTuplePairSupport S (orderedTupleReindex σ T)) /
-          (Nat.factorial (n-d) : ℝ) / b^σ.support.card) ≤
-        (2 : ℝ)^d*(∑ σ : Equiv.Perm (Fin d), if σ = 1 then 0 else (1/B)^σ.support.card) := by
+          (Nat.factorial (n-d) : ℝ) / b^σ.supportFinset.card) ≤
+        (2 : ℝ)^d*(∑ σ : Equiv.Perm (Fin d), if σ = 1 then 0 else (1/B)^σ.supportFinset.card) := by
     rw [mul_sum]
     apply sum_le_sum
     intro σ hσ
@@ -226,13 +226,13 @@ theorem normalized_coefficient_le_weighted_conditional_means {d n : ℕ} (hn : 2
     (a : CoefficientArray d n) (ha : IsNormalizedArray d a) (S T : OrderedTuple d n) :
     let b : ℝ := (2^(d+2)*(d+1)^2 : ℕ)/(n-2*d+1 : ℕ)
     (Nat.factorial d : ℝ)^2 * a S T ^ 2 ≤
-      4*∑ σ : Equiv.Perm (Fin d), b^(2*σ.support.card) *
+      4*∑ σ : Equiv.Perm (Fin d), b^(2*σ.supportFinset.card) *
         permConditionalMeanArray d n (coefficientRepresentation a)
           S (orderedTupleReindex σ T)^2 := by
   classical
   let b : ℝ := (2^(d+2)*(d+1)^2 : ℕ)/(n-2*d+1 : ℕ)
   let C : ℝ := Nat.factorial d
-  let w : Equiv.Perm (Fin d) → ℝ := fun σ => b^σ.support.card
+  let w : Equiv.Perm (Fin d) → ℝ := fun σ => b^σ.supportFinset.card
   let f : Equiv.Perm (Fin d) → ℝ := fun σ => a S (orderedTupleReindex σ T)
   let y : Equiv.Perm (Fin d) → ℝ := fun σ =>
     permConditionalMeanArray d n (coefficientRepresentation a) S (orderedTupleReindex σ T)
@@ -281,8 +281,8 @@ theorem normalized_coefficient_le_weighted_conditional_means {d n : ℕ} (hn : 2
   have hM : 0 ≤ M := mul_nonneg (hw τ).le (abs_nonneg _)
   have hmax' (σ : Equiv.Perm (Fin d)) : w σ*|f σ| ≤ M := hmax σ (mem_univ _)
   have hweights (σ : Equiv.Perm (Fin d)) : w τ*w σ ≤ w (τ*σ) := by
-    have hs : (τ*σ).support.card ≤ τ.support.card+σ.support.card :=
-      (card_le_card (Equiv.Perm.support_mul_le τ σ)).trans (card_union_le _ _)
+    have hs : (τ*σ).supportFinset.card ≤ τ.supportFinset.card+σ.supportFinset.card :=
+      (card_le_card (Equiv.Perm.supportFinset_mul_subset τ σ)).trans (card_union_le _ _)
     dsimp only [w]
     rw [← pow_add]
     exact pow_le_pow_of_le_one hb.le hb1 hs
@@ -357,7 +357,7 @@ theorem normalized_coefficient_le_weighted_conditional_means {d n : ℕ} (hn : 2
     nlinarith
   have hbase : |a S T| ≤ M := by
     have ht : orderedTupleReindex (1 : Equiv.Perm (Fin d)) T = T := rfl
-    simpa only [w, f, Equiv.Perm.support_one, card_empty, pow_zero, one_mul, ht] using hmax' 1
+    simpa only [w, f, Equiv.Perm.supportFinset_one, card_empty, pow_zero, one_mul, ht] using hmax' 1
   have hsquare : C^2*a S T^2 ≤ 4*(w τ)^2*(y τ)^2 := by
     have hl := mul_le_mul_of_nonneg_left hbase hC.le
     have hlin := hl.trans hlinear
@@ -365,14 +365,14 @@ theorem normalized_coefficient_le_weighted_conditional_means {d n : ℕ} (hn : 2
       (by positivity : 0 ≤ 2*(w τ*|y τ|))).mpr hlin
     simpa only [mul_pow, sq_abs, show (2 : ℝ)^2 = 4 by norm_num, mul_assoc] using hsq
   have hsingle :
-      b^(2*τ.support.card)*(y τ)^2 ≤
-        ∑ σ : Equiv.Perm (Fin d), b^(2*σ.support.card)*(y σ)^2 :=
-    single_le_sum (f := fun σ : Equiv.Perm (Fin d) => b^(2*σ.support.card)*(y σ)^2)
+      b^(2*τ.supportFinset.card)*(y τ)^2 ≤
+        ∑ σ : Equiv.Perm (Fin d), b^(2*σ.supportFinset.card)*(y σ)^2 :=
+    single_le_sum (f := fun σ : Equiv.Perm (Fin d) => b^(2*σ.supportFinset.card)*(y σ)^2)
       (fun σ hσ => by positivity) (mem_univ τ)
-  change C^2*a S T^2 ≤ 4*∑ σ : Equiv.Perm (Fin d), b^(2*σ.support.card)*(y σ)^2
+  change C^2*a S T^2 ≤ 4*∑ σ : Equiv.Perm (Fin d), b^(2*σ.supportFinset.card)*(y σ)^2
   calc
     _ ≤ 4*(w τ)^2*(y τ)^2 := hsquare
-    _ = 4*(b^(2*τ.support.card)*(y τ)^2) := by dsimp [w]; ring
+    _ = 4*(b^(2*τ.supportFinset.card)*(y τ)^2) := by dsimp [w]; ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hsingle (by norm_num)
 
 
@@ -385,7 +385,7 @@ theorem normalized_coefficient_le_moved_conditional_means {d n : ℕ}
     (Nat.factorial d : ℝ)^2*a S T^2 ≤
       4*∑ σ : Equiv.Perm (Fin d),
         permConditionalMeanArray d n (coefficientRepresentation a)
-          S (orderedTupleReindex σ T)^2 / (n : ℝ)^σ.support.card := by
+          S (orderedTupleReindex σ T)^2 / (n : ℝ)^σ.supportFinset.card := by
   classical
   let B : ℕ := 2^(d+2)*(d+1)^2
   let g : ℕ := n-2*d+1
@@ -430,15 +430,15 @@ theorem normalized_coefficient_le_moved_conditional_means {d n : ℕ}
   have h := normalized_coefficient_le_weighted_conditional_means
     (by omega : 2*d ≤ n) hBg a ha S T
   change (Nat.factorial d : ℝ)^2*a S T^2 ≤
-    4*∑ σ : Equiv.Perm (Fin d), b^(2*σ.support.card)*
+    4*∑ σ : Equiv.Perm (Fin d), b^(2*σ.supportFinset.card)*
       permConditionalMeanArray d n (coefficientRepresentation a) S (orderedTupleReindex σ T)^2 at h
   refine h.trans (mul_le_mul_of_nonneg_left (sum_le_sum ?_) (by norm_num))
   intro σ hσ
-  have hw : b^(2*σ.support.card) ≤ (1/(n : ℝ))^σ.support.card := by
+  have hw : b^(2*σ.supportFinset.card) ≤ (1/(n : ℝ))^σ.supportFinset.card := by
     rw [pow_mul]
     gcongr
   calc
-    _ ≤ (1/(n : ℝ))^σ.support.card *
+    _ ≤ (1/(n : ℝ))^σ.supportFinset.card *
         permConditionalMeanArray d n (coefficientRepresentation a) S (orderedTupleReindex σ T)^2 :=
       mul_le_mul_of_nonneg_right hw (sq_nonneg _)
     _ = _ := by rw [one_div_pow]; ring

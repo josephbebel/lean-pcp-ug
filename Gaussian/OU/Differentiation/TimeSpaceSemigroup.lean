@@ -235,12 +235,12 @@ theorem differentiableAt_ornsteinUhlenbeck'_timeSpace
             Continuous fun w : Space n =>
               (ContinuousLinearMap.fst ℝ ℝ (Space n)).smulRight w := by
           change Continuous
-            (((ContinuousLinearMap.smulRightL ℝ (TimeSpace n) (Space n))
+            (((StrongDual.smulRightL ℝ (TimeSpace n) (Space n))
               (ContinuousLinearMap.fst ℝ ℝ (Space n))) :
                 Space n → TimeSpace n →L[ℝ] Space n)
           exact
             ContinuousLinearMap.continuous
-              (ContinuousLinearMap.smulRightL ℝ (TimeSpace n) (Space n)
+              (StrongDual.smulRightL ℝ (TimeSpace n) (Space n)
                 (ContinuousLinearMap.fst ℝ ℝ (Space n)))
         exact hlin.comp hderivZ
       have hsnd : Continuous fun _z : Space n =>

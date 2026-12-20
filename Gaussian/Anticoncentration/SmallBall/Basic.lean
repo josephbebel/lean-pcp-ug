@@ -145,7 +145,7 @@ lemma gaussianVariance_eval_eq_singletonCoeffSqSum_add_higherCoeffSqSum
     {n : ℕ} (q : MultilinearPoly n) :
     (affinePart q).coeff ∅ = q.coeff ∅ := by
   classical
-  simp [affinePart, MultilinearPoly.const, MultilinearPoly.coord]
+  simp [affinePart, MultilinearPoly.const, MultilinearPoly.coord, Finset.empty_ne_singleton]
 
 @[simp] lemma affinePart_coeff_singleton
     {n : ℕ} (q : MultilinearPoly n) (i : Fin n) :
@@ -488,7 +488,7 @@ lemma singletonNormalizationError_le_two_mul_higherCoeffSqSum_of_variance_one
     {n : ℕ} (q : MultilinearPoly n) :
     (normalizedAffinePart q).coeff ∅ = q.coeff ∅ := by
   classical
-  simp [normalizedAffinePart, MultilinearPoly.const, MultilinearPoly.coord]
+  simp [normalizedAffinePart, MultilinearPoly.const, MultilinearPoly.coord, Finset.empty_ne_singleton]
 
 @[simp] lemma normalizedAffinePart_coeff_singleton
     {n : ℕ} (q : MultilinearPoly n) (i : Fin n) :

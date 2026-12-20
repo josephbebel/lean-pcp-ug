@@ -156,7 +156,7 @@ theorem card_spanning_tuples_top_eq [Fintype J] {b : ℕ} :
         rw [← himage]
         exact hm
       have hrank : M.rank = Module.finrank K J := by
-        rw [Matrix.rank_eq_finrank_span_cols, hcols, hspan]
+        rw [← Matrix.rank_eq_finrank_span_cols, hcols, hspan]
         simp [Module.finrank_fintype_fun_eq_card]
       rw [linearIndependent_iff_card_eq_finrank_span]
       change Fintype.card (Fin (Module.finrank K J)) =
@@ -173,7 +173,7 @@ theorem card_spanning_tuples_top_eq [Fintype J] {b : ℕ} :
         simpa [Fintype.card_fin] using hh
       have hspan : Submodule.span K (Set.range M.col) = ⊤ := by
         apply Submodule.eq_top_of_finrank_eq
-        rw [← Matrix.rank_eq_finrank_span_cols M, hrank]
+        rw [Matrix.rank_eq_finrank_span_cols M, hrank]
         simp [Module.finrank_fintype_fun_eq_card]
       have hspan' : Submodule.span K (Set.range (fun k => e (y k))) = ⊤ := by
         rwa [hcols] at hspan

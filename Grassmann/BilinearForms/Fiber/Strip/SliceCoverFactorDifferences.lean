@@ -154,7 +154,7 @@ theorem tensorSliceCover_rankQ_le_of_separating {p q r : ℕ}
   have hdim := Submodule.finrank_mono hle
   have hsum1 := Submodule.finrank_add_le_finrank_add_finrank V K
   have hsum2 := Submodule.finrank_add_le_finrank_add_finrank (V ⊔ K) J
-  rw [Matrix.rank_eq_finrank_span_cols]
+  rw [← Matrix.finrank_span_range_col]
   change Module.finrank F2 (tensorQModeSpace A) ≤ _
   omega
 

@@ -276,7 +276,8 @@ theorem wexp_condDist_uniformVarDist {U : Finset E} {Q : Submodule F2 (Space ι)
     by_cases hLS : L ∈ S
     · rw [ite_eq_left hLS, uniformVarDist, ite_eq_left (hST hLS), hmass, hT]
       field_simp
-      simp [hLS, hScard]
+      have hTne' : (grSlice ell (⊥ : Submodule F2 (Space ι)) (inst.varSpace U)).Nonempty := hTne
+      simp [hLS, hScard, hTne']
     · simp [hLS]
   rw [wexp, Finset.sum_congr rfl (fun L _ => by rw [hS, hpoint L]),
     sum_univ_ite_mem_mul, avgOn_eq_sum_inv]

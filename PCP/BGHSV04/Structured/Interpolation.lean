@@ -283,7 +283,7 @@ theorem structuredBinaryBlockNode_injective
       simp only [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
       split_ifs with hEq
       · exfalso
-        exact hne (Fin.ext (congrArg (fun x : Fin f => x.val) hEq))
+        exact hne (Fin.ext (congrArg (fun x : Fin f => x.val) hEq).symm)
       · simp
     · simp
   rw [hcoef u, hcoef v] at hcoord

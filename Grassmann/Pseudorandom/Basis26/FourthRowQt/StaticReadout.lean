@@ -483,7 +483,7 @@ theorem Basis26.Source.a7PsiCoordinate_liveStaticCoefficientBasis_a7Kernel
   · -- `simp` reduces the `Finsupp.single` guard to a `Sum` disequality but cannot close it:
     -- `ShearedCoefficientIndex` is a plain `def`, so `Sum.inr.injEq` does not fire through it.
     simp [target, side, h]
-    exact fun hh => h (Sum.inr_injective (Sum.inr_injective hh)).symm
+    exact fun hh => h (Sum.inr_injective (Sum.inr_injective hh))
 
 /-- The `Ψ₇b` row is triangular: a static coefficient with no A7-kernel component has zero
 `Ψ₇b` readout. Combined with `Basis26.Source.psiCoordinate_physicalToCoefficient`, this says that

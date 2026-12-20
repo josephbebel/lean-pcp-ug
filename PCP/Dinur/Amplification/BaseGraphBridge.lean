@@ -146,6 +146,7 @@ theorem ziKernel_lt_two [Nonempty S] (P : PoweringData V S) (t : ℕ)
     (sigmaTilde : Assignment V (P.BallAlphabet t)) (a b : V) :
     P.ZiKernel t sigmaTilde a b < 2 := by
   rw [ZiKernel]
+  dsimp only
   split <;> norm_num
 
 /-- For a dart `d` of `P.toGraph`, the base-graph edge `⟨d.fst, d.snd, rel⟩` is

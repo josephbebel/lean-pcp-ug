@@ -413,6 +413,7 @@ lemma frobeniusEigenvalue_top (n : ℕ) (hn : 2 ≤ n) :
   have hsort : (Nat.Partition.indiscrete n).parts.sort (· ≥ ·) = [n] := by
     simp [Nat.Partition.indiscrete_parts, Nat.ne_of_gt (show 0 < n by omega)]
   rw [frobeniusEigenvalue, hsort]
+  dsimp only
   have hsum1 := sum_getD_singleton n n (by omega)
     (fun i a => (a : ℝ) ^ 2) (by simp)
   have hsum2 := sum_getD_singleton n n (by omega)
@@ -428,6 +429,7 @@ lemma frobeniusEigenvalue_top (n : ℕ) (hn : 2 ≤ n) :
 lemma frobeniusEigenvalue_second (n : ℕ) (hn : 2 ≤ n) :
     frobeniusEigenvalue n (secondPartition n hn) = (n - 3 : ℝ) / (n - 1) := by
   rw [frobeniusEigenvalue, sort_secondPartition n hn]
+  dsimp only
   have hsum1 := sum_getD_pair n (n - 1) 1 hn
     (fun i a => (a : ℝ) ^ 2) (by simp)
   have hsum2 := sum_getD_pair n (n - 1) 1 hn
@@ -692,6 +694,7 @@ lemma majorizes_third_of_not_top_second (n : ℕ) (hn : 4 ≤ n)
 lemma frobeniusEigenvalue_third (n : ℕ) (hn : 4 ≤ n) :
     frobeniusEigenvalue n (thirdPartition n hn) = (n - 4 : ℝ) / n := by
   rw [frobeniusEigenvalue, sort_thirdPartition n hn]
+  dsimp only
   have hsum1 := sum_getD_pair n (n - 2) 2 (by omega)
     (fun i a => (a : ℝ) ^ 2) (by simp)
   have hsum2 := sum_getD_pair n (n - 2) 2 (by omega)

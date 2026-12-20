@@ -213,7 +213,7 @@ theorem Basis26.Source.ambientPrivateLiveReadout_ignoresKernelBlocks
             ext k
             simp only [Finsupp.fst_sumFinsuppLEquivProdFinsupp,
               Finsupp.single_apply, Sum.inl.injEq,
-              Sum.inr_ne_inl, ite_false, Finsupp.zero_apply]
+              Sum.inr_ne_inl, Sum.inl_ne_inr, ite_false, Finsupp.zero_apply]
           rw [hproj]
           simp only [map_zero, Finsupp.embDomain_zero]
           simp only [
@@ -230,7 +230,7 @@ theorem Basis26.Source.ambientPrivateLiveReadout_ignoresKernelBlocks
                     (((Old ⊕ FirstKernel) ⊕ FourwiseKernel) →₀ F2))).1)).1 = 0 := by
             ext k
             simp only [Finsupp.fst_sumFinsuppLEquivProdFinsupp,
-              Finsupp.single_apply, Sum.inr_ne_inl,
+              Finsupp.single_apply, Sum.inr_ne_inl, Sum.inl_ne_inr,
               ite_false, Finsupp.zero_apply]
           rw [hproj]
           simp only [map_zero, Finsupp.embDomain_zero]
@@ -315,11 +315,11 @@ theorem Basis26.Source.fullBasis26_aAxis_livePQ_eq_zero
   · have hcoordinates := source.cleanAAtomCoordinates A hnormal hUsup clean
     have hlive := congrArg (fun x => x (Sum.inr (Sum.inr c))) hcoordinates
     rw [Finsupp.single_eq_of_ne (by simp)] at hlive
-    simpa [readLive, S] using hlive
+    simpa [readLive, S, Finsupp.lapply_apply] using hlive
   · have hcoordinates := source.a4AtomCoordinates A hnormal hUsup a4
     have hlive := congrArg (fun x => x (Sum.inr (Sum.inr c))) hcoordinates
     rw [Finsupp.single_eq_of_ne (by simp)] at hlive
-    simpa [readLive, S, AppendixA2.aFamily] using hlive
+    simpa [readLive, S, AppendixA2.aFamily, Finsupp.lapply_apply] using hlive
 
 /-! ### Pure-left and pure-right atoms at a live slot -/
 
@@ -773,7 +773,7 @@ theorem Basis26.Source.thirdRowMixed_privateLive_eq
       Basis26.fullPAxisMap A U (Finsupp.single mixed 1) +
         Basis26.fullQAxisMap A U (Finsupp.single mixed 1) := by
     simp [Basis26.fullPAxisMap, Basis26.FullPIndex,
-      NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl,
+      NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def,
       Basis26.fullQAxisMap, Basis26.FullQIndex]
   rw [haxis]
   rw [← Finsupp.embDomain_eq_mapDomain]

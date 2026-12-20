@@ -55,8 +55,8 @@ lemma hasCompactSupport_mul_left {f g : C(X, ℝ)} (hg : HasCompactSupport g) :
 `[0,1]` and `φ = 1` on `K`. -/
 lemma exists_bump_one_of_isCompact (K : Set X) (hK : IsCompact K) :
     ∃ φ : C_c(X, ℝ),
-      (∀ x ∈ K, (φ : C(X, ℝ)) x = 1) ∧
-      (∀ x, (φ : C(X, ℝ)) x ∈ Set.Icc (0 : ℝ) 1) := by
+      (∀ x ∈ K, (ContinuousMap.ofClass φ) x = 1) ∧
+      (∀ x, (ContinuousMap.ofClass φ) x ∈ Set.Icc (0 : ℝ) 1) := by
   classical
   rcases exists_isOpen_superset_and_isCompact_closure (K := K) hK with ⟨V, hVopen, hKV, -⟩
   rcases exists_continuousMap_one_of_isCompact_subset_isOpen (X := X) hK hVopen hKV with
@@ -91,27 +91,27 @@ lemma abs_sub_mul_le_abs_of_mem_Icc {a t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
 
 /-- Every `f ∈ C₀(X,ℝ)` is within `ε` of a compactly supported continuous function. -/
 lemma exists_cc_norm_sub_lt (f : C₀(X, ℝ)) {ε : ℝ} (hε : 0 < ε) :
-    ∃ g : C_c(X, ℝ), ‖(f - (g : C₀(X, ℝ)))‖ < ε := by
+    ∃ g : C_c(X, ℝ), ‖(f - (ZeroAtInftyContinuousMap.ofClass g))‖ < ε := by
   classical
   have hε2 : 0 < ε / 2 := half_pos hε
   rcases exists_isCompact_abs_lt_of_zeroAtInfty (X := X) f hε2 with ⟨K, hKc, hKsmall⟩
   rcases exists_bump_one_of_isCompact (X := X) K hKc with ⟨φ, hφK, hφIcc⟩
   -- define `g := f * φ` (compact support via `φ`)
   let g0 : C(X, ℝ) :=
-    ⟨fun x => f x * (φ : C(X, ℝ)) x, (f.continuous_toFun.mul (φ.1.continuous))⟩
+    ⟨fun x => f x * (ContinuousMap.ofClass φ) x, (f.continuous_toFun.mul (φ.1.continuous))⟩
   have hg0 : HasCompactSupport g0 := by
     -- compact support is inherited from `φ`
-    exact hasCompactSupport_mul_left (f := f.toContinuousMap) (g := (φ : C(X, ℝ))) φ.2
+    exact hasCompactSupport_mul_left (f := f.toContinuousMap) (g := (ContinuousMap.ofClass φ)) φ.2
   let g : C_c(X, ℝ) := ⟨g0, hg0⟩
   refine ⟨g, ?_⟩
   -- pointwise bound: on `K` the cutoff is exact, outside `K` the value of `f` is small.
-  have hpoint : ∀ x, ‖(f - (g : C₀(X, ℝ))) x‖ ≤ ε / 2 := by
+  have hpoint : ∀ x, ‖(f - (ZeroAtInftyContinuousMap.ofClass g)) x‖ ≤ ε / 2 := by
     intro x
     by_cases hxK : x ∈ K
     · -- on `K`, `φ = 1`, hence `g x = f x` and the difference is zero
-      have hφx : (φ : C(X, ℝ)) x = 1 := by simpa using hφK x hxK
+      have hφx : (ContinuousMap.ofClass φ) x = 1 := by simpa using hφK x hxK
       have hφx' : φ x = 1 := by simpa using hφx
-      have hx : (g : C₀(X, ℝ)) x = f x := by
+      have hx : (ZeroAtInftyContinuousMap.ofClass g) x = f x := by
         simp [g, g0, hφx']
       have hx' : g x = f x := by
         simpa using hx
@@ -119,12 +119,12 @@ lemma exists_cc_norm_sub_lt (f : C₀(X, ℝ)) {ε : ℝ} (hε : 0 < ε) :
         simp [hx']
       simp [this, hε2.le]
     · have hf_small : |f x| < ε / 2 := hKsmall x hxK
-      have hmul : |f x - (f x * (φ : C(X, ℝ)) x)| ≤ |f x| :=
-        abs_sub_mul_le_abs_of_mem_Icc (a := f x) (t := (φ : C(X, ℝ)) x) (hφIcc x)
-      have : ‖(f - (g : C₀(X, ℝ))) x‖ ≤ ε / 2 := by
-        have : |(f - (g : C₀(X, ℝ))) x| ≤ ε / 2 := by
+      have hmul : |f x - (f x * (ContinuousMap.ofClass φ) x)| ≤ |f x| :=
+        abs_sub_mul_le_abs_of_mem_Icc (a := f x) (t := (ContinuousMap.ofClass φ) x) (hφIcc x)
+      have : ‖(f - (ZeroAtInftyContinuousMap.ofClass g)) x‖ ≤ ε / 2 := by
+        have : |(f - (ZeroAtInftyContinuousMap.ofClass g)) x| ≤ ε / 2 := by
           -- rewrite the difference pointwise as `f - f*φ`
-          have : (f - (g : C₀(X, ℝ))) x = f x - f x * (φ : C(X, ℝ)) x := by
+          have : (f - (ZeroAtInftyContinuousMap.ofClass g)) x = f x - f x * (ContinuousMap.ofClass φ) x := by
             simp [g, g0]
           -- use `|f - f*φ| ≤ |f|` and `|f| < ε/2`
           rw [this]
@@ -132,19 +132,19 @@ lemma exists_cc_norm_sub_lt (f : C₀(X, ℝ)) {ε : ℝ} (hε : 0 < ε) :
         simpa [Real.norm_eq_abs] using this
       exact this
   -- bound the norm using the induced `toBCF` norm.
-  have hn : ‖(f - (g : C₀(X, ℝ))).toBCF‖ ≤ ε / 2 := by
+  have hn : ‖(f - (ZeroAtInftyContinuousMap.ofClass g)).toBCF‖ ≤ ε / 2 := by
     have h0 : (0 : ℝ) ≤ ε / 2 := le_of_lt hε2
-    refine (BoundedContinuousFunction.norm_le (f := (f - (g : C₀(X, ℝ))).toBCF) h0).2 ?_
+    refine (BoundedContinuousFunction.norm_le (f := (f - (ZeroAtInftyContinuousMap.ofClass g)).toBCF) h0).2 ?_
     intro x
     simpa using hpoint x
-  have hn' : ‖f - (g : C₀(X, ℝ))‖ ≤ ε / 2 := by
+  have hn' : ‖f - (ZeroAtInftyContinuousMap.ofClass g)‖ ≤ ε / 2 := by
     simpa using hn
   exact lt_of_le_of_lt hn' (half_lt_self hε)
 
 /-- Compactly supported continuous functions are dense in `C₀(X,ℝ)` when `X` is locally compact
 and Hausdorff. -/
 theorem cc_denseRange_toC0 :
-    DenseRange (fun g : C_c(X, ℝ) => (g : C₀(X, ℝ))) := by
+    DenseRange (fun g : C_c(X, ℝ) => (ZeroAtInftyContinuousMap.ofClass g)) := by
   classical
   refine Metric.denseRange_iff.2 ?_
   intro f ε hε

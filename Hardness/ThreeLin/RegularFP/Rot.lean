@@ -106,7 +106,7 @@ theorem cV_eq_rankN (v : ℕ) : cV J v = rankN J v (J.length * 3) := by
 /-- The numbering `eV` of the occurrences of `v` is the rank `rankN`. -/
 theorem eV_val (v : ℕ) (x : OccV J v) : (eV J v x : ℕ) = rankN J v (eOcc J x.1) := by
   rw [← card_occPos_filter]
-  exact orderIso_rank _ _ _
+  exact orderIso_rank _ (card_occPos J v) _
 
 theorem rankN_lt {v q t : ℕ} (hq : q < t) (hv : varN J q = v) : rankN J v q < rankN J v t := by
   unfold rankN

@@ -311,7 +311,8 @@ theorem colIndicator_eq_zero_of_dependent_image {n l r : ℕ}
   by_cases hrank : Matrix.rank M = l
   · have hsum := LinearMap.finrank_range_add_finrank_ker M.mulVecLin
     have hkerdim : Module.finrank K M.mulVecLin.ker = 0 := by
-      have hrange : Module.finrank K M.mulVecLin.range = l := hrank
+      have hrange : Module.finrank K M.mulVecLin.range = l := by
+        rw [Matrix.finrank_range_mulVecLin]; exact hrank
       simpa [Module.finrank_fintype_fun_eq_card, hrange] using hsum
     have hker : M.mulVecLin.ker = ⊥ := Submodule.finrank_eq_zero.mp hkerdim
     have hli : LinearIndependent K (fun k => M.mulVec (B.col k)) := by

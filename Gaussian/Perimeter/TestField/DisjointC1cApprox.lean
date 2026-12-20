@@ -46,7 +46,7 @@ theorem exists_c1c_of_cc_pairwiseDisjoint_tsupport
     {ε : ℝ} (hε : 0 < ε) :
     ∃ ψ : ι → C1cScalar n,
       (∀ i ∈ t,
-        ‖(φ i : C₀(E (n := n), ℝ)) -
+        ‖(ZeroAtInftyContinuousMap.ofClass (φ i)) -
           (show C₀(E (n := n), ℝ) from C1cScalar.toC0 (n := n) (ψ i))‖ < ε) ∧
         (t : Set ι).Pairwise (fun i j =>
           Disjoint (tsupport (ψ i : E (n := n) → ℝ)) (tsupport (ψ j : E (n := n) → ℝ))) := by

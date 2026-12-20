@@ -840,11 +840,11 @@ theorem exists_cc_sum_smul_const_l2Norm_le_one_of_pairwiseDisjoint
     (c : ι → (Fin n → ℝ)) (hc : ∀ i ∈ t, l2Norm (n := n) (c i) ≤ (1 : ℝ))
     {ε : ℝ} (hε : 0 < ε) :
     ∃ φ : ι → C_c(Fin n → ℝ, ℝ),
-      (∀ i ∈ t, (∀ x, (φ i : C(Fin n → ℝ, ℝ)) x ∈ Set.Icc (0 : ℝ) 1)) ∧
-      (∀ i ∈ t, (∫ x, |(A i).indicator (fun _ : (Fin n → ℝ) => (1 : ℝ)) x - (φ i : C(Fin n → ℝ, ℝ)) x| ∂μ) ≤ ε) ∧
+      (∀ i ∈ t, (∀ x, (ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x ∈ Set.Icc (0 : ℝ) 1)) ∧
+      (∀ i ∈ t, (∫ x, |(A i).indicator (fun _ : (Fin n → ℝ) => (1 : ℝ)) x - (ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x| ∂μ) ≤ ε) ∧
       (t : Set ι).Pairwise (fun i j =>
-        Disjoint (tsupport (φ i : C(Fin n → ℝ, ℝ))) (tsupport (φ j : C(Fin n → ℝ, ℝ)))) ∧
-      (∀ x, l2Norm (n := n) (Finset.sum t fun i => ((φ i : C(Fin n → ℝ, ℝ)) x) • (c i)) ≤ 1) := by
+        Disjoint (tsupport (ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ))) (tsupport (ContinuousMap.ofClass (φ j) : C(Fin n → ℝ, ℝ)))) ∧
+      (∀ x, l2Norm (n := n) (Finset.sum t fun i => ((ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x) • (c i)) ≤ 1) := by
   classical
   rcases
       ForMathlib.Measure.exists_cc_Icc_integral_abs_indicator_sub_le_pairwiseDisjoint
@@ -853,17 +853,17 @@ theorem exists_cc_sum_smul_const_l2Norm_le_one_of_pairwiseDisjoint
   refine ⟨φ, hφIcc, hφε, hφdisj, ?_⟩
   intro x
   -- Apply the general disjoint-support `l2Norm` bound.
-  have hφabs : ∀ i ∈ t, ∀ x, |(φ i : C(Fin n → ℝ, ℝ)) x| ≤ (1 : ℝ) := by
+  have hφabs : ∀ i ∈ t, ∀ x, |(ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x| ≤ (1 : ℝ) := by
     intro i hi x
     have hx := hφIcc i hi x
     rcases hx with ⟨hx0, hx1⟩
-    have habs : |(φ i : C(Fin n → ℝ, ℝ)) x| = (φ i : C(Fin n → ℝ, ℝ)) x := abs_of_nonneg hx0
+    have habs : |(ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x| = (ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x := abs_of_nonneg hx0
     rw [habs]
     exact hx1
   simpa using
     (Gaussian.GaussianTestField.l2Norm_sum_smul_const_le_one_of_pairwiseDisjoint
       (X := (Fin n → ℝ)) (ι := ι) (n := n) (t := t)
-      (φ := fun i => (φ i : C(Fin n → ℝ, ℝ))) (c := c) hφabs hc hφdisj x)
+      (φ := fun i => (ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ))) (c := c) hφabs hc hφdisj x)
 
 /-- A simple field `νs` with `‖νs x‖₂ ≤ 1` everywhere is approximated in `L¹(μ)` by test fields:
 for every `ε > 0` there is a `GaussianTestField` `F` with `∫ ‖νs - F‖₂ dμ ≤ ε`.
@@ -954,31 +954,31 @@ theorem exists_approx_l1_of_simpleFunc_l2Norm_le_one
   let ψ' : ι → C1cScalar n := fun i => a • ψ i
   have hψ'abs : ∀ i ∈ tι, ∀ x, |ψ' i x| ≤ (1 : ℝ) := by
     intro i hi x
-    have hφ : (φ i : C(Fin n → ℝ, ℝ)) x ∈ Set.Icc (0 : ℝ) 1 := hφIcc i hi x
+    have hφ : (ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x ∈ Set.Icc (0 : ℝ) 1 := hφIcc i hi x
     rcases hφ with ⟨hφ0, hφ1⟩
     -- Use `‖φ - ψ‖ < η` to bound `|ψ| ≤ 1 + η`, then scale by `a = 1/(1+η)`.
-    have hcl : ‖(φ i : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)‖ < η :=
+    have hcl : ‖(ZeroAtInftyContinuousMap.ofClass (φ i) : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)‖ < η :=
       hψclose i hi
-    have hpoint : |(ψ i) x - (φ i : C(Fin n → ℝ, ℝ)) x| ≤ η := by
-      have hle : ‖((φ i : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)).toBCF‖ ≤ η :=
+    have hpoint : |(ψ i) x - (ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x| ≤ η := by
+      have hle : ‖((ZeroAtInftyContinuousMap.ofClass (φ i) : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)).toBCF‖ ≤ η :=
         le_of_lt hcl
       have := (BoundedContinuousFunction.norm_le (f :=
-        ((φ i : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)).toBCF) (C := η)
+        ((ZeroAtInftyContinuousMap.ofClass (φ i) : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)).toBCF) (C := η)
         (by linarith [hη.le])).1 hle x
-      have hφψ : |(φ i : C(Fin n → ℝ, ℝ)) x - (ψ i) x| ≤ η := by
+      have hφψ : |(ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x - (ψ i) x| ≤ η := by
         simpa [Real.norm_eq_abs, C1cScalar.toC0, sub_eq_add_neg,
           add_comm, add_left_comm, add_assoc] using this
       simpa [abs_sub_comm] using hφψ
     have habsψ : |(ψ i) x| ≤ 1 + η := by
-      have htri : |(ψ i) x| ≤ |(ψ i) x - (φ i : C(Fin n → ℝ, ℝ)) x| + |(φ i : C(Fin n → ℝ, ℝ)) x| := by
+      have htri : |(ψ i) x| ≤ |(ψ i) x - (ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x| + |(ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x| := by
         -- `ψ = (ψ-φ) + φ` and `|a+b| ≤ |a|+|b|`.
-        have := norm_add_le ((ψ i) x - (φ i : C(Fin n → ℝ, ℝ)) x) ((φ i : C(Fin n → ℝ, ℝ)) x)
+        have := norm_add_le ((ψ i) x - (ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x) ((ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x)
         simpa [Real.norm_eq_abs, sub_eq_add_neg, add_assoc, add_left_comm, add_comm] using this
-      have habsφ : |(φ i : C(Fin n → ℝ, ℝ)) x| ≤ 1 := by
-        have : |(φ i : C(Fin n → ℝ, ℝ)) x| = (φ i : C(Fin n → ℝ, ℝ)) x := abs_of_nonneg hφ0
+      have habsφ : |(ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x| ≤ 1 := by
+        have : |(ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x| = (ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x := abs_of_nonneg hφ0
         rw [this]
         exact hφ1
-      have hsum : |(ψ i) x - (φ i : C(Fin n → ℝ, ℝ)) x| + |(φ i : C(Fin n → ℝ, ℝ)) x| ≤ η + 1 := by
+      have hsum : |(ψ i) x - (ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x| + |(ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x| ≤ η + 1 := by
         exact add_le_add hpoint habsφ
       have : |(ψ i) x| ≤ η + 1 := le_trans htri hsum
       simpa [add_comm, add_left_comm, add_assoc] using this
@@ -1139,27 +1139,27 @@ theorem exists_approx_l1_of_simpleFunc_l2Norm_le_one
 
   have habsψ : ∀ i ∈ tι, ∀ x, |(ψ i).toFun x| ≤ 1 + η := by
     intro i hi x
-    have hφ : (φ i : C(Fin n → ℝ, ℝ)) x ∈ Set.Icc (0 : ℝ) 1 := hφIcc i hi x
+    have hφ : (ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x ∈ Set.Icc (0 : ℝ) 1 := hφIcc i hi x
     rcases hφ with ⟨hφ0, hφ1⟩
-    have hcl : ‖(φ i : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)‖ < η :=
+    have hcl : ‖(ZeroAtInftyContinuousMap.ofClass (φ i) : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)‖ < η :=
       hψclose i hi
-    have hle : ‖((φ i : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)).toBCF‖ ≤ η :=
+    have hle : ‖((ZeroAtInftyContinuousMap.ofClass (φ i) : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)).toBCF‖ ≤ η :=
       le_of_lt hcl
     have := (BoundedContinuousFunction.norm_le (f :=
-        ((φ i : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)).toBCF) (C := η)
+        ((ZeroAtInftyContinuousMap.ofClass (φ i) : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)).toBCF) (C := η)
         (by linarith [hη.le])).1 hle x
-    have hφψ : |(φ i : C(Fin n → ℝ, ℝ)) x - (ψ i).toFun x| ≤ η := by
+    have hφψ : |(ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x - (ψ i).toFun x| ≤ η := by
       simpa [Real.norm_eq_abs, C1cScalar.toC0, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using this
-    have htri : |(ψ i).toFun x| ≤ |(ψ i).toFun x - (φ i : C(Fin n → ℝ, ℝ)) x| +
-        |(φ i : C(Fin n → ℝ, ℝ)) x| := by
-      have := norm_add_le ((ψ i).toFun x - (φ i : C(Fin n → ℝ, ℝ)) x) ((φ i : C(Fin n → ℝ, ℝ)) x)
+    have htri : |(ψ i).toFun x| ≤ |(ψ i).toFun x - (ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x| +
+        |(ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x| := by
+      have := norm_add_le ((ψ i).toFun x - (ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x) ((ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x)
       simpa [Real.norm_eq_abs, sub_eq_add_neg, add_assoc, add_left_comm, add_comm] using this
-    have habsφ : |(φ i : C(Fin n → ℝ, ℝ)) x| ≤ 1 := by
+    have habsφ : |(ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x| ≤ 1 := by
       have habs : |φ i x| = φ i x := abs_of_nonneg hφ0
       simpa [habs] using hφ1
     have hsum :
-        |(ψ i).toFun x - (φ i : C(Fin n → ℝ, ℝ)) x| + |(φ i : C(Fin n → ℝ, ℝ)) x| ≤ η + 1 := by
-      have : |(ψ i).toFun x - (φ i : C(Fin n → ℝ, ℝ)) x| ≤ η := by
+        |(ψ i).toFun x - (ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x| + |(ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x| ≤ η + 1 := by
+      have : |(ψ i).toFun x - (ContinuousMap.ofClass (φ i) : C(Fin n → ℝ, ℝ)) x| ≤ η := by
         simpa [abs_sub_comm] using hφψ
       exact add_le_add this habsφ
     have : |(ψ i).toFun x| ≤ η + 1 := le_trans htri hsum
@@ -1204,10 +1204,10 @@ theorem exists_approx_l1_of_simpleFunc_l2Norm_le_one
     have h1 : (∫ x, |(Aι i).indicator (fun _ : (Fin n → ℝ) => (1 : ℝ)) x - (φ i x)| ∂μ) ≤ εt :=
       hφε i hi
     have h2 : (∫ x, |(φ i x) - (ψ i x)| ∂μ) ≤ η * M := by
-      have hcl : ‖(φ i : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)‖ ≤ η :=
+      have hcl : ‖(ZeroAtInftyContinuousMap.ofClass (φ i) : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)‖ ≤ η :=
         le_of_lt (hψclose i hi)
       have := integral_abs_sub_le_mul_measureReal_univ_of_norm_sub_le (n := n) (μ := μ)
-        (f := (φ i : C₀(Fin n → ℝ, ℝ))) (g := C1cScalar.toC0 (n := n) (ψ i)) (η := η)
+        (f := (ZeroAtInftyContinuousMap.ofClass (φ i) : C₀(Fin n → ℝ, ℝ))) (g := C1cScalar.toC0 (n := n) (ψ i)) (η := η)
         (hη := hη.le) hcl
       simpa [M, abs_sub_comm, Pi.sub_apply] using this
     have h3 : (∫ x, |(ψ i x) - (ψ' i x)| ∂μ) ≤ η * M := by
@@ -1243,12 +1243,12 @@ theorem exists_approx_l1_of_simpleFunc_l2Norm_le_one
         ((φ i).continuous.sub (ψ i).contDiff.continuous).abs.aestronglyMeasurable
       have hbd : ∀ᵐ x ∂μ, |φ i x - ψ i x| ≤ η := by
         filter_upwards [] with x
-        have hcl : ‖(φ i : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)‖ < η :=
+        have hcl : ‖(ZeroAtInftyContinuousMap.ofClass (φ i) : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)‖ < η :=
           hψclose i hi
-        have hle : ‖((φ i : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)).toBCF‖ ≤ η :=
+        have hle : ‖((ZeroAtInftyContinuousMap.ofClass (φ i) : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)).toBCF‖ ≤ η :=
           le_of_lt hcl
         have := (BoundedContinuousFunction.norm_le (f :=
-          ((φ i : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)).toBCF) (C := η)
+          ((ZeroAtInftyContinuousMap.ofClass (φ i) : C₀(Fin n → ℝ, ℝ)) - C1cScalar.toC0 (n := n) (ψ i)).toBCF) (C := η)
           (by linarith [hη.le])).1 hle x
         simpa [Real.norm_eq_abs, C1cScalar.toC0, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using this
       refine ForMathlib.MeasureTheory.integrable_of_ae_abs_le_const (μ := μ)

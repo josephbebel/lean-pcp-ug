@@ -155,7 +155,7 @@ theorem compressed_gadget_mixed_slice_soundness_two_thirds_of_outer_soundness
     Slice.UniqueTester.consVAvg (n := n) (r := r) (V := V) (Label := Label) (E := E)
       A constr w
   have hpSum : p + p + p = 1 := by
-    apply Subtype.ext
+    apply NNReal.eq
     change (1 / 3 : ℝ) + (1 / 3 : ℝ) + (1 / 3 : ℝ) = (1 : ℝ)
     norm_num
   have hmix :
@@ -279,7 +279,7 @@ theorem mixedSlice_oneThird_selfConsistency_baseline
     (2 + (Slice.UniqueTester.outerUG (constr := constr) (w := w)).val ℓ) / 3 := by
   let p : NNReal := ⟨(1 / 3 : ℝ), by positivity⟩
   have hpSum : p + p + p = 1 := by
-    apply Subtype.ext
+    apply NNReal.eq
     change (1 / 3 : ℝ) + (1 / 3 : ℝ) + (1 / 3 : ℝ) = (1 : ℝ)
     norm_num
   have hbase :=
@@ -338,7 +338,7 @@ def longCodeCompressedMixedSliceOneThirdGapInstance_of_outerUG_value_one_and_sou
   classical
   let oneThird : NNReal := ⟨(1 / 3 : ℝ), by positivity⟩
   have hsum : oneThird + oneThird + oneThird = 1 := by
-    apply Subtype.ext
+    apply NNReal.eq
     change (1 / 3 : ℝ) + (1 / 3 : ℝ) + (1 / 3 : ℝ) = (1 : ℝ)
     norm_num
   refine

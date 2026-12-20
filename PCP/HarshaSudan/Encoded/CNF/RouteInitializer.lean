@@ -97,8 +97,9 @@ theorem frontierSourceRoutingHistoryFromInverse_reflect (C scale : ℕ) (source 
   let : NeZero k := ⟨Nat.ne_of_gt (CnfAlloc.k_pos _ hk)⟩
   dsimp only
   intro hi
-  rw [frontierSourceRoutingHistoryFromInverse, frontierRoutingSeed_canonical _ _ hi,
-    routingFrontierHistoryIter_canonical]
+  rw [frontierSourceRoutingHistoryFromInverse]
+  dsimp only
+  rw [frontierRoutingSeed_canonical _ _ hi, routingFrontierHistoryIter_canonical]
 
 /-- Compute the source routing history directly from the serialized CNF. -/
 def frontierSourceRoutingHistory (C scale : ℕ) (w : List Bool) : List Bool :=

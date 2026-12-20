@@ -138,7 +138,7 @@ theorem Basis26.Source.ambientStaticReadout_ignoresKernelBlocks
             ext k
             simp only [Finsupp.fst_sumFinsuppLEquivProdFinsupp,
               Finsupp.single_apply, Sum.inl.injEq,
-              Sum.inr_ne_inl, ite_false, Finsupp.zero_apply]
+              Sum.inr_ne_inl, Sum.inl_ne_inr, ite_false, Finsupp.zero_apply]
           rw [hproj]
           simp only [map_zero, Finsupp.embDomain_zero]
           simp only [
@@ -155,7 +155,7 @@ theorem Basis26.Source.ambientStaticReadout_ignoresKernelBlocks
                     (((Old ⊕ FirstKernel) ⊕ FourwiseKernel) →₀ F2))).1)).1 = 0 := by
             ext k
             simp only [Finsupp.fst_sumFinsuppLEquivProdFinsupp,
-              Finsupp.single_apply, Sum.inr_ne_inl,
+              Finsupp.single_apply, Sum.inr_ne_inl, Sum.inl_ne_inr,
               ite_false, Finsupp.zero_apply]
           rw [hproj]
           simp only [map_zero, Finsupp.embDomain_zero]

@@ -104,7 +104,7 @@ theorem Basis26.fullPAxisMap_pureLeftVariable
   simp [Basis26.FullPIndex,
     FinePartition.FourthRowRank.pureLeftVariableIncl,
     NormalForm.Assembly.GeneratedFactorFirstThreePureLeftVariable,
-    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl] at hpIndex
+    NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def] at hpIndex
 
 /-- The complete original `y` axis has no pure-left form-(18) coordinate. -/
 theorem Basis26.fullYAxisMap_pureLeftVariable
@@ -305,7 +305,7 @@ theorem Basis26.Source.finalPureLeftAmbientReadout_firstKernelStaticBasis
     simp
   · intro p
     simp [FinePartition.Step1.corePVariableIncl,
-      NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl]
+      NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def]
 
 /-- The common `v` static atom reads zero in the final Gamma/GammaBar
 basis. -/
@@ -343,6 +343,6 @@ theorem Basis26.Source.finalPureLeftAmbientReadout_commonVStaticBasis
     simp [Basis26.FullVIndex]
   · intro p
     simp [Basis26.FullVIndex, FinePartition.Step1.corePVariableIncl,
-      NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl]
+      NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def]
 
 end Grassmann.Pseudorandom

@@ -280,7 +280,9 @@ theorem frontierHSBKey_eq_canonicalRow (C scale u : ℕ) (k : Fin 7)
       (tape.take r, composedBCanonicalRow (wirePair flags
         (wirePair bits (composedFirstSatBit (wirePair flags bits))))) := by
   dsimp only
-  rw [frontierHSBKey, frontierCanonicalBRow_eq_program, frontierComposedBRow_eq_program]
+  rw [frontierHSBKey]
+  dsimp only
+  rw [frontierCanonicalBRow_eq_program, frontierComposedBRow_eq_program]
   rw [composedFirstSatBit_wirePair]
 
 

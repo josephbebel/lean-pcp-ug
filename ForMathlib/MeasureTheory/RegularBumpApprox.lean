@@ -69,8 +69,8 @@ omit [MeasurableSpace X] [BorelSpace X] in
 lemma exists_cc_oneOn_isCompact
     (K : Set X) (hK : IsCompact K) :
     ∃ φ : C_c(X, ℝ),
-      (∀ x ∈ K, (φ : C(X, ℝ)) x = 1) ∧
-      (∀ x, (φ : C(X, ℝ)) x ∈ Set.Icc (0 : ℝ) 1) :=
+      (∀ x ∈ K, (ContinuousMap.ofClass φ) x = 1) ∧
+      (∀ x, (ContinuousMap.ofClass φ) x ∈ Set.Icc (0 : ℝ) 1) :=
   SignedRMK.exists_bump_one_of_isCompact (X := X) K hK
 
 omit [LocallyCompactSpace X] in
@@ -79,18 +79,18 @@ lemma measure_le_integral_of_Icc_oneOn_isCompact
     (μ : MeasureTheory.Measure X) [MeasureTheory.IsFiniteMeasure μ]
     (K : Set X) (hK : IsCompact K)
     (f : C_c(X, ℝ))
-    (hfK : ∀ x ∈ K, (f : C(X, ℝ)) x = 1)
-    (hfIcc : ∀ x, (f : C(X, ℝ)) x ∈ Set.Icc (0 : ℝ) 1) :
-    μ.real K ≤ ∫ x, (f : C(X, ℝ)) x ∂μ := by
+    (hfK : ∀ x ∈ K, (ContinuousMap.ofClass f) x = 1)
+    (hfIcc : ∀ x, (ContinuousMap.ofClass f) x ∈ Set.Icc (0 : ℝ) 1) :
+    μ.real K ≤ ∫ x, (ContinuousMap.ofClass f) x ∂μ := by
   -- `μ.real K = ∫ 1_K dμ` and `1_K ≤ f`.
   have hμK :
       μ.real K = ∫ x, K.indicator (1 : X → ℝ) x ∂μ :=
     (integral_indicator_one (μ := μ) hK.measurableSet).symm
-  have hle : ∀ x, K.indicator (1 : X → ℝ) x ≤ (f : C(X, ℝ)) x := by
+  have hle : ∀ x, K.indicator (1 : X → ℝ) x ≤ (ContinuousMap.ofClass f) x := by
     intro x
     by_cases hx : x ∈ K
     · have hx1 : K.indicator (1 : X → ℝ) x = (1 : ℝ) := by simp [Set.indicator_of_mem, hx]
-      have hfx : (f : C(X, ℝ)) x = (1 : ℝ) := by simpa using (hfK x hx)
+      have hfx : (ContinuousMap.ofClass f) x = (1 : ℝ) := by simpa using (hfK x hx)
       simp [hx1, hfx]
     · have h0 : 0 ≤ f x := by
         simpa using (hfIcc x).1
@@ -101,14 +101,14 @@ lemma measure_le_integral_of_Icc_oneOn_isCompact
     exact Integrable.indicator (s := K) (μ := μ)
       (integrable_const (c := (1 : ℝ)) : Integrable (fun _ : X => (1 : ℝ)) μ)
       hK.measurableSet
-  have hIntf : Integrable (fun x => (f : C(X, ℝ)) x) μ := by
+  have hIntf : Integrable (fun x => (ContinuousMap.ofClass f) x) μ := by
     -- bounded continuous functions are integrable for finite measures; we use `C_c → C₀ → BCF`.
-    have : Integrable (fun x => (f : C₀(X, ℝ)) x) μ := by
-      change Integrable ((f : C₀(X, ℝ)).toBCF : X → ℝ) μ
-      exact BoundedContinuousFunction.integrable (μ := μ) (f := (f : C₀(X, ℝ)).toBCF)
+    have : Integrable (fun x => (ZeroAtInftyContinuousMap.ofClass f) x) μ := by
+      change Integrable ((ZeroAtInftyContinuousMap.ofClass f).toBCF : X → ℝ) μ
+      exact BoundedContinuousFunction.integrable (μ := μ) (f := (ZeroAtInftyContinuousMap.ofClass f).toBCF)
     simpa using this
   have hint :
-      (∫ x, K.indicator (1 : X → ℝ) x ∂μ) ≤ ∫ x, (f : C(X, ℝ)) x ∂μ :=
+      (∫ x, K.indicator (1 : X → ℝ) x ∂μ) ≤ ∫ x, (ContinuousMap.ofClass f) x ∂μ :=
     integral_mono hIntK hIntf hle
   simpa [hμK] using hint
 
@@ -121,8 +121,8 @@ lemma exists_cc_Icc_integral_ge_measure_sub
     [_root_.MeasureTheory.Measure.Regular μ]
     {A : Set X} (hA : MeasurableSet A) {ε : ℝ} (hε : 0 < ε) :
     ∃ φ : C_c(X, ℝ),
-      (∀ x, (φ : C(X, ℝ)) x ∈ Set.Icc (0 : ℝ) 1) ∧
-      μ.real A - ε ≤ ∫ x, (φ : C(X, ℝ)) x ∂μ := by
+      (∀ x, (ContinuousMap.ofClass φ) x ∈ Set.Icc (0 : ℝ) 1) ∧
+      μ.real A - ε ≤ ∫ x, (ContinuousMap.ofClass φ) x ∂μ := by
   classical
   -- pick compact `K ⊆ A` with `μ (A \ K)` small
   have hε2 : 0 < ε / 2 := half_pos hε
@@ -163,12 +163,12 @@ lemma exists_cc_Icc_integral_ge_measure_sub
       linarith [hμA_toReal, (le_of_lt hdiff_small)]
     linarith
   -- `μ.real K ≤ ∫ φ`
-  have hK_le_int : (μ K).toReal ≤ ∫ x, (φ : C(X, ℝ)) x ∂μ := by
-    have : μ.real K ≤ ∫ x, (φ : C(X, ℝ)) x ∂μ :=
+  have hK_le_int : (μ K).toReal ≤ ∫ x, (ContinuousMap.ofClass φ) x ∂μ := by
+    have : μ.real K ≤ ∫ x, (ContinuousMap.ofClass φ) x ∂μ :=
       measure_le_integral_of_Icc_oneOn_isCompact (X := X) (μ := μ) K hKc φ hφK hφIcc
     simpa [Measure.real, measureReal_def] using this
-  have hA_real_sub : μ.real A - ε ≤ ∫ x, (φ : C(X, ℝ)) x ∂μ := by
-    have : (μ A).toReal - ε ≤ ∫ x, (φ : C(X, ℝ)) x ∂μ :=
+  have hA_real_sub : μ.real A - ε ≤ ∫ x, (ContinuousMap.ofClass φ) x ∂μ := by
+    have : (μ A).toReal - ε ≤ ∫ x, (ContinuousMap.ofClass φ) x ∂μ :=
       le_trans hA_sub_le_K hK_le_int
     simpa [Measure.real, measureReal_def] using this
   exact hA_real_sub
@@ -183,9 +183,9 @@ lemma exists_cc_Icc_tsupport_subset_isOpen_integral_ge_measure_sub
     [_root_.MeasureTheory.Measure.Regular μ]
     {V : Set X} (hV : IsOpen V) {ε : ℝ} (hε : 0 < ε) :
     ∃ φ : C_c(X, ℝ),
-      (∀ x, (φ : C(X, ℝ)) x ∈ Set.Icc (0 : ℝ) 1) ∧
-      tsupport (φ : C(X, ℝ)) ⊆ V ∧
-      μ.real V - ε ≤ ∫ x, (φ : C(X, ℝ)) x ∂μ := by
+      (∀ x, (ContinuousMap.ofClass φ) x ∈ Set.Icc (0 : ℝ) 1) ∧
+      tsupport (ContinuousMap.ofClass φ) ⊆ V ∧
+      μ.real V - ε ≤ ∫ x, (ContinuousMap.ofClass φ) x ∂μ := by
   classical
   have hVmeas : MeasurableSet V := hV.measurableSet
   have hε2 : 0 < ε / 2 := half_pos hε
@@ -199,10 +199,10 @@ lemma exists_cc_Icc_tsupport_subset_isOpen_integral_ge_measure_sub
   have hfcs : HasCompactSupport (f : X → ℝ) := by
     simpa [HasCompactSupport] using hfcomp
   let φ : C_c(X, ℝ) := ⟨f, hfcs⟩
-  have hφIcc : ∀ x, (φ : C(X, ℝ)) x ∈ Set.Icc (0 : ℝ) 1 := by
+  have hφIcc : ∀ x, (ContinuousMap.ofClass φ) x ∈ Set.Icc (0 : ℝ) 1 := by
     intro x
     simpa [φ, CompactlySupportedContinuousMap.coe_mk] using hfIcc x
-  have hφsupp : tsupport (φ : C(X, ℝ)) ⊆ V := by
+  have hφsupp : tsupport (ContinuousMap.ofClass φ) ⊆ V := by
     simpa [φ, CompactlySupportedContinuousMap.coe_mk] using hftsupp
   -- compare `μ.real V` to `μ.real K`
   have hV_le : μ V ≤ μ K + μ (V \ K) := by
@@ -234,16 +234,16 @@ lemma exists_cc_Icc_tsupport_subset_isOpen_integral_ge_measure_sub
       linarith [hμV_toReal, (le_of_lt hdiff_small)]
     linarith
   -- on `K`, `φ = 1`
-  have hφK : Set.EqOn (φ : C(X, ℝ)) 1 K := by
+  have hφK : Set.EqOn (ContinuousMap.ofClass φ) 1 K := by
     intro x hxK
     have : f x = (1 : ℝ) := hfK hxK
     simpa [φ, CompactlySupportedContinuousMap.coe_mk] using this
-  have hK_le_int : (μ K).toReal ≤ ∫ x, (φ : C(X, ℝ)) x ∂μ := by
-    have : μ.real K ≤ ∫ x, (φ : C(X, ℝ)) x ∂μ :=
+  have hK_le_int : (μ K).toReal ≤ ∫ x, (ContinuousMap.ofClass φ) x ∂μ := by
+    have : μ.real K ≤ ∫ x, (ContinuousMap.ofClass φ) x ∂μ :=
       measure_le_integral_of_Icc_oneOn_isCompact (X := X) (μ := μ) K hKc φ hφK hφIcc
     simpa [Measure.real, measureReal_def] using this
-  have hV_real_sub : μ.real V - ε ≤ ∫ x, (φ : C(X, ℝ)) x ∂μ := by
-    have : (μ V).toReal - ε ≤ ∫ x, (φ : C(X, ℝ)) x ∂μ :=
+  have hV_real_sub : μ.real V - ε ≤ ∫ x, (ContinuousMap.ofClass φ) x ∂μ := by
+    have : (μ V).toReal - ε ≤ ∫ x, (ContinuousMap.ofClass φ) x ∂μ :=
       le_trans hV_sub_le_K hK_le_int
     simpa [Measure.real, measureReal_def] using this
   exact ⟨φ, hφIcc, hφsupp, hV_real_sub⟩
@@ -254,13 +254,13 @@ omit [T2Space X] [LocallyCompactSpace X] [MeasurableSpace X] [BorelSpace X] in
 lemma abs_indicator_one_sub_cc_le
     {A U : Set X}
     (φ : C_c(X, ℝ))
-    (hφIcc : ∀ x, (φ : C(X, ℝ)) x ∈ Set.Icc (0 : ℝ) 1)
-    (hφ0 : ∀ x, x ∉ U → (φ : C(X, ℝ)) x = 0) :
-    (fun x : X => |(A.indicator (fun _ : X => (1 : ℝ)) x) - (φ : C(X, ℝ)) x|) ≤
+    (hφIcc : ∀ x, (ContinuousMap.ofClass φ) x ∈ Set.Icc (0 : ℝ) 1)
+    (hφ0 : ∀ x, x ∉ U → (ContinuousMap.ofClass φ) x = 0) :
+    (fun x : X => |(A.indicator (fun _ : X => (1 : ℝ)) x) - (ContinuousMap.ofClass φ) x|) ≤
       fun x : X =>
         (A \ U).indicator (fun _ : X => (1 : ℝ)) x +
           (U \ A).indicator (fun _ : X => (1 : ℝ)) x +
-            U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x := by
+            U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x := by
   intro x
   by_cases hxU : x ∈ U
   · by_cases hxA : x ∈ A
@@ -271,11 +271,11 @@ lemma abs_indicator_one_sub_cc_le
       have hxUA : x ∉ U \ A := by
         intro hx
         exact hx.2 hxA
-      have hφx : (φ : C(X, ℝ)) x ∈ Set.Icc (0 : ℝ) 1 := hφIcc x
-      have hφ_le : (φ : C(X, ℝ)) x ≤ 1 := hφx.2
-      have hsub_nonneg : 0 ≤ (1 : ℝ) - (φ : C(X, ℝ)) x := sub_nonneg.2 hφ_le
-      have : |(A.indicator (fun _ : X => (1 : ℝ)) x) - (φ : C(X, ℝ)) x| ≤
-          U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x := by
+      have hφx : (ContinuousMap.ofClass φ) x ∈ Set.Icc (0 : ℝ) 1 := hφIcc x
+      have hφ_le : (ContinuousMap.ofClass φ) x ≤ 1 := hφx.2
+      have hsub_nonneg : 0 ≤ (1 : ℝ) - (ContinuousMap.ofClass φ) x := sub_nonneg.2 hφ_le
+      have : |(A.indicator (fun _ : X => (1 : ℝ)) x) - (ContinuousMap.ofClass φ) x| ≤
+          U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x := by
         have hsub_nonneg' : 0 ≤ (1 : ℝ) - φ x := by
           simpa using hsub_nonneg
         have habs_le : |(1 : ℝ) - φ x| ≤ (1 : ℝ) - φ x := by
@@ -291,38 +291,38 @@ lemma abs_indicator_one_sub_cc_le
         · simp [Set.indicator_of_mem, hx]
         · simp [Set.indicator_of_notMem, hx]
       calc
-        |(A.indicator (fun _ : X => (1 : ℝ)) x) - (φ : C(X, ℝ)) x|
-            ≤ U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x := this
+        |(A.indicator (fun _ : X => (1 : ℝ)) x) - (ContinuousMap.ofClass φ) x|
+            ≤ U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x := this
         _ ≤ (A \ U).indicator (fun _ : X => (1 : ℝ)) x +
               (U \ A).indicator (fun _ : X => (1 : ℝ)) x +
-                U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x := by
+                U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x := by
               linarith [hnonneg1, hnonneg2]
     · have hxAU : x ∉ A \ U := by
         intro hx
         exact hx.2 hxU
       have hxUA : x ∈ U \ A := ⟨hxU, hxA⟩
-      have hφx : (φ : C(X, ℝ)) x ∈ Set.Icc (0 : ℝ) 1 := hφIcc x
-      have habsφ : |(φ : C(X, ℝ)) x| ≤ 1 := by
+      have hφx : (ContinuousMap.ofClass φ) x ∈ Set.Icc (0 : ℝ) 1 := hφIcc x
+      have habsφ : |(ContinuousMap.ofClass φ) x| ≤ 1 := by
         refine abs_le.2 ?_
         constructor <;> linarith [hφx.1, hφx.2]
-      have hφ_le_one : (φ : C(X, ℝ)) x ≤ 1 := hφx.2
-      have hnonneg : 0 ≤ (U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x) := by
-        have hsub_nonneg : 0 ≤ (1 : ℝ) - (φ : C(X, ℝ)) x := sub_nonneg.2 hφ_le_one
+      have hφ_le_one : (ContinuousMap.ofClass φ) x ≤ 1 := hφx.2
+      have hnonneg : 0 ≤ (U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x) := by
+        have hsub_nonneg : 0 ≤ (1 : ℝ) - (ContinuousMap.ofClass φ) x := sub_nonneg.2 hφ_le_one
         simpa [Set.indicator_of_mem, hxU] using hsub_nonneg
       have hmain :
-          |(A.indicator (fun _ : X => (1 : ℝ)) x) - (φ : C(X, ℝ)) x|
+          |(A.indicator (fun _ : X => (1 : ℝ)) x) - (ContinuousMap.ofClass φ) x|
             ≤ (U \ A).indicator (fun _ : X => (1 : ℝ)) x := by
         simpa [Set.indicator_of_notMem, hxA, Set.indicator_of_mem, hxUA, sub_eq_add_neg, abs_neg] using habsφ
       have hR :
           (U \ A).indicator (fun _ : X => (1 : ℝ)) x ≤
             (A \ U).indicator (fun _ : X => (1 : ℝ)) x +
               (U \ A).indicator (fun _ : X => (1 : ℝ)) x +
-                (U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x) := by
+                (U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x) := by
         have hA0 : (A \ U).indicator (fun _ : X => (1 : ℝ)) x = 0 := by
           simp [Set.indicator_of_notMem, hxAU]
         linarith [hnonneg, hA0]
       exact le_trans hmain hR
-  · have hφx : (φ : C(X, ℝ)) x = 0 := hφ0 x hxU
+  · have hφx : (ContinuousMap.ofClass φ) x = 0 := hφ0 x hxU
     by_cases hxA : x ∈ A
     · have hxAU : x ∈ A \ U := ⟨hxA, hxU⟩
       have hxUA : x ∉ U \ A := by
@@ -347,8 +347,8 @@ lemma exists_cc_Icc_integral_abs_indicator_sub_le
     [_root_.MeasureTheory.Measure.Regular μ]
     {A : Set X} (hA : MeasurableSet A) {ε : ℝ} (hε : 0 < ε) :
     ∃ φ : C_c(X, ℝ),
-      (∀ x, (φ : C(X, ℝ)) x ∈ Set.Icc (0 : ℝ) 1) ∧
-      (∫ x, |(A.indicator (fun _ : X => (1 : ℝ)) x) - (φ : C(X, ℝ)) x| ∂μ) ≤ ε := by
+      (∀ x, (ContinuousMap.ofClass φ) x ∈ Set.Icc (0 : ℝ) 1) ∧
+      (∫ x, |(A.indicator (fun _ : X => (1 : ℝ)) x) - (ContinuousMap.ofClass φ) x| ∂μ) ≤ ε := by
   classical
   have hε2 : 0 < ε / 2 := half_pos hε
   have hA_ne_top : μ A ≠ ⊤ := measure_ne_top μ A
@@ -362,7 +362,7 @@ lemma exists_cc_Icc_integral_abs_indicator_sub_le
       (V := U) hUopen hε2 with
     ⟨φ, hφIcc, hφsupp, hφInt⟩
   refine ⟨φ, hφIcc, ?_⟩
-  have hφ0 : ∀ x, x ∉ U → (φ : C(X, ℝ)) x = 0 := by
+  have hφ0 : ∀ x, x ∉ U → (ContinuousMap.ofClass φ) x = 0 := by
     intro x hxU
     have hxTs : x ∉ tsupport (φ : X → ℝ) := by
       intro hxTs
@@ -371,10 +371,10 @@ lemma exists_cc_Icc_integral_abs_indicator_sub_le
     simpa using (ForMathlib.Cc.eq_zero_of_notMem_tsupport (f := φ) (x := x) hxTs)
   -- Pointwise: reduce to the “excess” region `U \ A` and the deficit `μ.real U - ∫ φ`.
   have hpoint :
-      (fun x : X => |(A.indicator (fun _ : X => (1 : ℝ)) x) - (φ : C(X, ℝ)) x|) ≤
+      (fun x : X => |(A.indicator (fun _ : X => (1 : ℝ)) x) - (ContinuousMap.ofClass φ) x|) ≤
         fun x : X =>
           (U \ A).indicator (fun _ : X => (1 : ℝ)) x +
-            U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x := by
+            U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x := by
     intro x
     have hle :=
       abs_indicator_one_sub_cc_le (X := X) (A := A) (U := U) φ hφIcc hφ0 x
@@ -388,12 +388,12 @@ lemma exists_cc_Icc_integral_abs_indicator_sub_le
       Integrable
         (fun x : X =>
           (U \ A).indicator (fun _ : X => (1 : ℝ)) x +
-            U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x) μ := by
+            U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x) μ := by
     have hmeas :
         AEStronglyMeasurable
           (fun x : X =>
             (U \ A).indicator (fun _ : X => (1 : ℝ)) x +
-              U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x) μ := by
+              U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x) μ := by
       -- measurable, hence a.e. strongly measurable
       refine (Measurable.aestronglyMeasurable ?_)
       refine (Measurable.add ?_ ?_)
@@ -401,7 +401,7 @@ lemma exists_cc_Icc_integral_abs_indicator_sub_le
       · exact ((measurable_const.sub φ.continuous.measurable).indicator hUopen.measurableSet)
     have hbound : ∀ x : X,
         |(U \ A).indicator (fun _ : X => (1 : ℝ)) x +
-            U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x| ≤ 2 := by
+            U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x| ≤ 2 := by
       intro x
       have h1 :
           |(U \ A).indicator (fun _ : X => (1 : ℝ)) x| ≤ 1 := by
@@ -409,25 +409,25 @@ lemma exists_cc_Icc_integral_abs_indicator_sub_le
         · simp [Set.indicator_of_mem, hx]
         · simp [Set.indicator_of_notMem, hx]
       have h2 :
-          |U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x| ≤ 1 := by
+          |U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x| ≤ 1 := by
         by_cases hx : x ∈ U
-        · have hφx : (φ : C(X, ℝ)) x ∈ Set.Icc (0 : ℝ) 1 := hφIcc x
-          have habs : |(1 : ℝ) - (φ : C(X, ℝ)) x| ≤ 1 :=
-            SignedRMK.abs_one_sub_le_one_of_mem_Icc (t := (φ : C(X, ℝ)) x) hφx
+        · have hφx : (ContinuousMap.ofClass φ) x ∈ Set.Icc (0 : ℝ) 1 := hφIcc x
+          have habs : |(1 : ℝ) - (ContinuousMap.ofClass φ) x| ≤ 1 :=
+            SignedRMK.abs_one_sub_le_one_of_mem_Icc (t := (ContinuousMap.ofClass φ) x) hφx
           simpa [Set.indicator_of_mem, hx] using habs
         · simp [Set.indicator_of_notMem, hx]
       -- triangle inequality
       have htri :=
         (abs_add_le
             ((U \ A).indicator (fun _ : X => (1 : ℝ)) x)
-            (U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x)).trans
+            (U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x)).trans
           (add_le_add h1 h2)
       linarith
     refine MeasureTheory.integrable_of_ae_abs_le_const (μ := μ) (C := (2 : ℝ)) hmeas ?_
     exact MeasureTheory.ae_of_all μ (fun x => hbound x)
   -- Integrate the pointwise bound.
   have hIntLHS :
-      Integrable (fun x : X => |(A.indicator (fun _ : X => (1 : ℝ)) x) - (φ : C(X, ℝ)) x|) μ := by
+      Integrable (fun x : X => |(A.indicator (fun _ : X => (1 : ℝ)) x) - (ContinuousMap.ofClass φ) x|) μ := by
     -- dominated by the integrable RHS
     refine Integrable.mono' hIntRHS ?_ ?_
     · refine (Measurable.aestronglyMeasurable ?_)
@@ -435,21 +435,21 @@ lemma exists_cc_Icc_integral_abs_indicator_sub_le
       have hmeas :
           Measurable
             (fun x : X =>
-              (A.indicator (fun _ : X => (1 : ℝ)) x) - (φ : C(X, ℝ)) x) := by
+              (A.indicator (fun _ : X => (1 : ℝ)) x) - (ContinuousMap.ofClass φ) x) := by
         exact (measurable_const.indicator hA).sub φ.continuous.measurable
       change Measurable
         (norm ∘ fun x : X =>
-          (A.indicator (fun _ : X => (1 : ℝ)) x) - (φ : C(X, ℝ)) x)
+          (A.indicator (fun _ : X => (1 : ℝ)) x) - (ContinuousMap.ofClass φ) x)
       exact measurable_norm.comp hmeas
     · refine MeasureTheory.ae_of_all μ ?_
       intro x
       have h0 := hpoint x
       simpa [Real.norm_eq_abs] using h0
   have hIntIneq :
-      (∫ x, |(A.indicator (fun _ : X => (1 : ℝ)) x) - (φ : C(X, ℝ)) x| ∂μ)
+      (∫ x, |(A.indicator (fun _ : X => (1 : ℝ)) x) - (ContinuousMap.ofClass φ) x| ∂μ)
         ≤ ∫ x,
           ((U \ A).indicator (fun _ : X => (1 : ℝ)) x +
-            U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x) ∂μ := by
+            U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x) ∂μ := by
     exact integral_mono hIntLHS hIntRHS (fun x => hpoint x)
   -- Bound the integral of the RHS by `μ.real (U \ A) + (μ.real U - ∫ φ)`.
   have hUmeas : MeasurableSet U := hUopen.measurableSet
@@ -466,9 +466,9 @@ lemma exists_cc_Icc_integral_abs_indicator_sub_le
       simpa using
         (Integrable.indicator (s := U) (μ := μ) (integrable_const (c := (1 : ℝ))) hUmeas)
     have hIntφ : Integrable (fun x : X => φ x) μ := by
-      have : Integrable (fun x : X => (φ : C₀(X, ℝ)) x) μ := by
-        change Integrable ((φ : C₀(X, ℝ)).toBCF : X → ℝ) μ
-        exact BoundedContinuousFunction.integrable (μ := μ) (f := (φ : C₀(X, ℝ)).toBCF)
+      have : Integrable (fun x : X => (ZeroAtInftyContinuousMap.ofClass φ) x) μ := by
+        change Integrable ((ZeroAtInftyContinuousMap.ofClass φ).toBCF : X → ℝ) μ
+        exact BoundedContinuousFunction.integrable (μ := μ) (f := (ZeroAtInftyContinuousMap.ofClass φ).toBCF)
       simpa using this
     have hpoint' :
         (fun x : X => U.indicator (fun x => (1 : ℝ) - φ x) x)
@@ -500,7 +500,7 @@ lemma exists_cc_Icc_integral_abs_indicator_sub_le
   have hRHS_le :
       (∫ x,
           ((U \ A).indicator (fun _ : X => (1 : ℝ)) x +
-            U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x) ∂μ)
+            U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x) ∂μ)
         ≤ ε := by
     -- split integrals
     have hInt1 : Integrable (fun x : X => (U \ A).indicator (fun _ : X => (1 : ℝ)) x) μ := by
@@ -508,18 +508,18 @@ lemma exists_cc_Icc_integral_abs_indicator_sub_le
         (Integrable.indicator (s := (U \ A)) (μ := μ) (integrable_const (c := (1 : ℝ)))
           (hUmeas.diff hA))
     have hInt2 :
-        Integrable (fun x : X => U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x) μ := by
+        Integrable (fun x : X => U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x) μ := by
       have hmeas :
           AEStronglyMeasurable
-            (fun x : X => U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x) μ := by
+            (fun x : X => U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x) μ := by
         refine (Measurable.aestronglyMeasurable ?_)
         exact ((measurable_const.sub φ.continuous.measurable).indicator hUmeas)
-      have hbound : ∀ x : X, |U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x| ≤ 1 := by
+      have hbound : ∀ x : X, |U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x| ≤ 1 := by
         intro x
         by_cases hx : x ∈ U
-        · have hφx : (φ : C(X, ℝ)) x ∈ Set.Icc (0 : ℝ) 1 := hφIcc x
-          have habs : |(1 : ℝ) - (φ : C(X, ℝ)) x| ≤ 1 :=
-            SignedRMK.abs_one_sub_le_one_of_mem_Icc (t := (φ : C(X, ℝ)) x) hφx
+        · have hφx : (ContinuousMap.ofClass φ) x ∈ Set.Icc (0 : ℝ) 1 := hφIcc x
+          have habs : |(1 : ℝ) - (ContinuousMap.ofClass φ) x| ≤ 1 :=
+            SignedRMK.abs_one_sub_le_one_of_mem_Icc (t := (ContinuousMap.ofClass φ) x) hφx
           simpa [Set.indicator_of_mem, hx] using habs
         · simp [Set.indicator_of_notMem, hx]
       refine MeasureTheory.integrable_of_ae_abs_le_const (μ := μ) (C := (1 : ℝ)) hmeas ?_
@@ -531,9 +531,9 @@ lemma exists_cc_Icc_integral_abs_indicator_sub_le
     calc
       (∫ x,
           ((U \ A).indicator (fun _ : X => (1 : ℝ)) x +
-            U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x) ∂μ)
+            U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x) ∂μ)
           = (∫ x, (U \ A).indicator (fun _ : X => (1 : ℝ)) x ∂μ) +
-              ∫ x, U.indicator (fun x => (1 : ℝ) - (φ : C(X, ℝ)) x) x ∂μ := by
+              ∫ x, U.indicator (fun x => (1 : ℝ) - (ContinuousMap.ofClass φ) x) x ∂μ := by
               simpa using (integral_add hInt1 hInt2)
       _ = μ.real (U \ A) + (μ.real U - ∫ x, φ x ∂μ) := by
             simp [hIntDiff, hIntUIndicator]
@@ -569,45 +569,45 @@ lemma integral_le_measureReal_of_Icc_of_eq_zero_off
     (μ : MeasureTheory.Measure X) [MeasureTheory.IsFiniteMeasure μ]
     {A : Set X} (hA : MeasurableSet A)
     (f : C_c(X, ℝ))
-    (hfIcc : ∀ x, (f : C(X, ℝ)) x ∈ Set.Icc (0 : ℝ) 1)
-    (hf0 : ∀ x, x ∉ A → (f : C(X, ℝ)) x = 0) :
-    (∫ x, (f : C(X, ℝ)) x ∂μ) ≤ μ.real A := by
+    (hfIcc : ∀ x, (ContinuousMap.ofClass f) x ∈ Set.Icc (0 : ℝ) 1)
+    (hf0 : ∀ x, x ∉ A → (ContinuousMap.ofClass f) x = 0) :
+    (∫ x, (ContinuousMap.ofClass f) x ∂μ) ≤ μ.real A := by
   -- Replace the integrand by an indicator on `A`, then compare to the indicator of `1`.
   have hEq :
-      (fun x => (f : C(X, ℝ)) x) = fun x => A.indicator (fun y => (f : C(X, ℝ)) y) x := by
+      (fun x => (ContinuousMap.ofClass f) x) = fun x => A.indicator (fun y => (ContinuousMap.ofClass f) y) x := by
     funext x
     by_cases hx : x ∈ A
     · simp [Set.indicator_of_mem, hx]
     · simp [Set.indicator, hx, hf0 x hx]
   -- `f ≤ 1` on `A`.
-  have hle : ∀ x, A.indicator (fun y => (f : C(X, ℝ)) y) x ≤ A.indicator (1 : X → ℝ) x := by
+  have hle : ∀ x, A.indicator (fun y => (ContinuousMap.ofClass f) y) x ≤ A.indicator (1 : X → ℝ) x := by
     intro x
     by_cases hx : x ∈ A
-    · have hf1 : (f : C(X, ℝ)) x ≤ 1 := (hfIcc x).2
+    · have hf1 : (ContinuousMap.ofClass f) x ≤ 1 := (hfIcc x).2
       simpa [Set.indicator_of_mem, hx] using hf1
     · simp [Set.indicator, hx]
-  have hIntf : Integrable (fun x => (f : C(X, ℝ)) x) μ := by
+  have hIntf : Integrable (fun x => (ContinuousMap.ofClass f) x) μ := by
     -- bounded continuous functions are integrable for finite measures
-    have : Integrable (fun x => (f : C₀(X, ℝ)) x) μ := by
-      change Integrable ((f : C₀(X, ℝ)).toBCF : X → ℝ) μ
-      exact BoundedContinuousFunction.integrable (μ := μ) (f := (f : C₀(X, ℝ)).toBCF)
+    have : Integrable (fun x => (ZeroAtInftyContinuousMap.ofClass f) x) μ := by
+      change Integrable ((ZeroAtInftyContinuousMap.ofClass f).toBCF : X → ℝ) μ
+      exact BoundedContinuousFunction.integrable (μ := μ) (f := (ZeroAtInftyContinuousMap.ofClass f).toBCF)
     simpa using this
   have hInt1 : Integrable (fun x => (A.indicator (1 : X → ℝ) x)) μ := by
     change Integrable (A.indicator (fun _ : X => (1 : ℝ))) μ
     exact Integrable.indicator (s := A) (μ := μ)
       (integrable_const (c := (1 : ℝ)) : Integrable (fun _ : X => (1 : ℝ)) μ) hA
-  have hIntAf : Integrable (fun x => A.indicator (fun y => (f : C(X, ℝ)) y) x) μ := by
+  have hIntAf : Integrable (fun x => A.indicator (fun y => (ContinuousMap.ofClass f) y) x) μ := by
     exact hIntf.indicator hA
   -- compare integrals
   have hmono :
-      (∫ x, A.indicator (fun y => (f : C(X, ℝ)) y) x ∂μ) ≤ ∫ x, A.indicator (1 : X → ℝ) x ∂μ :=
+      (∫ x, A.indicator (fun y => (ContinuousMap.ofClass f) y) x ∂μ) ≤ ∫ x, A.indicator (1 : X → ℝ) x ∂μ :=
     integral_mono hIntAf hInt1 hle
   have hμA : μ.real A = ∫ x, A.indicator (1 : X → ℝ) x ∂μ := by
     simpa using (integral_indicator_one (μ := μ) hA).symm
   have hmono' := hmono
   rw [← hμA] at hmono'
-  have : (∫ x, (f : C(X, ℝ)) x ∂μ) ≤ μ.real A := by
-    change (∫ x, (fun x => (f : C(X, ℝ)) x) x ∂μ) ≤ μ.real A
+  have : (∫ x, (ContinuousMap.ofClass f) x ∂μ) ≤ μ.real A := by
+    change (∫ x, (fun x => (ContinuousMap.ofClass f) x) x ∂μ) ≤ μ.real A
     rw [hEq]
     exact hmono'
   simpa using this

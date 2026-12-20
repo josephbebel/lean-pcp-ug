@@ -234,7 +234,7 @@ theorem Basis26.exists_normalForm
       have h := hdisp T (Sum.inr k)
       simpa [prescribedSourceRow,
         Basis26.RoutingData.firstSelectedReadoutForm18,
-        Basis26.RoutingData.m1SelectedK1Source] using h
+        Basis26.RoutingData.m1SelectedK1Source, Finsupp.lapply_apply] using h
     · intro k
       have h := hselected (Sum.inr k)
       simpa [prescribedSourceRow,

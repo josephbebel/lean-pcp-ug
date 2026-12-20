@@ -105,8 +105,7 @@ lemma abs_integral_pow_three_le_integral_abs_pow_three_of_isProbability
       MeasureTheory.eLpNorm_le_eLpNorm_of_exponent_le
         (μ := μ) (f := f)
         (by norm_num : (1 : ENNReal) ≤ ENNReal.ofReal (3 : ℝ))
-    simpa [MeasureTheory.lpNorm, hf_meas] using
-      (ENNReal.toReal_le_toReal hf_mem1.ne hf_mem3.ne).mpr hcmp
+    exact (ENNReal.toReal_le_toReal hf_mem1.eLpNorm_ne_top hf_mem3.eLpNorm_ne_top).mpr hcmp
   have hL1 :
       ∫ x : α, |f x| ∂μ
         ≤

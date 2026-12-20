@@ -847,7 +847,7 @@ lemma pBiasedFriedgut_explicit_dimension_le
         exact pow_le_pow_left₀ (by positivity) ht_exp 3
       _ = Real.exp (3 * t) := by
         symm
-        simpa using (Real.exp_nat_mul t 3)
+        simpa using (Real.exp_natCast_mul 3 t)
       _ = (Real.exp 3) ^ t := by rw [Real.exp_mul]
   have hM : 1 ≤ M := by
     dsimp [M]

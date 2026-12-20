@@ -770,7 +770,7 @@ theorem NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl_inje
     Function.Injective
       (NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl A) := by
   intro a b hab
-  simpa [NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl] using hab
+  exact Sum.inl_injective (Sum.inl_injective (Sum.inr_injective hab))
 
 -- `maxHeartbeats` is raised for the same reason as for `exists_A7GraphMap_fromOriginalFourthRows`:
 -- destructuring that theorem's large nested existential with `obtain` times out at `isDefEq`.
@@ -1367,7 +1367,7 @@ theorem NormalForm.BlockCount.coreQIndexIncl_injective
     {i l : ℕ} (A : Fin 4 → FullRowRankMap (Fin i) (Fin l)) :
     Function.Injective (NormalForm.BlockCount.coreQIndexIncl A) := by
   intro a b hab
-  simpa [NormalForm.BlockCount.coreQIndexIncl] using hab
+  exact Sum.inl_injective (Sum.inr_injective (Sum.inr_injective hab))
 
 /-- **§5.5 Step 2 — the core `q`-coordinate space.**  The `Finsupp` coordinate
 space `CoreQIndex →₀ F2`. -/

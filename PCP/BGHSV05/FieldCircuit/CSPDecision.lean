@@ -474,7 +474,7 @@ theorem fieldBasisBitsEquiv_mk_of_natDegree_lt
   · simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
   · intro i _ hij
     simp only [Finsupp.smul_apply, Finsupp.single_apply]
-    simp [hij]
+    simp [hij, hij.symm]
   · intro h; exact absurd (Finset.mem_univ j) h
 
 /-- **The core combinatorial obstruction**: no fixed Boolean mask turns `reversedNatBits`'s

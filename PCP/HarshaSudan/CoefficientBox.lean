@@ -77,7 +77,7 @@ theorem decodeHSCoefficientBox_encode
     by_cases hsimplex : (∑ i, (x i : ℕ)) ≤ dd
     · by_cases hxs : hsCoefficientMonomial x = s
       · simp [hsimplex, hxs, hs]
-      · simp [hsimplex, hxs]
+      · simp [hsimplex, hxs, Ne.symm hxs]
     · simp [hsimplex]
   · have hsupp : s ∈ P.support := MvPolynomial.mem_support_iff.mpr hs
     have hsi : ∀ i, s i ≤ dd := fun i =>
@@ -106,7 +106,7 @@ theorem decodeHSCoefficientBox_encode
     · intro x _ hx
       have hne : hsCoefficientMonomial x ≠ s := fun h =>
         hx (hsCoefficientMonomial_injective (h.trans he.symm))
-      by_cases hsimplex : (∑ i, (x i : ℕ)) ≤ dd <;> simp [hsimplex, hne]
+      by_cases hsimplex : (∑ i, (x i : ℕ)) ≤ dd <;> simp [hsimplex, hne, hne.symm]
     · simp
 
 /-- Canonical base-`dd+1` enumeration of coefficient slots. -/

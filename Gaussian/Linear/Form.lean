@@ -55,7 +55,7 @@ lemma gaussianReal_map_linearForm (n : ℕ) (a : Fin n → ℝ) :
     have h_gauss_zero : ProbabilityTheory.gaussianReal 0 (0 : NNReal) = Measure.dirac 0 :=
       ProbabilityTheory.gaussianReal_zero_var 0
     have hσ_zero : σ_sq = 0 := by
-      apply Subtype.ext
+      apply NNReal.eq
       simp [σ_sq]
     exact h_gauss_zero.symm.trans (congrArg (ProbabilityTheory.gaussianReal 0) hσ_zero.symm)
   | succ m ih =>

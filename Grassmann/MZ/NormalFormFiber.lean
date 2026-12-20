@@ -265,7 +265,7 @@ theorem avg_fixedPrefix_colIndicator_le {n a b : ℕ}
           then (1 : ℝ) else 0) := by
     have hrank : Matrix.rank (fixedPrefixConcat v (tailMatrix t)) =
         Module.finrank K (↥(LinearMap.range
-          (fixedPrefixConcat v (tailMatrix t)).mulVecLin)) := rfl
+          (fixedPrefixConcat v (tailMatrix t)).mulVecLin)) := (Matrix.finrank_range_mulVecLin _).symm
     have hd : Matrix.rank (fixedPrefixConcat v (tailMatrix t)) =
         Module.finrank K (↥(Q ⊔ Submodule.span K
           (Set.range (fun j => (t j : Fin n → K))))) := by

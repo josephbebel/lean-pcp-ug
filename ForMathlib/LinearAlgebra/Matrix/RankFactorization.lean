@@ -77,7 +77,7 @@ noncomputable def rankFactorizationsEquiv (A : Matrix m n K) (r : ℕ) (hr : A.r
   classical
   have hd : finrank K (toLin' A).range = finrank K (Fin r → K) := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
-    exact hr
+    exact (Matrix.finrank_range_mulVecLin A).trans hr
   let e : Matrix m (Fin r) K × Matrix (Fin r) n K ≃
       (((Fin r → K) →ₗ[K] m → K) × ((n → K) →ₗ[K] Fin r → K)) :=
     toLin'.toEquiv.prodCongr toLin'.toEquiv
@@ -96,7 +96,7 @@ theorem natCard_rankFactorizations [Fintype K]
   rw [Nat.card_congr (rankFactorizationsEquiv A r hr), ← card_GL_field]
   have hd : finrank K (Fin r → K) = finrank K A.mulVecLin.range := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
-    exact hr.symm
+    exact hr.symm.trans (Matrix.finrank_range_mulVecLin A).symm
   let e := LinearEquiv.ofFinrankEq (Fin r → K) A.mulVecLin.range hd
   let shift : ((Fin r → K) ≃ₗ[K] A.mulVecLin.range) ≃
       ((Fin r → K) ≃ₗ[K] (Fin r → K)) :=
@@ -138,7 +138,7 @@ def rankOneVectorFactorizationsEquiv (A : Matrix m n K) (r : ℕ) (hr : A.rank =
     exact v.property⟩
   invFun p := by
     have hleft : LinearIndependent K p.val.1.col := by
-      rw [linearIndependent_iff_card_eq_finrank_span, Set.finrank, ← rank_eq_finrank_span_cols,
+      rw [linearIndependent_iff_card_eq_finrank_span, Set.finrank, rank_eq_finrank_span_cols,
         Fintype.card_fin]
       have hle := rank_mul_le_left p.val.1 p.val.2
       rw [p.property, hr] at hle

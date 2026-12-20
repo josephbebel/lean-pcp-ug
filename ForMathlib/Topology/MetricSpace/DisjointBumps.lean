@@ -48,11 +48,11 @@ theorem exists_cc_oneOn_isCompact_tsupport_subset_pairwiseDisjoint
     (hKV : ∀ i ∈ t, K i ⊆ V i)
     (hdisj : (t : Set ι).Pairwise (fun i j => Disjoint (K i) (K j))) :
     ∃ φ : ι → C_c(X, ℝ),
-      (∀ i ∈ t, (∀ x ∈ K i, (φ i : C(X, ℝ)) x = 1)) ∧
-      (∀ i ∈ t, tsupport (φ i : C(X, ℝ)) ⊆ V i) ∧
-      (∀ i ∈ t, ∀ x, (φ i : C(X, ℝ)) x ∈ Set.Icc (0 : ℝ) 1) ∧
+      (∀ i ∈ t, (∀ x ∈ K i, (ContinuousMap.ofClass (φ i)) x = 1)) ∧
+      (∀ i ∈ t, tsupport (ContinuousMap.ofClass (φ i)) ⊆ V i) ∧
+      (∀ i ∈ t, ∀ x, (ContinuousMap.ofClass (φ i)) x ∈ Set.Icc (0 : ℝ) 1) ∧
       (t : Set ι).Pairwise (fun i j =>
-        Disjoint (tsupport (φ i : C(X, ℝ))) (tsupport (φ j : C(X, ℝ)))) := by
+        Disjoint (tsupport (ContinuousMap.ofClass (φ i))) (tsupport (ContinuousMap.ofClass (φ j)))) := by
   classical
   -- First get a uniform `δ` giving disjoint thickenings inside the prescribed opens.
   rcases ForMathlib.Metric.exists_thickening_pairwiseDisjoint_subset_of_isCompact (t := t) (K := K) (V := V)
@@ -78,9 +78,9 @@ theorem exists_cc_oneOn_isCompact_tsupport_subset_pairwiseDisjoint
     simpa [φ, hi] using this
   · intro i hi
     -- `tsupport φ ⊆ thickening ⊆ V i`.
-    have hts : tsupport (φ i : C(X, ℝ)) ⊆ Metric.thickening δ (K i) := by
+    have hts : tsupport (ContinuousMap.ofClass (φ i)) ⊆ Metric.thickening δ (K i) := by
       -- For `i ∈ t`, `φ i = f i hi`.
-      have hφ : (φ i : C(X, ℝ)) = f i hi := by
+      have hφ : (ContinuousMap.ofClass (φ i)) = f i hi := by
         ext x
         have hit : i ∈ t := by simpa using hi
         simp [φ, hit]
@@ -90,14 +90,14 @@ theorem exists_cc_oneOn_isCompact_tsupport_subset_pairwiseDisjoint
     simpa [φ, hi] using (hfIcc i hi x)
   · intro i hi j hj hij
     -- Use disjointness of the containing open thickenings.
-    have hts_i : tsupport (φ i : C(X, ℝ)) ⊆ Metric.thickening δ (K i) := by
-      have hφ : (φ i : C(X, ℝ)) = f i hi := by
+    have hts_i : tsupport (ContinuousMap.ofClass (φ i)) ⊆ Metric.thickening δ (K i) := by
+      have hφ : (ContinuousMap.ofClass (φ i)) = f i hi := by
         ext x
         have hit : i ∈ t := by simpa using hi
         simp [φ, hit]
       simpa [hφ] using (hftsupp i hi)
-    have hts_j : tsupport (φ j : C(X, ℝ)) ⊆ Metric.thickening δ (K j) := by
-      have hφ : (φ j : C(X, ℝ)) = f j hj := by
+    have hts_j : tsupport (ContinuousMap.ofClass (φ j)) ⊆ Metric.thickening δ (K j) := by
+      have hφ : (ContinuousMap.ofClass (φ j)) = f j hj := by
         ext x
         have hjt : j ∈ t := by simpa using hj
         simp [φ, hjt]

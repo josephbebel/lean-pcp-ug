@@ -135,7 +135,6 @@ theorem addSelfLoops_UNSAT_le (G : ConstraintGraph V S) :
             exact le_add_of_nonneg_right (Nat.cast_nonneg _)
           have hmpos : (0 : ℝ) < (G.numEdges : ℝ) := by exact_mod_cast hm
           gcongr
-          exact Nat.cast_nonneg _
     _ = G.UNSAT := hσ
 
 end ConstraintGraph

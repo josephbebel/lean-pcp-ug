@@ -427,6 +427,7 @@ theorem dictatorScoreCj_rankOne_eq_of_nonzero
               (if tensorPairingDims prefDims (rankOne prefDims vp) p = 0 then (1 : ℝ) else 0)) := by
     funext p
     exact hpoint p
+  dsimp only
   rw [hpoint']
   calc
     wavg (μ := distRankOne (dims := prefDims)) (fun p : Tensor prefDims =>
@@ -555,6 +556,7 @@ theorem dictatorScoreB_rankOne_eq_of_nonzero
               (if tensorPairingDims prefDims (rankOne prefDims vp) p = 0 then (1 : ℝ) else 0)) := by
     funext p
     exact hpoint p
+  dsimp only
   rw [hpoint']
   calc
     wavg (μ := distRankOne (dims := prefDims)) (fun p : Tensor prefDims =>

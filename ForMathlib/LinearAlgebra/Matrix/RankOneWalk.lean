@@ -64,6 +64,7 @@ theorem rankOneOuterWalk_frobeniusChar (ψ : AddChar K R) (hψ : ψ ≠ 0)
   simp_rw [AddChar.map_add_eq_mul, ← Finset.mul_expect, expect_frobeniusChar_vecMulVec_left ψ hψ]
   change frobeniusChar ψ A T * (𝔼 v : n → K, if A.mulVecLin v = 0 then (1 : R) else 0) = _
   rw [LinearMap.expect_kernel_indicator (R := R) A.mulVecLin]
+  rw [Matrix.finrank_range_mulVecLin]
   exact mul_comm _ _
 
 /-- Matrix Fourier coefficients diagonalize the walk on arbitrary functions. -/

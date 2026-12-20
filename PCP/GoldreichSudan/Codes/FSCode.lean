@@ -442,7 +442,7 @@ theorem msgPoly_coeff (c : ExpLE m d → F) (e : ExpLE m d) :
   rw [Finset.sum_eq_single e]
   · simp
   · intro b hb hne
-    simp [ExpLE.toMono_injective.ne hne]
+    simp [ExpLE.toMono_injective.ne hne, (ExpLE.toMono_injective.ne hne).symm]
   · simp
 
 /-- The bijection between `P_{m,d}` and coefficient vectors `ExpLE m d → F`. -/
@@ -473,7 +473,7 @@ def polySpaceCoeffEquiv : polySpace F m d ≃ (ExpLE m d → F) where
           rw [← hev]
           exact e.toMono_sum
         exact (hv hcontra).elim
-      · simp [hev]
+      · simp [hev, Ne.symm hev]
   right_inv c := by
     funext e
     exact msgPoly_coeff c e

@@ -93,11 +93,11 @@ range preservation needed for P6-GMT-APPROX.
 -/
 lemma exists_c1c_norm_sub_lt_of_cc_Icc
     (f : C_c(E (n := n), ℝ))
-    (hfIcc : ∀ x, (f : C(E (n := n), ℝ)) x ∈ Set.Icc (0 : ℝ) 1)
+    (hfIcc : ∀ x, f.toContinuousMap x ∈ Set.Icc (0 : ℝ) 1)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ φ : C1cScalar n,
       (∀ x, (φ : E (n := n) → ℝ) x ∈ Set.Icc (0 : ℝ) 1) ∧
-      ‖(f : C₀(E (n := n), ℝ)) - C1cScalar.toC0 (n := n) φ‖ < ε := by
+      ‖(ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ‖ < ε := by
   classical
   -- This is `C1cDenseInC0.exists_c1c_norm_sub_lt_of_cc` with one extra output:
   -- range preservation in `[0,1]` for `[0,1]`-valued inputs.
@@ -226,19 +226,19 @@ lemma exists_c1c_norm_sub_lt_of_cc_Icc
   refine ⟨φ, hφIcc, ?_⟩
 
   -- Convert pointwise bound to a `C₀`-norm bound.
-  have hnorm : ‖((f : C₀(E (n := n), ℝ)) - C1cScalar.toC0 (n := n) φ).toBCF‖ ≤ ε / 2 := by
+  have hnorm : ‖((ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ).toBCF‖ ≤ ε / 2 := by
     refine (BoundedContinuousFunction.norm_le
-      (f := ((f : C₀(E (n := n), ℝ)) - C1cScalar.toC0 (n := n) φ).toBCF) (le_of_lt hε2)).2 ?_
+      (f := ((ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ).toBCF) (le_of_lt hε2)).2 ?_
     intro x
     have h := hdist x
     have h' : ‖g x - f x‖ ≤ ε / 2 := by
       simpa [dist_eq_norm] using h
-    have : ‖((f : C₀(E (n := n), ℝ)) - C1cScalar.toC0 (n := n) φ) x‖ ≤ ε / 2 := by
+    have : ‖((ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ) x‖ ≤ ε / 2 := by
       have h'' : ‖f x - g x‖ ≤ ε / 2 := by
         simpa [norm_sub_rev] using h'
       simpa [C1cScalar.toC0, φ, g, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h''
     simpa using this
-  have : ‖(f : C₀(E (n := n), ℝ)) - C1cScalar.toC0 (n := n) φ‖ ≤ ε / 2 := by
+  have : ‖(ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ‖ ≤ ε / 2 := by
     simpa using hnorm
   exact lt_of_le_of_lt this (half_lt_self hε)
 
@@ -305,7 +305,7 @@ theorem exists_c1cScalar_Icc_integral_abs_indicator_sub_le_gaussianPi
   have hInt1 :
       MeasureTheory.Integrable (fun x : Rn(n) => |(f : Rn(n) → ℝ) x - (φ : Rn(n) → ℝ) x|) (gaussianPi n) := by
     refine ForMathlib.MeasureTheory.integrable_of_ae_abs_le_const (μ := gaussianPi n) (g := fun x =>
-      |(f : Rn(n) → ℝ) x - (φ : Rn(n) → ℝ) x|) (C := ‖(f : C₀(Rn(n), ℝ)) - C1cScalar.toC0 (n := n) φ‖) ?_ ?_
+      |(f : Rn(n) → ℝ) x - (φ : Rn(n) → ℝ) x|) (C := ‖(ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ‖) ?_ ?_
     · exact (continuous_abs.measurable.comp
         (f.continuous.measurable.sub
           (C1cScalar.toC0 (n := n) φ).continuous.measurable)).aestronglyMeasurable
@@ -313,7 +313,7 @@ theorem exists_c1cScalar_Icc_integral_abs_indicator_sub_le_gaussianPi
       intro x
       have hx :=
         BoundedContinuousFunction.norm_coe_le_norm
-          (((f : C₀(Rn(n), ℝ)) - C1cScalar.toC0 (n := n) φ).toBCF) x
+          (((ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ).toBCF) x
       simpa [Real.norm_eq_abs, Pi.sub_apply, C1cScalar.toC0] using hx
 
   have hmono :
@@ -339,22 +339,22 @@ theorem exists_c1cScalar_Icc_integral_abs_indicator_sub_le_gaussianPi
     haveI : MeasureTheory.IsProbabilityMeasure (gaussianPi n) := inferInstance
     have hpoint : ∀ x : Rn(n),
         |(f : Rn(n) → ℝ) x - (φ : Rn(n) → ℝ) x| ≤
-          ‖(f : C₀(Rn(n), ℝ)) - C1cScalar.toC0 (n := n) φ‖ := by
+          ‖(ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ‖ := by
       intro x
       have hx :=
         BoundedContinuousFunction.norm_coe_le_norm
-          (((f : C₀(Rn(n), ℝ)) - C1cScalar.toC0 (n := n) φ).toBCF) x
+          (((ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ).toBCF) x
       simpa [Real.norm_eq_abs, Pi.sub_apply, C1cScalar.toC0] using hx
     have hle :
         (∫ x : Rn(n), |(f : Rn(n) → ℝ) x - (φ : Rn(n) → ℝ) x| ∂gaussianPi n) ≤
-          ∫ _ : Rn(n), ‖(f : C₀(Rn(n), ℝ)) - C1cScalar.toC0 (n := n) φ‖ ∂gaussianPi n := by
+          ∫ _ : Rn(n), ‖(ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ‖ ∂gaussianPi n := by
       refine MeasureTheory.integral_mono_of_nonneg ?_ (MeasureTheory.integrable_const _) ?_
       · filter_upwards with x; exact abs_nonneg _
       · filter_upwards with x; exact hpoint x
-    have : (∫ _ : Rn(n), ‖(f : C₀(Rn(n), ℝ)) - C1cScalar.toC0 (n := n) φ‖ ∂gaussianPi n) =
-        ‖(f : C₀(Rn(n), ℝ)) - C1cScalar.toC0 (n := n) φ‖ := by
+    have : (∫ _ : Rn(n), ‖(ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ‖ ∂gaussianPi n) =
+        ‖(ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ‖ := by
       simp [MeasureTheory.integral_const]
-    have hnorm_le : ‖(f : C₀(Rn(n), ℝ)) - C1cScalar.toC0 (n := n) φ‖ ≤ ε / 2 := le_of_lt hφsup
+    have hnorm_le : ‖(ZeroAtInftyContinuousMap.ofClass f) - C1cScalar.toC0 (n := n) φ‖ ≤ ε / 2 := le_of_lt hφsup
     have : (∫ x : Rn(n), |(f : Rn(n) → ℝ) x - (φ : Rn(n) → ℝ) x| ∂gaussianPi n) ≤ ε / 2 := by
       refine le_trans hle ?_
       simpa [this] using hnorm_le

@@ -245,7 +245,7 @@ theorem rademacher_affine_bonami_at_eta
         Real.exp (2 * t) = eta⁻¹ ^ (2 : ℕ) := by
       calc
         Real.exp (2 * t) = (Real.exp t) ^ (2 : ℕ) := by
-          simpa [two_mul] using (Real.exp_nat_mul t 2)
+          simpa [two_mul] using (Real.exp_natCast_mul 2 t)
         _ = eta⁻¹ ^ (2 : ℕ) := by rw [h_exp_t]
     rw [h_exp_two]
   let f : OneBitCube → ℝ := fun x => a + b * cubeRademacher x

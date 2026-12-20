@@ -48,7 +48,7 @@ theorem FinePartition.A11.AmbientShear.fineA11AmbientShearStrong_coreP
       NormalForm.BlockCount.corePProj,
       NormalForm.BlockCount.generatedFactorFirstThreeForm18CoreProjection,
       FinePartition.FourthRowRank.pureLeftVariableIncl,
-      NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl]
+      NormalForm.BlockCount.generatedFactorFirstThreeForm18CorePIndexIncl.eq_def]
     apply Finsupp.mapDomain_of_notMem_range
     rintro ⟨u, h⟩
     simp [NormalForm.Assembly.GeneratedFactorFirstThreePureLeftVariable] at h

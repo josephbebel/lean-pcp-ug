@@ -76,6 +76,7 @@ theorem filteredDiagSupportMass_augmented_singleton_eq_basisMass
           intro hzero
           rw [hzero] at hsupport
           simp [filteredDiagCoeffSupport] at hsupport
+          exact (Finset.singleton_ne_empty i).symm hsupport
         simp [filteredDiagAugmentedCoeffMass, hne]
     _ = filteredDiagAmbientBasisMass (q := q) (m := m) (r := r) ν i :=
         filteredDiagSupportMass_ambientCoeffProfile_singleton_eq_basisMass

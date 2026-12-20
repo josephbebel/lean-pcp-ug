@@ -125,7 +125,6 @@ theorem frontierOrderIter_spec (lower : List Bool) (i : ℕ) :
   induction i with
   | zero =>
     simp [frontierRemainder_decode, decode, bit]
-    omega
   | succ i ih =>
     let s := (frontierOrderStep lower)^[i] (polyMod [false, true] (lower ++ [true]), true)
     obtain ⟨hr, hg⟩ := ih

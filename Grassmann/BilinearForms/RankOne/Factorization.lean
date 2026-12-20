@@ -53,6 +53,8 @@ theorem exists_outerProduct_eq_of_rank_le_one {p q : ℕ} (A : MatrixSpace p q)
   have huS : u ∈ S := hcolS j₀
   have hfinS : Module.finrank F2 S = 1 := by
     have hupper : Module.finrank F2 S ≤ 1 := by
+      change Module.finrank F2 (LinearMap.range A.mulVecLin) ≤ 1
+      rw [Matrix.finrank_range_mulVecLin]
       exact hRank
     have hspan : Submodule.span F2 {u} ≤ S := by
       rw [Submodule.span_le, Set.singleton_subset_iff]

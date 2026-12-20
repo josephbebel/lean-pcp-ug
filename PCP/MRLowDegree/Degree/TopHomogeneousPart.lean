@@ -47,7 +47,7 @@ theorem homogeneousDegreePart_coeff_of_mem_support_degree
   · intro n hn hnm
     have hne : n ≠ m := by
       exact fun h => hnm h
-    simp [hne]
+    simp [hne, hne.symm]
   · intro hm_not
     exact False.elim (hm_not (by simp [hm, hdeg]))
 
@@ -64,7 +64,7 @@ theorem homogeneousDegreePart_coeff_eq_zero_of_degree_ne
     intro h
     subst n
     exact hdeg (Finset.mem_filter.mp hn).2
-  simp [hnm]
+  simp [hnm, hnm.symm]
 
 /-- The degree-`D` homogeneous part has total degree at most `D`. -/
 theorem homogeneousDegreePart_totalDegree_le
